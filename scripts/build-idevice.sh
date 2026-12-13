@@ -11,7 +11,12 @@ if [[ ! -d "$WORK" ]]; then
   git clone --depth 1 --branch "$VERSION" https://github.com/jkcoxson/idevice "$WORK"
 fi
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-(cd "$WORK/ffi" && cargo build --release --target aarch64-apple-ios && cargo build --release --target aarch64-apple-ios-sim)
+# Match the app's minimum iOS so the C deps (aws-lc) and the link agree on a deployment target.
+export IPHONEOS_DEPLOYMENT_TARGET=17.0
+# Only the static library is needed; skipping the cdylib avoids an iOS dylib link step.
+for T in aarch64-apple-ios aarch64-apple-ios-sim; do
+  (cd "$WORK/ffi" && cargo rustc --release --lib --target "$T" --crate-type staticlib)
+done
 
 mkdir -p "$OUT/include" "$OUT/ios" "$OUT/sim"
 cp "$WORK/ffi/idevice.h" "$OUT/include/idevice.h"
