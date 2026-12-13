@@ -87,3 +87,30 @@ final class DeviceUpdatePolicyTests: XCTestCase {
         XCTAssertEqual(PairingFileKind.detect(try plist(["foo": 1])), .unknown)
     }
 }
+
+final class ProvisioningProfileTests: XCTestCase {
+    func testReadsExpiryFromSignedBlob() {
+        let xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0"><dict><key>ExpirationDate</key><date>2026-12-20T22:00:00Z</date><key>Name</key><string>iOS Team Provisioning Profile</string></dict></plist>
+        """
+        var blob = Data([0x30, 0x82, 0x12, 0x34, 0x06, 0x09, 0xFF, 0x00])   // CMS header bytes
+        blob.append(Data(xml.utf8))
+        blob.append(Data([0xA0, 0x82, 0x00, 0x01, 0xFF]))                   // signature bytes
+        let expiry = ProvisioningProfile.expirationDate(fromProfileData: blob)
+        XCTAssertEqual(expiry, ISO8601DateFormatter().date(from: "2026-12-20T22:00:00Z"))
+    }
+
+    func testMissingPlistGivesNil() {
+        XCTAssertNil(ProvisioningProfile.expirationDate(fromProfileData: Data([1, 2, 3])))
+    }
+
+    func testRemainingText() {
+        let now = Date(timeIntervalSince1970: 0)
+        XCTAssertEqual(ProvisioningProfile.remainingText(until: now.addingTimeInterval(6.5 * 86400), now: now), "Expires in 6 days")
+        XCTAssertEqual(ProvisioningProfile.remainingText(until: now.addingTimeInterval(86400 + 60), now: now), "Expires in 1 day")
+        XCTAssertEqual(ProvisioningProfile.remainingText(until: now.addingTimeInterval(5 * 3600), now: now), "Expires in 5 hours")
+        XCTAssertEqual(ProvisioningProfile.remainingText(until: now.addingTimeInterval(-10), now: now), "Expired")
+    }
+}

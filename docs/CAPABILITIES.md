@@ -38,3 +38,10 @@ and clears the location when you tap Stop.
 - **On-device pairing on iOS 27** (no computer) is possible with idevice but not built into
   Loki yet.
 - **Use it on your own device and within the terms of the apps you use.**
+
+## Dynamic Island and Lock Screen
+
+While a simulation runs, Loki shows a Live Activity with the place, a running timer and the
+status. iOS ends any Live Activity after about 8 hours; the simulation keeps running, and the
+card comes back the next time you open Loki. Live Activities can be turned off per app in
+*Settings ▸ Loki ▸ Live Activities*.

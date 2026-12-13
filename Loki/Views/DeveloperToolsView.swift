@@ -51,6 +51,13 @@ struct DeveloperToolsView: View {
             Button("Whole-iPhone Setup") { model.activeSheet = .deviceSetup }
                 .buttonStyle(SecondaryButtonStyle())
             Divider().overlay(Theme.stroke)
+            feedRow(title: "App signature",
+                    symbol: "signature",
+                    status: ExpiryReminder.expiry.map { ProvisioningProfile.remainingText(until: $0) } ?? "No expiry",
+                    active: (ExpiryReminder.expiry?.timeIntervalSinceNow ?? .infinity) > 2 * 86400,
+                    detail: ExpiryReminder.expiry.map { "Renew by \($0.formatted(date: .abbreviated, time: .shortened)): plug in and press Run in Xcode" }
+                        ?? "This build has no provisioning profile")
+            Divider().overlay(Theme.stroke)
             feedRow(title: "Device CoreLocation",
                     symbol: device.isSimulatedBySoftware ? "hammer.fill" : "antenna.radiowaves.left.and.right",
                     status: device.isSimulatedBySoftware ? "Xcode / Simulator" : device.authorizationText,

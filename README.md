@@ -11,6 +11,8 @@ Loki is a SwiftUI, MapKit and CoreLocation app for picking any place on Earth an
 - **Route simulation**: import a GPX file, use one of four bundled samples, or build a route from saved places. Movement uses realistic speed and heading. You can play it at walk, run, cycle, drive or highway speed, or use the timing recorded in the GPX file. It supports pause, resume, restart, loop and ½× to 25× playback.
 - **GPX export** of any location or route in the format Xcode's *Debug ▸ Simulate Location* plays back.
 - **Developer panel**: shows the in-app simulated feed next to the real CoreLocation feed, and detects when Xcode or the Simulator is simulating the location (`CLLocationSourceInformation.isSimulatedBySoftware`). It also has copy-ready `simctl` commands and a live log of simulated updates.
+- **Dynamic Island and Lock Screen**: a Live Activity shows the simulated place, how long it has been running, and whether it is active, paused or reconnecting.
+- **Expiry reminders**: shows when a free-Apple-ID install expires and notifies you a day before.
 - Dark-mode-first, glass-material interface with spring animations, haptics and a custom app icon. The layout adapts from iPhone SE to Pro Max.
 
 ## Three ways Loki simulates a location
@@ -40,7 +42,7 @@ cd loki
 open Loki.xcodeproj
 ```
 
-Then pick your Personal Team under *Signing & Capabilities*, change the bundle ID to something unique, plug in the iPhone and press Run.
+Add your Apple ID in *Xcode ▸ Settings ▸ Accounts*, run `./scripts/setup-signing.sh` once, plug in the iPhone and press Run. To update later: `git pull`, then Run.
 
 ## Builds
 
@@ -62,5 +64,7 @@ With a free Apple ID the app expires after 7 days. Re-sign it from Windows with 
 - `Loki/Core`: pure Swift (coordinate parsing, GPX, route timing, update policy), unit tested
 - `Loki/App`, `Loki/Views`, `Loki/Services`: the SwiftUI app
 - `Loki/Device`: whole-iPhone engine (pairing store, tunnel check, idevice bridge)
+- `LokiWidgets`: the Live Activity (Dynamic Island + Lock Screen); `Loki/Shared` is compiled into both
+- `Config/Signing.xcconfig`: signing defaults; your own Team and bundle ID go in `Config/Local.xcconfig`
 - `Vendor/idevice`: where the idevice library goes (fetched, not committed)
 - `scripts/`: build and fetch the library, regenerate the Xcode project, `simulate.sh` for simctl

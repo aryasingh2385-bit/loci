@@ -14,10 +14,13 @@ project.root_object.known_regions = ['en', 'Base']
 app = project.new_target(:application, 'Loki', :ios, '17.0')
 tests = project.new_target(:unit_test_bundle, 'LokiTests', :ios, '17.0')
 tests.add_dependency(app)
+widgets = project.new_target(:app_extension, 'LokiWidgets', :ios, '17.0')
+app.add_dependency(widgets)
 
 project.root_object.attributes['TargetAttributes'] = {
   app.uuid => { 'CreatedOnToolsVersion' => '16.0' },
   tests.uuid => { 'CreatedOnToolsVersion' => '16.0', 'TestTargetID' => app.uuid },
+  widgets.uuid => { 'CreatedOnToolsVersion' => '16.0' },
 }
 
 def add_dir(project, parent_group, dir, target, skip_resources: false)
@@ -44,12 +47,31 @@ end
 
 add_dir(project, project.main_group, 'Loki', app)
 add_dir(project, project.main_group, 'LokiTests', tests)
+add_dir(project, project.main_group, 'LokiWidgets', widgets)
+
+# The Live Activity attributes are compiled into both the app and the widget.
+shared = project.main_group['Loki']['Shared']
+shared.files.each { |f| widgets.source_build_phase.add_file_reference(f) }
+
+# Embed the widget extension in the app.
+embed = app.new_copy_files_build_phase('Embed Foundation Extensions')
+embed.symbol_dst_subfolder_spec = :plug_ins
+bf = embed.add_file_reference(widgets.product_reference)
+bf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+
+# Signing comes from Config/Signing.xcconfig (+ the git-ignored Config/Local.xcconfig).
+config_group = project.main_group.new_group('Config', 'Config')
+signing_ref = config_group.new_reference('Signing.xcconfig')
+config_group.new_reference('Local.xcconfig.example')
+[app, tests, widgets].each do |t|
+  t.build_configurations.each { |c| c.base_configuration_reference = signing_ref }
+end
 project.main_group.new_reference('README.md')
 
 app.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.example.loki'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID)'
   s['INFOPLIST_FILE'] = 'Loki/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
@@ -58,8 +80,6 @@ app.build_configurations.each do |c|
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
-  s['CODE_SIGN_STYLE'] = 'Automatic'
-  s['DEVELOPMENT_TEAM'] = ''
   s['MARKETING_VERSION'] = '1.0'
   s['CURRENT_PROJECT_VERSION'] = '1'
   s['ENABLE_PREVIEWS'] = 'YES'
@@ -79,17 +99,34 @@ end
 tests.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.example.loki.tests'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID).tests'
   s['GENERATE_INFOPLIST_FILE'] = 'YES'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
-  s['CODE_SIGN_STYLE'] = 'Automatic'
-  s['DEVELOPMENT_TEAM'] = ''
   s['TARGETED_DEVICE_FAMILY'] = '1'
   s['TEST_HOST'] = '$(BUILT_PRODUCTS_DIR)/Loki.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Loki'
   s['BUNDLE_LOADER'] = '$(TEST_HOST)'
   s['SWIFT_INCLUDE_PATHS'] = ['$(inherited)', '$(PROJECT_DIR)/Vendor/idevice/include']
+  s['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'x86_64'
+end
+
+widgets.build_configurations.each do |c|
+  s = c.build_settings
+  s['PRODUCT_NAME'] = '$(TARGET_NAME)'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID).widgets'
+  s['INFOPLIST_FILE'] = 'LokiWidgets/Info.plist'
+  s['GENERATE_INFOPLIST_FILE'] = 'NO'
+  s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+  s['SWIFT_VERSION'] = '5.0'
+  s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
+  s['TARGETED_DEVICE_FAMILY'] = '1'
+  s['MARKETING_VERSION'] = '1.0'
+  s['CURRENT_PROJECT_VERSION'] = '1'
+  s['SKIP_INSTALL'] = 'YES'
+  s['APPLICATION_EXTENSION_API_ONLY'] = 'YES'
+  s['ENABLE_PREVIEWS'] = 'YES'
+  s['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks']
   s['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'x86_64'
 end
 
@@ -98,7 +135,7 @@ project.build_configurations.each do |c|
   c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
 end
 
-[app, tests].each do |t|
+[app, tests, widgets].each do |t|
   t.frameworks_build_phase.files.to_a.each { |bf| ref = bf.file_ref; bf.remove_from_project; ref.remove_from_project if ref && ref.referrers.empty? }
 end
 project.files.select { |f| f.path.to_s.include?('.sdk/') }.each(&:remove_from_project)

@@ -9,3 +9,4 @@ Vendor/idevice/ios/
 Vendor/idevice/sim/
 Vendor/idevice/*.zip
 .build/
+Config/Local.xcconfig

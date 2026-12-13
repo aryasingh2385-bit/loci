@@ -29,9 +29,12 @@ included in the build.
 ## 3. Sign with your Apple ID
 
 1. *Xcode ▸ Settings ▸ Accounts ▸ +* and add your Apple ID.
-2. Select the **Loki** project ▸ **Loki** target ▸ *Signing & Capabilities*.
-   Tick *Automatically manage signing*, set **Team** to *(Personal Team)*, and change the
-   **Bundle Identifier** to something unique such as `com.yourname.loki`.
+2. In Terminal, in the `loki` folder, run `./scripts/setup-signing.sh`. It finds your Personal
+   Team ID and asks for a bundle ID (something unique such as `com.yourname.loki`), then saves
+   them in `Config/Local.xcconfig`. Git ignores that file, so updates never conflict with it.
+
+Avoid changing Team or Bundle Identifier in Xcode's *Signing & Capabilities* screen: that edits
+the shared project file and blocks `git pull`. If it shows a signing error, run the script again.
 
 ## 4. Prepare the iPhone
 
@@ -59,7 +62,21 @@ Press Run again.
 **After the iPhone restarts**, plug it into the Mac with Xcode open once. Xcode re-mounts the
 Developer Disk Image that Apple's location service needs.
 
+## Getting a new version
+
+Close Xcode, then in Terminal:
+
+```bash
+cd ~/loki
+git pull
+./scripts/fetch-idevice.sh
+open Loki.xcodeproj
+```
+
+Plug in the iPhone and press Run. Saved places and the pairing file are kept.
+
 ## Every 7 days
 
 Apps signed with a free Apple ID expire after 7 days. Plug in and press Run again; your saved
-places and pairing file are kept.
+places and pairing file are kept. Loki shows the expiry date under *Developer ▸ App signature*
+and sends a notification a day before and 2 hours before.

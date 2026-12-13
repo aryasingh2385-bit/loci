@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FD91BAB80BD4A602EDDC46CD"
+               BlueprintIdentifier = "E76B9D9AEA88094E1FE3EDD9"
                BuildableName = "Loki.app"
                BlueprintName = "Loki"
                ReferencedContainer = "container:Loki.xcodeproj">
@@ -28,7 +28,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F912EDDB96CAD58771812111"
+               BlueprintIdentifier = "A0D579F4632551DB680C34E4"
                BuildableName = "LokiTests.xctest"
                BlueprintName = "LokiTests"
                ReferencedContainer = "container:Loki.xcodeproj">
@@ -45,7 +45,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD91BAB80BD4A602EDDC46CD"
+            BlueprintIdentifier = "E76B9D9AEA88094E1FE3EDD9"
             BuildableName = "Loki.app"
             BlueprintName = "Loki"
             ReferencedContainer = "container:Loki.xcodeproj">
@@ -56,7 +56,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F912EDDB96CAD58771812111"
+               BlueprintIdentifier = "A0D579F4632551DB680C34E4"
                BuildableName = "LokiTests.xctest"
                BlueprintName = "LokiTests"
                ReferencedContainer = "container:Loki.xcodeproj">
@@ -78,7 +78,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD91BAB80BD4A602EDDC46CD"
+            BlueprintIdentifier = "E76B9D9AEA88094E1FE3EDD9"
             BuildableName = "Loki.app"
             BlueprintName = "Loki"
             ReferencedContainer = "container:Loki.xcodeproj">
@@ -95,7 +95,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD91BAB80BD4A602EDDC46CD"
+            BlueprintIdentifier = "E76B9D9AEA88094E1FE3EDD9"
             BuildableName = "Loki.app"
             BlueprintName = "Loki"
             ReferencedContainer = "container:Loki.xcodeproj">
