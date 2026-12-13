@@ -211,7 +211,9 @@ can reach the phone's developer services.
 4. Open Apple Maps to check: your blue dot should be at the simulated place (Whole iPhone mode).
 5. Pick another place and tap **Move Here** to jump without stopping.
 6. **Routes:** tap **Route**, import a GPX file or pick a sample, choose a speed and tap Start.
-7. Tap **Stop** to end. Your real location comes back within a few seconds.
+7. Tap **Stop** to end. Your real location comes back within a few seconds, and Loki has
+   LocalDevVPN disconnect and switch back (turn this off in Whole-iPhone Setup if you'd rather keep
+   the VPN on).
 
 Tips:
 - Keep Loki running in the background (don't swipe it away) while simulating the whole iPhone.

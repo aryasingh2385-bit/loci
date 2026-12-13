@@ -42,6 +42,10 @@ final class DeviceSimulationController: ObservableObject {
     @Published var tunnelHost: String {
         didSet { UserDefaults.standard.set(tunnelHost, forKey: Keys.host) }
     }
+    /// Disconnect LocalDevVPN after Stop Simulation (on by default).
+    @Published var disconnectVPNOnStop: Bool {
+        didSet { UserDefaults.standard.set(disconnectVPNOnStop, forKey: Keys.disconnectOnStop) }
+    }
 
     let pairing: PairingStore
     private let service = DeveloperLocationService()
@@ -58,12 +62,14 @@ final class DeviceSimulationController: ObservableObject {
     private enum Keys {
         static let enabled = "loki.deviceWide.enabled"
         static let host = "loki.deviceWide.host"
+        static let disconnectOnStop = "loki.deviceWide.disconnectVPNOnStop"
     }
 
     init(pairing: PairingStore) {
         self.pairing = pairing
         isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
         tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
+        disconnectVPNOnStop = UserDefaults.standard.object(forKey: Keys.disconnectOnStop) as? Bool ?? true
     }
 
     var isIncludedInBuild: Bool { DeveloperLocationService.isIncludedInBuild }
@@ -129,6 +135,10 @@ final class DeviceSimulationController: ObservableObject {
         }
         lastSent = nil
         endBackgroundTask()
+        // The location is cleared first, because clearing needs the tunnel.
+        if wasRunning && disconnectVPNOnStop {
+            LoopbackTunnel.disconnectIfConnected(host: resolvedHost)
+        }
     }
 
     /// Opens the tunnel and the location service without moving the phone.

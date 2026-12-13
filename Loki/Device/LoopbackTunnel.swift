@@ -11,6 +11,8 @@ enum LoopbackTunnel {
     private static let appURL = URL(string: "localdevvpn://")!
     /// LocalDevVPN connects, then opens `loki://` to bring the person back.
     static let connectURL = URL(string: "localdevvpn://enable?scheme=loki")!
+    /// LocalDevVPN disconnects, then opens `loki://` to bring the person back.
+    static let disconnectURL = URL(string: "localdevvpn://disable?scheme=loki")!
     /// Loki's own URL scheme, which LocalDevVPN calls after connecting.
     static let returnScheme = "loki"
     @MainActor private static var lastAutoConnect: Date = .distantPast
@@ -37,6 +39,17 @@ enum LoopbackTunnel {
               Date().timeIntervalSince(lastAutoConnect) > 30 else { return false }
         lastAutoConnect = Date()
         UIApplication.shared.open(connectURL)
+        return true
+    }
+
+    /// If the tunnel is up and Loki is on screen, opens LocalDevVPN to disconnect it;
+    /// LocalDevVPN switches back to Loki by itself. Returns true when it was opened.
+    @MainActor @discardableResult
+    static func disconnectIfConnected(host: String) -> Bool {
+        guard UIApplication.shared.applicationState == .active,
+              isAppInstalled,
+              isRouted(to: host) else { return false }
+        UIApplication.shared.open(disconnectURL)
         return true
     }
 

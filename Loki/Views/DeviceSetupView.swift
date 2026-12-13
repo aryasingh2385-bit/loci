@@ -147,6 +147,15 @@ struct DeviceSetupView: View {
             }
             .tint(Theme.accent)
             .disabled(!deviceWide.canEnable)
+            Divider().overlay(Theme.stroke)
+            Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Disconnect LocalDevVPN on Stop").font(.subheadline.weight(.semibold))
+                    Text("After Stop Simulation, Loki opens LocalDevVPN to disconnect it, and it switches back.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .tint(Theme.accent)
         }
     }
 
