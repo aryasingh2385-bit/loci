@@ -2,7 +2,7 @@
 # Writes Config/Local.xcconfig (ignored by git) with your Team ID and bundle ID,
 # so Xcode signs Loki with your Apple ID and `git pull` never conflicts.
 #
-# Usage: ./scripts/setup-signing.sh [TEAM_ID] [BUNDLE_ID]
+# Usage: ./scripts/setup-signing.sh [TEAM_ID] [BUNDLE_ID]   (pass "" as TEAM_ID to auto-detect it)
 # With no arguments it looks for the values you set earlier in Xcode (in a
 # `git stash`, or in uncommitted project changes), then in your Mac's keychain.
 set -euo pipefail
@@ -44,6 +44,15 @@ if [[ -z "$BUNDLE" ]]; then
   read -r -p "Bundle ID you used before (e.g. com.yourname.loki): " BUNDLE
 fi
 [[ -n "$BUNDLE" ]] || { echo "A bundle ID is needed."; exit 1; }
+if ! [[ "$BUNDLE" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
+  echo "\"$BUNDLE\" isn't a valid bundle ID. Use letters, numbers and dots, like com.yourname.loki."
+  echo "Run again with it given directly:  ./scripts/setup-signing.sh \"\" com.yourname.loki"
+  exit 1
+fi
+if [[ -n "$TEAM" ]] && ! [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then
+  echo "\"$TEAM\" isn't a Team ID (10 capital letters/digits). Leaving it empty; pick your team in Xcode."
+  TEAM=""
+fi
 
 cat > "$OUT" <<CONF
 // Your own signing settings. Git ignores this file.

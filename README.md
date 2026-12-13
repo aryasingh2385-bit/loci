@@ -101,7 +101,7 @@ cd loki
 
 ### 3.3 Set up signing (once)
 
-Still in Terminal, in the `loki` folder:
+Still in Terminal, in the `loki` folder (run this line on its own, because it may ask a question):
 
 ```bash
 ./scripts/setup-signing.sh
