@@ -120,6 +120,7 @@ final class LiveActivityController: ObservableObject {
             switch deviceWide.status {
             case .connecting: return .connecting
             case .retrying: return .reconnecting
+            case .needsMobileDataOff: return .needsDataOff
             case .active, .off: return .active
             }
         }

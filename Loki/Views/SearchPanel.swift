@@ -193,12 +193,14 @@ struct SimulationBanner: View {
         case .active: return "\(kind) · WHOLE IPHONE"
         case .connecting: return "\(kind) · CONNECTING"
         case .retrying: return "\(kind) · DEVICE RETRYING"
+        case .needsMobileDataOff: return "\(kind) · MOBILE DATA OFF TO CONNECT"
         case .off: return "\(kind) · LOKI ONLY"
         }
     }
 
     private var bannerColor: Color {
         if case .retrying = deviceWide.status { return Theme.danger }
+        if deviceWide.status == .needsMobileDataOff { return Theme.warning }
         return simulation.isPaused ? Theme.warning : Theme.accent
     }
 }

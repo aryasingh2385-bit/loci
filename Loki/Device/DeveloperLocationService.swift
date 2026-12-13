@@ -32,7 +32,7 @@ enum DeviceEngineError: LocalizedError, Equatable {
         case .pairingUnreadable(let detail):
             return "The pairing file couldn't be read. Make a new RPPairing file with idevice_pair. (\(detail))"
         case .tunnel(let detail):
-            return "Couldn't open the developer tunnel. Check that LocalDevVPN is connected, Wi-Fi is on and Developer Mode is enabled. (\(detail))"
+            return "Couldn't open the developer tunnel. Check that LocalDevVPN is connected and Developer Mode is enabled. On mobile data only, turn Mobile Data off for a moment while Loki connects, then back on. (\(detail))"
         case .developerServices(let detail):
             return "The tunnel opened but developer services didn't answer. (\(detail))"
         case .locationService(let detail):
@@ -108,8 +108,12 @@ final class DeveloperLocationService: @unchecked Sendable {
     }
 
     /// Clears the simulated location (the phone returns to real GPS) and closes the session.
-    func clear() async throws {
-        try await run { try self.clearLocked() }
+    /// Clears the simulated location, reconnecting first if the session was lost.
+    func clear(pairingFile: URL, host: String) async throws {
+        try await run {
+            try self.connectLocked(pairingFile: pairingFile, host: host)
+            try self.clearLocked()
+        }
     }
 
     func disconnect() {

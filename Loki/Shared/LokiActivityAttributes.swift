@@ -6,7 +6,7 @@ import Foundation
 struct LokiActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         enum Status: String, Codable, Hashable {
-            case active, paused, finished, connecting, reconnecting
+            case active, paused, finished, connecting, reconnecting, needsDataOff
 
             var label: String {
                 switch self {
@@ -15,6 +15,7 @@ struct LokiActivityAttributes: ActivityAttributes {
                 case .finished: return "Route finished"
                 case .connecting: return "Connecting"
                 case .reconnecting: return "Reconnecting"
+                case .needsDataOff: return "Mobile data off to connect"
                 }
             }
         }

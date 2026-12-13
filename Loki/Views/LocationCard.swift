@@ -323,6 +323,7 @@ struct ScopePicker: View {
         case .connecting: return "Connecting to the developer location service…"
         case .active: return "Active: every app sees the simulated location."
         case .retrying(let message): return message
+        case .needsMobileDataOff: return "You're on mobile data only. Turn Mobile Data off for a moment so Loki can connect, then turn it back on."
         }
     }
 
@@ -332,6 +333,7 @@ struct ScopePicker: View {
         case .connecting: return Theme.warning
         case .active: return Theme.accent
         case .retrying: return Theme.danger
+        case .needsMobileDataOff: return Theme.warning
         }
     }
 

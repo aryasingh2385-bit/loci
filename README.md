@@ -215,6 +215,19 @@ can reach the phone's developer services.
    LocalDevVPN disconnect and switch back (turn this off in Whole-iPhone Setup if you'd rather keep
    the VPN on).
 
+### On mobile data (no Wi-Fi)
+
+iOS only lets Loki open its connection to the iPhone's developer service when mobile data isn't the
+only network. Once connected, the connection keeps working on mobile data. So when you start on
+data only, Loki shows **Turn off Mobile Data for a moment**:
+
+1. Swipe down to Control Center and turn **Mobile Data off**. Keep LocalDevVPN connected.
+2. Within a few seconds Loki says **Connected. Turn Mobile Data back on**.
+3. Turn Mobile Data back on. The simulation keeps running.
+
+If the connection drops later while you're on data only, Loki asks again. On Wi-Fi none of this
+is needed.
+
 Tips:
 - Keep Loki running in the background (don't swipe it away) while simulating the whole iPhone.
 - Keep LocalDevVPN connected. If it drops, Loki reconnects it the next time you open Loki.
@@ -303,6 +316,7 @@ From now on, don't change Team or Bundle Identifier in Xcode's *Signing & Capabi
 | Test Connection: pairing rejected | Make a new **Remote pairing** file with idevice_pair and import it again. Resetting the phone or turning off Developer Mode invalidates the old one. |
 | Test Connection: location service not available | Remount the Developer Disk Image (section 8). |
 | No Dynamic Island / Lock Screen card | Settings ▸ Loki ▸ Live Activities must be on. iOS ends a Live Activity after about 8 hours; open Loki to bring it back. |
+| On mobile data: *Turn off Mobile Data for a moment* | Normal. iOS won't open the connection on data only. Turn Mobile Data off in Control Center, wait for *Connected*, then turn it back on (section 6). |
 | An app ignores the fake location | Some apps detect simulated locations. See section 12. |
 
 ---

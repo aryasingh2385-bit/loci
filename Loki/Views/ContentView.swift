@@ -44,6 +44,8 @@ struct ContentView: View {
             }
             .frame(maxWidth: 640) // keeps the layout tidy on Plus/Max and in landscape
 
+            MobileDataBanner()
+
             if let toast = model.toast {
                 VStack {
                     ToastView(toast: toast)
@@ -147,5 +149,64 @@ struct MapControls: View {
         }
         .buttonStyle(CircleIconButtonStyle())
         .animation(Theme.spring, value: simulation.isActive)
+    }
+}
+
+/// On mobile data only, iOS won't open a new developer session. This banner walks
+/// the person through turning Mobile Data off for a moment and back on again.
+private struct MobileDataBanner: View {
+    @EnvironmentObject private var deviceWide: DeviceSimulationController
+
+    private enum Step { case turnOff, turnBackOn, clearPending }
+
+    private var step: Step? {
+        if deviceWide.status == .needsMobileDataOff { return .turnOff }
+        if deviceWide.showMobileDataBackOnHint { return .turnBackOn }
+        if deviceWide.clearPending { return .clearPending }
+        return nil
+    }
+
+    var body: some View {
+        VStack {
+            if let step {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: step == .turnBackOn ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right.slash")
+                        .font(.title3)
+                        .foregroundStyle(step == .turnBackOn ? Theme.accent : Theme.warning)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title(for: step)).font(.subheadline.weight(.semibold))
+                        Text(message(for: step)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .glassCard(cornerRadius: 18)
+                .padding(.horizontal, 16)
+                .padding(.top, 130)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            Spacer()
+        }
+        .animation(Theme.spring, value: step)
+        .allowsHitTesting(false)
+    }
+
+    private func title(for step: Step) -> String {
+        switch step {
+        case .turnOff: return "Turn off Mobile Data for a moment"
+        case .turnBackOn: return "Connected. Turn Mobile Data back on"
+        case .clearPending: return "Real location not restored yet"
+        }
+    }
+
+    private func message(for step: Step) -> String {
+        switch step {
+        case .turnOff:
+            return "iOS only lets Loki connect without mobile data. Swipe down to Control Center and turn Mobile Data off. Loki connects within a few seconds."
+        case .turnBackOn:
+            return "The connection stays up when mobile data comes back, so you can turn it on again now."
+        case .clearPending:
+            return "Loki couldn't reach the iPhone to stop. Turn Mobile Data off for a moment, or join Wi-Fi, and Loki clears it."
+        }
     }
 }

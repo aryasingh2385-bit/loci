@@ -15,7 +15,7 @@ private extension LokiActivityAttributes.ContentState {
         switch status {
         case .active: return Palette.teal
         case .paused, .finished: return Palette.amber
-        case .connecting, .reconnecting: return Palette.amber
+        case .connecting, .reconnecting, .needsDataOff: return Palette.amber
         }
     }
 

@@ -16,6 +16,9 @@ final class DeviceSimulationController: ObservableObject {
         case connecting
         case active
         case retrying(String)
+        /// On mobile data only: iOS won't open a new developer session until
+        /// mobile data is off for a moment.
+        case needsMobileDataOff
 
         var title: String {
             switch self {
@@ -23,6 +26,7 @@ final class DeviceSimulationController: ObservableObject {
             case .connecting: return "Connecting…"
             case .active: return "Active on whole iPhone"
             case .retrying: return "Interrupted — retrying"
+            case .needsMobileDataOff: return "Turn off Mobile Data to connect"
             }
         }
     }
@@ -36,6 +40,11 @@ final class DeviceSimulationController: ObservableObject {
     @Published private(set) var lastSent: GeoCoordinate?
     @Published private(set) var lastSentAt: Date?
     @Published private(set) var lastError: String?
+    /// Connected after mobile data was turned off: tell the person they can turn it back on.
+    @Published private(set) var showMobileDataBackOnHint = false
+    /// Stop couldn't reach the iPhone (mobile data only), so the simulated location is
+    /// still set. Loki clears it as soon as it can connect.
+    @Published private(set) var clearPending = false
     @Published var isEnabled: Bool {
         didSet { UserDefaults.standard.set(isEnabled, forKey: Keys.enabled) }
     }
@@ -48,10 +57,12 @@ final class DeviceSimulationController: ObservableObject {
     }
 
     let pairing: PairingStore
+    let transport = NetworkTransport()
     private let service = DeveloperLocationService()
     private var policy = DeviceUpdatePolicy()
     private var target: GeoCoordinate?
     private var inFlight = false
+    private var clearInFlight = false
     private var lastFailureAt: Date?
     /// Set while LocalDevVPN is being opened to connect; sending waits for the tunnel.
     private var waitingForTunnelUntil: Date?
@@ -70,6 +81,17 @@ final class DeviceSimulationController: ObservableObject {
         isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
         tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
         disconnectVPNOnStop = UserDefaults.standard.object(forKey: Keys.disconnectOnStop) as? Bool ?? true
+        transport.onChange = { [weak self] in self?.networkChanged() }
+    }
+
+    /// Wi-Fi or mobile data came or went.
+    private func networkChanged() {
+        if transport.cellularAvailable { showMobileDataBackOnHint = false }
+        if clearPending && !transport.isCellularOnly { retryPendingClear() }
+        if status == .needsMobileDataOff && !transport.isCellularOnly {
+            lastFailureAt = nil
+            tick()
+        }
     }
 
     var isIncludedInBuild: Bool { DeveloperLocationService.isIncludedInBuild }
@@ -90,7 +112,8 @@ final class DeviceSimulationController: ObservableObject {
         guard isEnabled, canEnable else { return }
         target = coordinate
         if status == .off {
-            status = .connecting
+            showMobileDataBackOnHint = false
+            status = transport.isCellularOnly ? .needsMobileDataOff : .connecting
             // Starting: bring up LocalDevVPN first if it isn't connected.
             if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
                 waitingForTunnelUntil = Date().addingTimeInterval(10)
@@ -104,8 +127,9 @@ final class DeviceSimulationController: ObservableObject {
     /// connected and switched back. Retries straight away instead of waiting.
     func reconnectNow() {
         waitingForTunnelUntil = nil
+        if clearPending { retryPendingClear() }
         guard target != nil else { return }
-        if isRetrying {
+        if isRetrying || status == .needsMobileDataOff {
             lastFailureAt = nil
             if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
                 waitingForTunnelUntil = Date().addingTimeInterval(10)
@@ -124,20 +148,47 @@ final class DeviceSimulationController: ObservableObject {
         lastFailureAt = nil
         waitingForTunnelUntil = nil
         let wasRunning = status != .off
+        let hadSent = lastSent != nil
         status = .off
-        if wasRunning {
+        showMobileDataBackOnHint = false
+        var cleared = true
+        if wasRunning && hadSent {
             do {
-                try await service.clear()
+                try await service.clear(pairingFile: pairing.fileURL, host: resolvedHost)
                 lastError = nil
             } catch {
                 lastError = error.localizedDescription
+                cleared = false
+                clearPending = true
             }
+        } else if wasRunning {
+            service.disconnect()
         }
         lastSent = nil
         endBackgroundTask()
         // The location is cleared first, because clearing needs the tunnel.
-        if wasRunning && disconnectVPNOnStop {
+        if wasRunning && cleared && disconnectVPNOnStop {
             LoopbackTunnel.disconnectIfConnected(host: resolvedHost)
+        }
+    }
+
+    /// Tries again to put the real location back after a Stop that couldn't reach the iPhone.
+    private func retryPendingClear() {
+        guard clearPending, !clearInFlight, target == nil else { return }
+        clearInFlight = true
+        let file = pairing.fileURL
+        let host = resolvedHost
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.service.clear(pairingFile: file, host: host)
+                self.clearPending = false
+                self.lastError = nil
+                if self.disconnectVPNOnStop { LoopbackTunnel.disconnectIfConnected(host: host) }
+            } catch {
+                self.lastError = error.localizedDescription
+            }
+            self.clearInFlight = false
         }
     }
 
@@ -174,8 +225,9 @@ final class DeviceSimulationController: ObservableObject {
             if now < until && !LoopbackTunnel.isRouted(to: resolvedHost) { return }
             waitingForTunnelUntil = nil
         }
-        if case .retrying = status, let lastFailureAt, now.timeIntervalSince(lastFailureAt) < retryInterval { return }
-        guard policy.shouldSend(target, at: now) || isRetrying else { return }
+        if isRetrying || status == .needsMobileDataOff,
+           let lastFailureAt, now.timeIntervalSince(lastFailureAt) < retryInterval { return }
+        guard policy.shouldSend(target, at: now) || isRetrying || status == .needsMobileDataOff else { return }
         send(target)
     }
 
@@ -200,6 +252,12 @@ final class DeviceSimulationController: ObservableObject {
                 self.lastSentAt = Date()
                 self.lastError = nil
                 self.lastFailureAt = nil
+                if self.status == .needsMobileDataOff {
+                    // Connected while mobile data was off; the session survives turning it back on.
+                    self.showMobileDataBackOnHint = true
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+                self.clearPending = false
                 self.status = .active
             } catch {
                 guard self.target != nil else { self.inFlight = false; return }
@@ -207,8 +265,13 @@ final class DeviceSimulationController: ObservableObject {
                 let wasActive = self.status == .active
                 self.lastError = message
                 self.lastFailureAt = Date()
-                self.status = .retrying(message)
-                if wasActive { self.notifyDrop(message) }
+                if self.transport.isCellularOnly {
+                    // iOS won't open a new session on mobile data alone.
+                    self.status = .needsMobileDataOff
+                } else {
+                    self.status = .retrying(message)
+                }
+                if wasActive { self.notifyDrop(self.transport.isCellularOnly ? "Turn off Mobile Data for a moment so Loki can reconnect." : message) }
             }
             self.inFlight = false
         }
