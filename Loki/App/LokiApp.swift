@@ -45,7 +45,10 @@ struct LokiApp: App {
                 .onChange(of: simulation.isPaused) { _, _ in syncLiveActivity() }
                 .onChange(of: simulation.isFinished) { _, _ in syncLiveActivity() }
                 .onChange(of: deviceWide.status) { _, _ in syncLiveActivity() }
-                .onChange(of: scenePhase) { _, _ in syncLiveActivity() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { deviceWide.reconnectNow() }
+                    syncLiveActivity()
+                }
                 .onChange(of: deviceWide.isEnabled) { _, enabled in
                     if enabled {
                         if let fix = simulation.location { deviceWide.follow(fix.coordinate.geo) }

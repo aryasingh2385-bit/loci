@@ -48,13 +48,13 @@ struct DeviceSetupView: View {
                     }
                     step(3, title: "LocalDevVPN connected", done: vpnConnected,
                          detail: vpnInstalled
-                            ? (vpnConnected ? "The loopback tunnel to \(deviceWide.resolvedHost) is up." : "Open LocalDevVPN and tap Connect, then come back.")
+                            ? (vpnConnected ? "The loopback tunnel to \(deviceWide.resolvedHost) is up." : "Tap Connect LocalDevVPN. It connects and switches back to Loki. Loki also does this by itself when you start a whole-iPhone simulation.")
                             : "Install the free LocalDevVPN app from the App Store. It routes \(deviceWide.resolvedHost) back into this iPhone.") {
                         VStack(alignment: .leading, spacing: 10) {
                             Button {
                                 LoopbackTunnel.openApp()
                             } label: {
-                                Label(vpnInstalled ? "Open LocalDevVPN" : "Get LocalDevVPN", systemImage: "network.badge.shield.half.filled")
+                                Label(vpnInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN", systemImage: "network.badge.shield.half.filled")
                             }
                             .buttonStyle(SecondaryButtonStyle())
                             HStack {

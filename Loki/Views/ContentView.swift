@@ -4,6 +4,7 @@ struct ContentView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var simulation: SimulationEngine
     @EnvironmentObject private var pairing: PairingStore
+    @EnvironmentObject private var deviceWide: DeviceSimulationController
     @StateObject private var search = SearchCompleter()
     @FocusState private var searchFocused: Bool
 
@@ -79,6 +80,11 @@ struct ContentView: View {
             .presentationBackground(.regularMaterial)
         }
         .onOpenURL { url in
+            // loki:// — LocalDevVPN switching back after it connected.
+            if url.scheme?.lowercased() == LoopbackTunnel.returnScheme {
+                deviceWide.reconnectNow()
+                return
+            }
             guard url.isFileURL else { return }
             if url.pathExtension.lowercased() == "gpx" {
                 model.importGPX(from: url)

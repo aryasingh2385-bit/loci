@@ -9,14 +9,35 @@ enum LoopbackTunnel {
     static let defaultHost = "10.7.0.1"
     static let appStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
     private static let appURL = URL(string: "localdevvpn://")!
+    /// LocalDevVPN connects, then opens `loki://` to bring the person back.
+    static let connectURL = URL(string: "localdevvpn://enable?scheme=loki")!
+    /// Loki's own URL scheme, which LocalDevVPN calls after connecting.
+    static let returnScheme = "loki"
+    @MainActor private static var lastAutoConnect: Date = .distantPast
 
     /// Requires `localdevvpn` in LSApplicationQueriesSchemes.
     @MainActor static var isAppInstalled: Bool {
         UIApplication.shared.canOpenURL(appURL)
     }
 
+    /// Opens LocalDevVPN so it connects and returns to Loki, or the App Store if it isn't installed.
     @MainActor static func openApp() {
-        UIApplication.shared.open(isAppInstalled ? appURL : appStoreURL)
+        UIApplication.shared.open(isAppInstalled ? connectURL : appStoreURL)
+    }
+
+    /// If the tunnel is down and Loki is on screen, opens LocalDevVPN to connect it;
+    /// LocalDevVPN switches back to Loki by itself. At most once every 30 seconds,
+    /// so a failing VPN can't bounce the person between apps.
+    /// Returns true when LocalDevVPN was opened.
+    @MainActor @discardableResult
+    static func connectIfNeeded(host: String) -> Bool {
+        guard UIApplication.shared.applicationState == .active,
+              isAppInstalled,
+              !isRouted(to: host),
+              Date().timeIntervalSince(lastAutoConnect) > 30 else { return false }
+        lastAutoConnect = Date()
+        UIApplication.shared.open(connectURL)
+        return true
     }
 
     /// True when traffic to `host` would leave through a VPN (utun/ipsec) interface.

@@ -49,6 +49,8 @@ final class DeviceSimulationController: ObservableObject {
     private var target: GeoCoordinate?
     private var inFlight = false
     private var lastFailureAt: Date?
+    /// Set while LocalDevVPN is being opened to connect; sending waits for the tunnel.
+    private var waitingForTunnelUntil: Date?
     private var loopTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private let retryInterval: TimeInterval = 8
@@ -81,8 +83,29 @@ final class DeviceSimulationController: ObservableObject {
     func follow(_ coordinate: GeoCoordinate) {
         guard isEnabled, canEnable else { return }
         target = coordinate
-        if status == .off { status = .connecting }
+        if status == .off {
+            status = .connecting
+            // Starting: bring up LocalDevVPN first if it isn't connected.
+            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
+                waitingForTunnelUntil = Date().addingTimeInterval(10)
+            }
+        }
         ensureLoop()
+        tick()
+    }
+
+    /// Called when Loki comes back to the foreground, e.g. after LocalDevVPN
+    /// connected and switched back. Retries straight away instead of waiting.
+    func reconnectNow() {
+        waitingForTunnelUntil = nil
+        guard target != nil else { return }
+        if isRetrying {
+            lastFailureAt = nil
+            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
+                waitingForTunnelUntil = Date().addingTimeInterval(10)
+                return
+            }
+        }
         tick()
     }
 
@@ -93,6 +116,7 @@ final class DeviceSimulationController: ObservableObject {
         target = nil
         policy.reset()
         lastFailureAt = nil
+        waitingForTunnelUntil = nil
         let wasRunning = status != .off
         status = .off
         if wasRunning {
@@ -136,6 +160,10 @@ final class DeviceSimulationController: ObservableObject {
     private func tick() {
         guard let target, !inFlight else { return }
         let now = Date()
+        if let until = waitingForTunnelUntil {
+            if now < until && !LoopbackTunnel.isRouted(to: resolvedHost) { return }
+            waitingForTunnelUntil = nil
+        }
         if case .retrying = status, let lastFailureAt, now.timeIntervalSince(lastFailureAt) < retryInterval { return }
         guard policy.shouldSend(target, at: now) || isRetrying else { return }
         send(target)

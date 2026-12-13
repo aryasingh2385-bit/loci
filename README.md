@@ -185,6 +185,10 @@ Keep this file private. Delete the copy on the computer once Loki has it, or kee
 1. Install **LocalDevVPN** from the App Store.
 2. Open it and tap **Connect**. Allow the VPN configuration the first time.
 
+After that, Loki handles it: when you start a whole-iPhone simulation and the VPN isn't connected,
+Loki opens LocalDevVPN, which connects and switches straight back to Loki. You can also tap
+**Connect LocalDevVPN** in Loki's Whole-iPhone Setup.
+
 It doesn't send your traffic anywhere. It routes a local address back into the iPhone so Loki
 can reach the phone's developer services.
 
@@ -211,7 +215,7 @@ can reach the phone's developer services.
 
 Tips:
 - Keep Loki running in the background (don't swipe it away) while simulating the whole iPhone.
-- Keep LocalDevVPN connected.
+- Keep LocalDevVPN connected. If it drops, Loki reconnects it the next time you open Loki.
 - Whole-iPhone mode affects every app, including Apple Maps and Google Maps. There is no way to keep
   your real location in some apps only. Tap Stop when you need real navigation.
 - Save places you use often with the ☆ button on the location card; find them under **Saved**.
@@ -237,8 +241,7 @@ installs last a year.
 
 A restart clears the simulated location. To start again:
 
-1. Connect **LocalDevVPN**.
-2. Open Loki and start a simulation.
+1. Open Loki and start a simulation. Loki opens LocalDevVPN to connect, and it switches back.
 
 If **Test Connection** says Apple's location service isn't available, the phone's Developer Disk
 Image needs mounting again after the restart:
