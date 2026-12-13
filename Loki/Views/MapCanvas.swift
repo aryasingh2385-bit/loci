@@ -21,6 +21,7 @@ struct MapCanvas: View {
                                 model.select(favorite.coordinate, title: favorite.name, address: favorite.address ?? "", meters: 1200)
                             }
                     }
+                    .annotationTitles(.hidden)
                 }
 
                 if let draft = model.routeDraft, simulation.mode != .route, draft.points.count > 1 {
@@ -38,15 +39,16 @@ struct MapCanvas: View {
                         DroppedPin()
                             .id(model.selectionID)
                     }
+                    .annotationTitles(.hidden)
                 }
 
                 if let location = simulation.location {
                     Annotation("Simulated", coordinate: location.coordinate, anchor: .center) {
                         SimulatedLocationDot(course: location.course, isPaused: simulation.isPaused || simulation.isFinished)
                     }
+                    .annotationTitles(.hidden)
                 }
             }
-            .annotationTitles(.hidden)
             .mapStyle(model.mapStyle.style)
             .mapControls {
                 MapCompass()
