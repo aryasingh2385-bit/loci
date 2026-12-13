@@ -230,7 +230,10 @@ It also notifies you **1 day** and **2 hours** before.
 
 To renew:
 - **Mac:** plug in the iPhone, open `Loki.xcodeproj` and press **Run**.
-- **Windows:** run Sideloadly again with `Loki.ipa`.
+- **Windows:** run Sideloadly again with the newest `Loki.ipa`. If you first installed from a Mac,
+  open Sideloadly's **Advanced Options** and set the **Bundle ID** to the one you used there
+  (e.g. `com.yourname.loki`). Otherwise you get a second copy of Loki without your pairing file and
+  saved places. Sideloadly can also renew automatically over Wi-Fi while your PC is on.
 
 Your saved places and pairing file are kept. With a paid Apple Developer account ($99/year),
 installs last a year.
