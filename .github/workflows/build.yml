@@ -1,0 +1,115 @@
+name: Build Loki
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  IDEVICE_VERSION: v0.1.68
+
+jobs:
+  idevice:
+    name: idevice library
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache built libraries
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: Vendor/idevice/out
+          key: idevice-${{ env.IDEVICE_VERSION }}-ios-${{ hashFiles('scripts/build-idevice.sh', 'Vendor/idevice/module.modulemap.template') }}
+
+      - name: Build idevice for iPhone and Simulator
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          ./scripts/build-idevice.sh
+          mkdir -p Vendor/idevice/out
+          cp -R Vendor/idevice/include Vendor/idevice/ios Vendor/idevice/sim Vendor/idevice/out/
+
+      - name: Package
+        run: |
+          cd Vendor/idevice/out
+          zip -qr ../../../idevice-vendor.zip include ios sim
+          ls -la include ios sim
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: idevice-vendor
+          path: idevice-vendor.zip
+
+  app:
+    name: Build, test and package
+    needs: idevice
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: idevice-vendor
+
+      - name: Install idevice into Vendor
+        run: |
+          cd Vendor/idevice && unzip -q ../../idevice-vendor.zip && ls include ios sim
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Unit tests (iOS Simulator)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,ds in sorted(d.items(), reverse=True) if "iOS" in r for x in ds if x["name"].startswith("iPhone")))')
+          echo "Simulator: $UDID"
+          set -o pipefail
+          xcodebuild test -project Loki.xcodeproj -scheme Loki -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO | tee test.log | grep -E "error:|warning: .*Loki/|Test Case .* (passed|failed)|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" test.log
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project Loki.xcodeproj -scheme Loki -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            | tee build.log | grep -E "error:|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" build.log
+
+      - name: Package unsigned IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Loki.app
+          test -d "$APP"
+          nm -gU "$APP/Loki" | grep -c "location_simulation_set" && echo "device engine linked"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry Loki.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Loki-ipa
+          path: Loki.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: |
+            test.log
+            build.log
+
+      - name: Publish "latest" release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Loki.ipa idevice-vendor.zip \
+            --title "Loki (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Loki.ipa is unsigned: install it with Sideloadly, or build from Xcode. idevice-vendor.zip is used by scripts/fetch-idevice.sh." \
+            --prerelease

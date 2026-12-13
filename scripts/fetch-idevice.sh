@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Downloads the prebuilt idevice libraries that CI published on this repo's "latest" release.
+# Run once on a Mac before building Loki in Xcode:  ./scripts/fetch-idevice.sh
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="${LOKI_REPO:-$(git -C "$ROOT" config --get remote.origin.url | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')}"
+URL="https://github.com/$REPO/releases/download/latest/idevice-vendor.zip"
+echo "Downloading $URL"
+curl -fL "$URL" -o "$ROOT/Vendor/idevice/idevice-vendor.zip"
+(cd "$ROOT/Vendor/idevice" && unzip -o -q idevice-vendor.zip && rm idevice-vendor.zip)
+ls "$ROOT/Vendor/idevice/include" "$ROOT/Vendor/idevice/ios" "$ROOT/Vendor/idevice/sim"
+echo "Done. Open Loki.xcodeproj and press Run."

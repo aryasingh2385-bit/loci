@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Loki" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>London Thames Drive</name></metadata>
+  <wpt lat="51.5081000" lon="-0.0759000">
+    <time>2024-01-01T09:00:00Z</time>
+  </wpt>
+  <wpt lat="51.5076000" lon="-0.0870000">
+    <time>2024-01-01T09:01:10Z</time>
+  </wpt>
+  <wpt lat="51.5085000" lon="-0.0990000">
+    <time>2024-01-01T09:02:26Z</time>
+  </wpt>
+  <wpt lat="51.5079000" lon="-0.1090000">
+    <time>2024-01-01T09:03:29Z</time>
+  </wpt>
+  <wpt lat="51.5072000" lon="-0.1175000">
+    <time>2024-01-01T09:04:23Z</time>
+  </wpt>
+  <wpt lat="51.5033000" lon="-0.1196000">
+    <time>2024-01-01T09:05:05Z</time>
+  </wpt>
+  <wpt lat="51.5007000" lon="-0.1246000">
+    <time>2024-01-01T09:05:46Z</time>
+  </wpt>
+  <wpt lat="51.4934000" lon="-0.1225000">
+    <time>2024-01-01T09:07:01Z</time>
+  </wpt>
+</gpx>

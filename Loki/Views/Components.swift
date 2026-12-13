@@ -1,0 +1,219 @@
+import CoreLocation
+import SwiftUI
+
+/// The red-to-indigo pin that drops in with a bounce when a location is selected.
+struct DroppedPin: View {
+    @State private var dropped = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Circle()
+                    .fill(Theme.accentGradient)
+                    .frame(width: 38, height: 38)
+                    .shadow(color: Theme.accentDeep.opacity(0.6), radius: 10, y: 4)
+                Image(systemName: "mappin")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            Rectangle()
+                .fill(Theme.accentDeep)
+                .frame(width: 3, height: 12)
+            Ellipse()
+                .fill(.black.opacity(0.45))
+                .frame(width: dropped ? 14 : 6, height: 5)
+                .blur(radius: 1)
+        }
+        .offset(y: dropped ? 0 : -40)
+        .scaleEffect(dropped ? 1 : 0.6, anchor: .bottom)
+        .opacity(dropped ? 1 : 0)
+        .onAppear {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { dropped = true }
+        }
+    }
+}
+
+/// Pulsing dot that marks the simulated position, with a heading cone when moving.
+struct SimulatedLocationDot: View {
+    var course: CLLocationDirection
+    var isPaused: Bool
+    @State private var pulse = false
+
+    init(course: CLLocationDirection, isPaused: Bool) {
+        self.course = course
+        self.isPaused = isPaused
+    }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Theme.accent.opacity(0.35))
+                .frame(width: 70, height: 70)
+                .scaleEffect(pulse ? 1 : 0.3)
+                .opacity(pulse ? 0 : 1)
+            if course >= 0 {
+                Image(systemName: "location.north.fill")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Theme.accent)
+                    .offset(y: -22)
+                    .rotationEffect(.degrees(course))
+            }
+            Circle()
+                .fill(.white)
+                .frame(width: 24, height: 24)
+                .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
+            Circle()
+                .fill(isPaused ? AnyShapeStyle(Theme.warning) : AnyShapeStyle(Theme.accentGradient))
+                .frame(width: 17, height: 17)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { pulse = true }
+        }
+    }
+}
+
+struct FavoriteMarker: View {
+    var body: some View {
+        Image(systemName: "star.fill")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(.black)
+            .frame(width: 24, height: 24)
+            .background(Theme.warning, in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2))
+            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
+    }
+}
+
+/// Small capsule label, e.g. "SIMULATING".
+struct StatusPill: View {
+    var text: String
+    var symbol: String
+    var color: Color = Theme.accent
+    var pulsing = false
+    @State private var on = false
+
+    init(text: String, symbol: String, color: Color = Theme.accent, pulsing: Bool = false) {
+        self.text = text
+        self.symbol = symbol
+        self.color = color
+        self.pulsing = pulsing
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+                .opacity(pulsing ? (on ? 1 : 0.25) : 1)
+            Image(systemName: symbol).font(.caption2.weight(.bold))
+            Text(text).font(.caption.weight(.bold)).tracking(0.6)
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(color.opacity(0.14), in: Capsule())
+        .onAppear {
+            guard pulsing else { return }
+            withAnimation(.easeInOut(duration: 0.8).repeatForever()) { on = true }
+        }
+    }
+}
+
+/// Labelled monospaced value with optional copy action.
+struct CoordinateField: View {
+    var label: String
+    var value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .tracking(0.8)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.system(.callout, design: .monospaced).weight(.medium))
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Round icon + caption used in the quick-action row.
+struct QuickActionButton: View {
+    var title: String
+    var symbol: String
+    var badge: Int? = nil
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 46, height: 46)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    if let badge, badge > 0 {
+                        Text("\(badge)")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Theme.accent, in: Capsule())
+                            .offset(x: 6, y: -6)
+                    }
+                }
+                Text(title)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+    }
+}
+
+struct ToastView: View {
+    var toast: AppModel.Toast
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: toast.symbol)
+                .foregroundStyle(toast.isError ? Theme.danger : Theme.accent)
+            Text(toast.message)
+                .font(.subheadline.weight(.medium))
+                .lineLimit(2)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .glassCard(cornerRadius: 18)
+    }
+}
+
+/// Section header used inside sheets.
+struct SheetSectionHeader: View {
+    var title: String
+    var body: some View {
+        Text(title.uppercased())
+            .font(.caption.weight(.semibold))
+            .tracking(0.8)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Rounded dark container for grouped content inside sheets.
+struct Panel<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) { content }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}

@@ -1,0 +1,206 @@
+import Foundation
+import UIKit
+import UserNotifications
+
+/// Applies the simulated location to the whole iPhone through
+/// `DeveloperLocationService`, when the person has switched device-wide mode on.
+///
+/// The in-app `SimulationEngine` stays the single source of positions; this
+/// controller follows it: throttles fast route updates, re-sends the position as
+/// a keep-alive, reconnects after a drop and clears the location on stop.
+@MainActor
+final class DeviceSimulationController: ObservableObject {
+
+    enum Status: Equatable {
+        case off
+        case connecting
+        case active
+        case retrying(String)
+
+        var title: String {
+            switch self {
+            case .off: return "Off"
+            case .connecting: return "Connecting…"
+            case .active: return "Active on whole iPhone"
+            case .retrying: return "Interrupted — retrying"
+            }
+        }
+    }
+
+    enum TestResult: Equatable {
+        case success
+        case failure(String)
+    }
+
+    @Published private(set) var status: Status = .off
+    @Published private(set) var lastSent: GeoCoordinate?
+    @Published private(set) var lastSentAt: Date?
+    @Published private(set) var lastError: String?
+    @Published var isEnabled: Bool {
+        didSet { UserDefaults.standard.set(isEnabled, forKey: Keys.enabled) }
+    }
+    @Published var tunnelHost: String {
+        didSet { UserDefaults.standard.set(tunnelHost, forKey: Keys.host) }
+    }
+
+    let pairing: PairingStore
+    private let service = DeveloperLocationService()
+    private var policy = DeviceUpdatePolicy()
+    private var target: GeoCoordinate?
+    private var inFlight = false
+    private var lastFailureAt: Date?
+    private var loopTask: Task<Void, Never>?
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private let retryInterval: TimeInterval = 8
+
+    private enum Keys {
+        static let enabled = "loki.deviceWide.enabled"
+        static let host = "loki.deviceWide.host"
+    }
+
+    init(pairing: PairingStore) {
+        self.pairing = pairing
+        isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
+        tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
+    }
+
+    var isIncludedInBuild: Bool { DeveloperLocationService.isIncludedInBuild }
+    var canEnable: Bool { isIncludedInBuild && pairing.hasFile }
+    var isRunning: Bool { status != .off }
+
+    /// Host with any CIDR suffix stripped ("10.7.0.1/32" → "10.7.0.1").
+    var resolvedHost: String {
+        let trimmed = tunnelHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        let host = trimmed.split(separator: "/").first.map(String.init) ?? trimmed
+        return host.isEmpty ? LoopbackTunnel.defaultHost : host
+    }
+
+    // MARK: Following the in-app simulation
+
+    /// Called for every in-app simulated fix.
+    func follow(_ coordinate: GeoCoordinate) {
+        guard isEnabled, canEnable else { return }
+        target = coordinate
+        if status == .off { status = .connecting }
+        ensureLoop()
+        tick()
+    }
+
+    /// Called when the in-app simulation stops, or device-wide mode is turned off.
+    func stop() async {
+        loopTask?.cancel()
+        loopTask = nil
+        target = nil
+        policy.reset()
+        lastFailureAt = nil
+        let wasRunning = status != .off
+        status = .off
+        if wasRunning {
+            do {
+                try await service.clear()
+                lastError = nil
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
+        lastSent = nil
+        endBackgroundTask()
+    }
+
+    /// Opens the tunnel and the location service without moving the phone.
+    func testConnection() async -> TestResult {
+        guard isIncludedInBuild else { return .failure(DeviceEngineError.notInThisBuild.localizedDescription) }
+        guard pairing.hasFile else { return .failure(DeviceEngineError.noPairingFile.localizedDescription) }
+        do {
+            try await service.connect(pairingFile: pairing.fileURL, host: resolvedHost)
+            if status == .off { service.disconnect() }
+            return .success
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+    }
+
+    // MARK: Loop
+
+    private func ensureLoop() {
+        guard loopTask == nil else { return }
+        loopTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard let self, !Task.isCancelled else { return }
+                self.tick()
+            }
+        }
+    }
+
+    private func tick() {
+        guard let target, !inFlight else { return }
+        let now = Date()
+        if case .retrying = status, let lastFailureAt, now.timeIntervalSince(lastFailureAt) < retryInterval { return }
+        guard policy.shouldSend(target, at: now) || isRetrying else { return }
+        send(target)
+    }
+
+    private var isRetrying: Bool {
+        if case .retrying = status { return true }
+        return false
+    }
+
+    private func send(_ coordinate: GeoCoordinate) {
+        inFlight = true
+        beginBackgroundTask()
+        let host = resolvedHost
+        let file = pairing.fileURL
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
+                                                   pairingFile: file, host: host)
+                guard self.target != nil else { self.inFlight = false; return } // stopped meanwhile
+                self.policy.markSent(coordinate, at: Date())
+                self.lastSent = coordinate
+                self.lastSentAt = Date()
+                self.lastError = nil
+                self.lastFailureAt = nil
+                self.status = .active
+            } catch {
+                guard self.target != nil else { self.inFlight = false; return }
+                let message = error.localizedDescription
+                let wasActive = self.status == .active
+                self.lastError = message
+                self.lastFailureAt = Date()
+                self.status = .retrying(message)
+                if wasActive { self.notifyDrop(message) }
+            }
+            self.inFlight = false
+        }
+    }
+
+    // MARK: Background and notifications
+
+    private func beginBackgroundTask() {
+        guard backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Loki device location") { [weak self] in
+            Task { @MainActor in self?.endBackgroundTask() }
+        }
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+
+    func requestNotificationPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    private func notifyDrop(_ message: String) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Device-wide location interrupted"
+        content.body = "Loki is retrying. \(message)"
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loki.drop", content: content, trigger: nil))
+    }
+}
