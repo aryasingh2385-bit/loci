@@ -107,8 +107,15 @@ struct LocationCard: View {
         }
     }
 
-    @ViewBuilder
     private var simulationButtons: some View {
+        HStack(spacing: 10) {
+            mainButtons
+            AutoStopMenu()
+        }
+    }
+
+    @ViewBuilder
+    private var mainButtons: some View {
         if !simulation.isActive {
             Button {
                 guard let selection = model.selection else { return }
@@ -147,7 +154,7 @@ struct LocationCard: View {
     // MARK: Helpers
 
     private func isSimulating(at coordinate: GeoCoordinate) -> Bool {
-        guard simulation.mode == .fixed, let current = simulation.location?.coordinate.geo else { return false }
+        guard simulation.mode == .fixed, let current = simulation.fixedTarget else { return false }
         return current.distance(to: coordinate) < 1
     }
 
@@ -242,6 +249,46 @@ struct RoutePlaybackControls: View {
 
     private func rateLabel(_ rate: Double) -> String {
         rate == 0.5 ? "½×" : "\(Int(rate))×"
+    }
+}
+
+/// Timer button next to Start/Stop: stop on its own after a set time.
+struct AutoStopMenu: View {
+    @EnvironmentObject private var simulation: SimulationEngine
+
+    private let options: [(String, TimeInterval?)] = [
+        ("Off", nil), ("30 minutes", 1800), ("1 hour", 3600), ("2 hours", 7200), ("4 hours", 14400),
+    ]
+
+    var body: some View {
+        Menu {
+            Picker("Auto-stop", selection: $simulation.autoStopAfter) {
+                ForEach(options, id: \.0) { option in
+                    Text(option.0).tag(option.1)
+                }
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: simulation.autoStopAfter == nil ? "timer" : "timer.circle.fill")
+                    .font(.system(size: 17, weight: .semibold))
+                if let at = simulation.autoStopAt {
+                    Text(at, style: .timer)
+                        .font(.system(size: 10, weight: .medium).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else if let after = simulation.autoStopAfter {
+                    Text(short(after)).font(.system(size: 10, weight: .medium))
+                }
+            }
+            .foregroundStyle(simulation.autoStopAfter == nil ? Color.secondary : Color.white)
+            .frame(width: 52, height: 52)
+            .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .accessibilityLabel("Auto-stop")
+    }
+
+    private func short(_ t: TimeInterval) -> String {
+        t < 3600 ? "\(Int(t / 60))m" : "\(Int(t / 3600))h"
     }
 }
 

@@ -9,6 +9,8 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 - A simpler main screen: Start and Stop, the place name, and four icon shortcuts. Coordinates moved to a long-press, and Developer is now Settings (gear icon). [[Live Activity]]
 - The Loci only / Whole iPhone switch is gone. Loci always uses Whole iPhone once a pairing file is in, and shows a "Set up Whole iPhone" link until then.
 - Fixed a black screen on a fresh install.
+- Natural wobble: a parked location drifts within about 5 metres, like real GPS. On by default, switch under the gear.
+- Auto-stop timer next to Start/Stop: 30 minutes, 1, 2 or 4 hours. Loci stops and notifies you when it runs out.
 - The map opens on your real location, a few km across, with a white dot marking where you are.
 
 ## 1.0.2 (2026-12-14)

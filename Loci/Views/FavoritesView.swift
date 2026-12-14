@@ -91,7 +91,7 @@ struct FavoritesView: View {
 
     private func row(_ favorite: SavedLocation) -> some View {
         let isCurrent = simulation.mode == .fixed &&
-            (simulation.location.map { $0.coordinate.geo.distance(to: favorite.coordinate) < 1 } ?? false)
+            (simulation.fixedTarget.map { $0.distance(to: favorite.coordinate) < 1 } ?? false)
         return HStack(spacing: 12) {
             Button {
                 model.select(favorite.coordinate, title: favorite.name, address: favorite.address ?? "", meters: 1200)

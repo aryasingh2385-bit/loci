@@ -209,6 +209,9 @@ Loci can reach the phone's developer services.
    Lock Screen show the place and a timer.
 3. Open Apple Maps to check. Your blue dot should be at the simulated place.
 4. To jump somewhere else without stopping, pick the new place and tap Move here.
+   While you're parked, the spot drifts a few metres like real GPS (turn it off under the gear ▸
+   Natural wobble). Tap the timer next to Start/Stop to stop automatically after 30 minutes to
+   4 hours.
 5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
    Start.
 6. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN

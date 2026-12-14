@@ -31,6 +31,7 @@ struct LociApp: App {
                 .onAppear {
                     // Asks for location the first time, so the map can open on where you are.
                     device.requestAccess()
+                    simulation.onAutoStop = { [deviceWide] in Task { await deviceWide.stop() } }
                     ExpiryReminder.schedule()
                 }
                 // Device-wide mode follows the in-app simulation.

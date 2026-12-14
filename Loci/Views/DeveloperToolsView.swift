@@ -31,6 +31,16 @@ struct DeveloperToolsView: View {
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    Toggle(isOn: $simulation.wobble) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Natural wobble").font(.body.weight(.medium))
+                            Text("A parked location drifts a few metres, like real GPS.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(Theme.toggle)
+                    .padding(16)
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     feeds
                     exportSection
                     simulatorSection

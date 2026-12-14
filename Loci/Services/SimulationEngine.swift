@@ -1,6 +1,7 @@
 import Combine
 import CoreLocation
 import Foundation
+import UserNotifications
 
 /// Drives the in-app simulated location.
 ///
@@ -37,6 +38,26 @@ final class SimulationEngine: ObservableObject {
     @Published private(set) var log: [LogEntry] = []
     @Published var playbackRate: Double = 1
     @Published var loops = false
+    /// The spot a fixed simulation is parked on (without wobble).
+    @Published private(set) var fixedTarget: GeoCoordinate?
+
+    /// Makes a parked location drift a few metres like real GPS.
+    @Published var wobble: Bool = UserDefaults.standard.object(forKey: "loci.wobble") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(wobble, forKey: "loci.wobble")
+            if !wobble { wobbleOffset = (0, 0) }
+        }
+    }
+
+    /// Auto-stop length picked by the person (nil = off). Applies to the running session too.
+    @Published var autoStopAfter: TimeInterval? {
+        didSet { autoStopAt = (isActive ? autoStopAfter.map { Date().addingTimeInterval($0) } : nil) }
+    }
+    /// When the running session will stop on its own.
+    @Published private(set) var autoStopAt: Date?
+    /// Called after an auto-stop, so whole-iPhone mode is cleared even if the
+    /// app is in the background and SwiftUI isn't redrawing.
+    var onAutoStop: (() -> Void)?
 
     /// Stream of every simulated fix, for in-app consumers.
     let updates = PassthroughSubject<CLLocation, Never>()
@@ -49,6 +70,10 @@ final class SimulationEngine: ObservableObject {
     private var lastTick: Date?
     private var lastLogged: Date = .distantPast
     private var lastFixedEmit: Date = .distantPast
+    /// Current wobble offset in metres (east, north).
+    private var wobbleOffset: (east: Double, north: Double) = (0, 0)
+    /// Largest drift from the chosen spot, in metres.
+    private let wobbleRadius = 5.0
 
     // MARK: Control
 
@@ -63,7 +88,9 @@ final class SimulationEngine: ObservableObject {
         isPaused = false
         isFinished = false
         fixedCoordinate = coordinate
-        if mode == .idle { sessionStart = Date() }
+        fixedTarget = coordinate
+        wobbleOffset = (0, 0)
+        if mode == .idle { beginSession() }
         mode = .fixed
         emit(coordinate, course: -1, speed: 0, forceLog: true)
         lastFixedEmit = Date()
@@ -81,7 +108,8 @@ final class SimulationEngine: ObservableObject {
         progress = 0
         isPaused = false
         isFinished = false
-        if mode == .idle { sessionStart = Date() }
+        fixedTarget = nil
+        if mode == .idle { beginSession() }
         mode = .route
         let s = route.sample(at: 0)
         emit(s.coordinate, course: s.course, speed: s.speed, forceLog: true)
@@ -113,6 +141,9 @@ final class SimulationEngine: ObservableObject {
         location = nil
         timeline = nil
         fixedCoordinate = nil
+        fixedTarget = nil
+        autoStopAt = nil
+        wobbleOffset = (0, 0)
         routeCoordinates = []
         routeName = nil
         routeElapsed = 0
@@ -122,6 +153,35 @@ final class SimulationEngine: ObservableObject {
         isPaused = false
         isFinished = false
         sessionStart = nil
+    }
+
+    private func beginSession() {
+        sessionStart = Date()
+        autoStopAt = autoStopAfter.map { Date().addingTimeInterval($0) }
+    }
+
+    /// Random walk that keeps pulling back toward the centre, so the fix wanders
+    /// slowly within `wobbleRadius` metres instead of jumping around.
+    private func wobbled(_ c: GeoCoordinate) -> GeoCoordinate {
+        guard wobble else { return c }
+        var east = wobbleOffset.east * 0.85 + Double.random(in: -0.9...0.9)
+        var north = wobbleOffset.north * 0.85 + Double.random(in: -0.9...0.9)
+        let r = (east * east + north * north).squareRoot()
+        if r > wobbleRadius { east *= wobbleRadius / r; north *= wobbleRadius / r }
+        wobbleOffset = (east, north)
+        let metresPerDegLat = 111_320.0
+        let metresPerDegLon = max(1, 111_320.0 * cos(c.latitude * .pi / 180))
+        return GeoCoordinate(latitude: c.latitude + north / metresPerDegLat,
+                             longitude: c.longitude + east / metresPerDegLon)
+    }
+
+    private func autoStop() {
+        stop()
+        onAutoStop?()
+        let content = UNMutableNotificationContent()
+        content.title = "Loci stopped"
+        content.body = "The auto-stop timer ran out. Your real location is back."
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.autostop", content: content, trigger: nil))
     }
 
     // MARK: Loop
@@ -143,13 +203,18 @@ final class SimulationEngine: ObservableObject {
         let dt = now.timeIntervalSince(lastTick ?? now)
         lastTick = now
 
+        if let autoStopAt, now >= autoStopAt {
+            autoStop()
+            return
+        }
+
         switch mode {
         case .idle:
             return
         case .fixed:
             guard let c = fixedCoordinate, now.timeIntervalSince(lastFixedEmit) >= 1 else { return }
             lastFixedEmit = now
-            emit(c, course: -1, speed: 0)
+            emit(wobbled(c), course: -1, speed: 0)
         case .route:
             guard let timeline else { return }
             guard !isPaused, !isFinished else { return }
