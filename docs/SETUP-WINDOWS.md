@@ -12,13 +12,13 @@ pushed. You install that build from Windows.
 
 ## 1. Download the app
 
-Open the repository's **Releases ▸ latest** and download `Loki.ipa`. It is unsigned; Sideloadly
+Open the repository's **Releases** page and download the newest `loki-x.x.x.ipa` from the release marked *Latest*. It is unsigned; Sideloadly
 signs it with your Apple ID.
 
 ## 2. Install with Sideloadly
 
 1. Plug in the iPhone, unlock it and tap **Trust**.
-2. Open Sideloadly, drag `Loki.ipa` in, enter your Apple ID and click **Start**. Your password
+2. Open Sideloadly, drag the `.ipa` in, enter your Apple ID and click **Start**. Your password
    goes to Apple, not to Loki or Claude.
 3. On the phone: **Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust**.
 4. Turn on **Settings ▸ Privacy & Security ▸ Developer Mode** and restart.
@@ -47,5 +47,5 @@ from Releases). Data inside Loki is kept when you install over the old copy.
 ## Changing the code from Windows
 
 Edit with Claude Code, commit and push. The **Build Loki** workflow under the repository's
-*Actions* tab compiles it, runs the tests and publishes a new `Loki.ipa` on the `latest` release
+*Actions* tab compiles it, runs the tests and publishes a new `loki-<version>.ipa` release
 when the push is on `main`.

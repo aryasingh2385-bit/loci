@@ -14,4 +14,5 @@ LOKI_TEAM =
 DEVELOPMENT_TEAM = $(LOKI_TEAM)
 CODE_SIGN_STYLE = Automatic
 
+#include "Version.xcconfig"
 #include? "Local.xcconfig"

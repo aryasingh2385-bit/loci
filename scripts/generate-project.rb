@@ -62,6 +62,7 @@ bf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
 # Signing comes from Config/Signing.xcconfig (+ the git-ignored Config/Local.xcconfig).
 config_group = project.main_group.new_group('Config', 'Config')
 signing_ref = config_group.new_reference('Signing.xcconfig')
+config_group.new_reference('Version.xcconfig')
 config_group.new_reference('Local.xcconfig.example')
 [app, tests, widgets].each do |t|
   t.build_configurations.each { |c| c.base_configuration_reference = signing_ref }
@@ -80,8 +81,6 @@ app.build_configurations.each do |c|
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
-  s['MARKETING_VERSION'] = '1.0'
-  s['CURRENT_PROJECT_VERSION'] = '1'
   s['ENABLE_PREVIEWS'] = 'YES'
   s['SUPPORTED_PLATFORMS'] = 'iphoneos iphonesimulator'
   s['SUPPORTS_MACCATALYST'] = 'NO'
@@ -121,8 +120,6 @@ widgets.build_configurations.each do |c|
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
   s['TARGETED_DEVICE_FAMILY'] = '1'
-  s['MARKETING_VERSION'] = '1.0'
-  s['CURRENT_PROJECT_VERSION'] = '1'
   s['SKIP_INSTALL'] = 'YES'
   s['APPLICATION_EXTENSION_API_ONLY'] = 'YES'
   s['ENABLE_PREVIEWS'] = 'YES'

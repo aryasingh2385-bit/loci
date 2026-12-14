@@ -1,0 +1,5 @@
+// Loki's version. Bump LOKI_VERSION for every new release; the cloud build names
+// the download loki-<version>.ipa and publishes it as release v<version>.
+LOKI_VERSION = 1.0.1
+MARKETING_VERSION = $(LOKI_VERSION)
+CURRENT_PROJECT_VERSION = 1

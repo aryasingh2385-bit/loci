@@ -149,10 +149,10 @@ build from Windows.
 
 ### 4.2 Download and install Loki
 
-1. Download **`Loki.ipa`** from
-   [Releases ▸ latest](https://github.com/aryasingh2385-bit/loki/releases/tag/latest).
+1. Download the newest **`loki-x.x.x.ipa`** (for example `loki-1.0.1.ipa`) from
+   [Releases ▸ Latest](https://github.com/aryasingh2385-bit/loki/releases/latest).
 2. Plug in the iPhone, unlock it and tap **Trust**.
-3. Open Sideloadly, drag `Loki.ipa` in, enter your Apple ID and click **Start**. Your password
+3. Open Sideloadly, drag the `.ipa` in, enter your Apple ID and click **Start**. Your password
    goes to Apple only.
 4. On the phone: **Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust**.
 5. Turn on **Settings ▸ Privacy & Security ▸ Developer Mode**. The phone restarts.
@@ -245,7 +245,7 @@ It also notifies you **1 day** and **2 hours** before.
 
 To renew:
 - **Mac:** plug in the iPhone, open `Loki.xcodeproj` and press **Run**.
-- **Windows:** run Sideloadly again with the newest `Loki.ipa`. If you first installed from a Mac,
+- **Windows:** run Sideloadly again with the newest `loki-x.x.x.ipa`. If you first installed from a Mac,
   open Sideloadly's **Advanced Options** and set the **Bundle ID** to the one you used there
   (e.g. `com.yourname.loki`). Otherwise you get a second copy of Loki without your pairing file and
   saved places. Sideloadly can also renew automatically over Wi-Fi while your PC is on.
@@ -294,7 +294,7 @@ Plug in the iPhone and press Run. Your settings in `Config/Local.xcconfig` are k
 > open Loki.xcodeproj
 > ```
 
-**Windows:** download the newest `Loki.ipa` from Releases and install it with Sideloadly.
+**Windows:** download the newest `loki-x.x.x.ipa` from Releases and install it with Sideloadly.
 
 From now on, don't change Team or Bundle Identifier in Xcode's *Signing & Capabilities*. Run
 `./scripts/setup-signing.sh` instead.
@@ -360,8 +360,8 @@ More detail: [docs/CAPABILITIES.md](docs/CAPABILITIES.md). Signing explained:
   [idevice](https://github.com/jkcoxson/idevice) Rust library (v0.1.68) as a static library.
 - **CI:** [.github/workflows/build.yml](.github/workflows/build.yml) runs on every push to a
   macOS runner. It builds idevice for iPhone and the Simulator, runs the unit tests in the iOS
-  Simulator, builds an unsigned `Loki.ipa`, and on `main` publishes it with `idevice-vendor.zip`
-  to the `latest` release.
+  Simulator, builds an unsigned `loki-<version>.ipa`, and on `main` publishes it with `idevice-vendor.zip`
+  as release `v<version>`. The version lives in `Config/Version.xcconfig`.
 - **Build idevice yourself** (needs Rust): `./scripts/build-idevice.sh`.
 - **Regenerate the Xcode project** (needs `gem install xcodeproj`):
   `ruby scripts/generate-project.rb .`
