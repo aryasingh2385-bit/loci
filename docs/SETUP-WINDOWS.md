@@ -49,3 +49,8 @@ from Releases). Data inside Loki is kept when you install over the old copy.
 Edit with Claude Code, commit and push. The **Build Loki** workflow under the repository's
 *Actions* tab compiles it, runs the tests and publishes a new `loki-<version>.ipa` release
 when the push is on `main`.
+
+## Related
+- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loki]]
+- Other way: [[SETUP-MAC]]
+- Up: [[Loki]]

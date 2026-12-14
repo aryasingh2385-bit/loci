@@ -23,3 +23,8 @@ How it works with Loki:
 
 Loki cannot be published on the App Store with whole-iPhone mode: that feature relies on
 developer pairing and Developer Mode, which App Store apps can't use.
+
+## Related
+- [[Expiry reminders]] · [[Updating Loki]]
+- [[SETUP-MAC]] · [[SETUP-WINDOWS]]
+- Up: [[Loki]]

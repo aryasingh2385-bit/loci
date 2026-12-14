@@ -80,3 +80,8 @@ Plug in the iPhone and press Run. Saved places and the pairing file are kept.
 Apps signed with a free Apple ID expire after 7 days. Plug in and press Run again; your saved
 places and pairing file are kept. Loki shows the expiry date under *Developer ▸ App signature*
 and sends a notification a day before and 2 hours before.
+
+## Related
+- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loki]]
+- Other way: [[SETUP-WINDOWS]]
+- Up: [[Loki]]

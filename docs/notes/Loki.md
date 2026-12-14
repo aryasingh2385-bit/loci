@@ -1,0 +1,28 @@
+# Loki
+
+The home note. Loki is an iPhone app that makes your phone think it's somewhere else.
+
+## Start here
+- [[README]]: everything from install to daily use ([README](../../README.md))
+- [[CHANGELOG]]: what changed in each version ([CHANGELOG](../../CHANGELOG.md))
+- [[ARCHITECTURE]]: how the app is put together ([ARCHITECTURE](../ARCHITECTURE.md))
+
+## Modes
+- [[Loki only mode]]
+- [[Whole iPhone mode]]
+- [[Xcode and Simulator mode]]
+
+## Features
+- [[Search and pins]]
+- [[Saved places]]
+- [[Routes]]
+- [[Live Activity]]
+- [[Expiry reminders]]
+
+## Setup
+- [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]
+- [[Pairing file]] · [[LocalDevVPN]] · [[Mobile data]]
+- [[Updating Loki]]
+
+## Reference
+- [[CAPABILITIES]] · [[GPX]]

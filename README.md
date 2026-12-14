@@ -381,3 +381,10 @@ More detail: [docs/CAPABILITIES.md](docs/CAPABILITIES.md). Signing explained:
 | `Vendor/idevice` | Where the idevice library goes (downloaded, not committed) |
 | `scripts` | Fetch/build idevice, signing setup, project generator, simctl helper |
 | `docs` | Setup guides, signing, GPX, capabilities |
+
+---
+
+## Related notes
+Opening this folder in Obsidian? Start at [[Loki]]. Also: [[CHANGELOG]] · [[ARCHITECTURE]] ·
+[[Whole iPhone mode]] · [[Loki only mode]] · [[Live Activity]] · [[Mobile data]] · [[LocalDevVPN]] ·
+[[Pairing file]] · [[Updating Loki]] · [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]] · [[GPX]] · [[CAPABILITIES]]

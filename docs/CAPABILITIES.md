@@ -45,3 +45,8 @@ While a simulation runs, Loki shows a Live Activity with the place, a running ti
 status. iOS ends any Live Activity after about 8 hours; the simulation keeps running, and the
 card comes back the next time you open Loki. Live Activities can be turned off per app in
 *Settings ▸ Loki ▸ Live Activities*.
+
+## Related
+- [[Whole iPhone mode]] · [[Loki only mode]] · [[Xcode and Simulator mode]]
+- [[Mobile data]] · [[Live Activity]] · [[ARCHITECTURE]]
+- Up: [[Loki]]

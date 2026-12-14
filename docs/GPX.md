@@ -36,3 +36,7 @@ xcrun simctl location booted clear
   <wpt lat="51.5033" lon="-0.1196"><time>2024-01-01T09:05:00Z</time></wpt>
 </gpx>
 ```
+
+## Related
+- [[Routes]] · [[Xcode and Simulator mode]]
+- Up: [[Loki]]
