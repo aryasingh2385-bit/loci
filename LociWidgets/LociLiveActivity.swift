@@ -9,7 +9,10 @@ private extension LociActivityAttributes.ContentState {
         case .active: return "Active"
         case .paused: return "Paused"
         case .finished: return "Arrived"
-        case .connecting, .reconnecting, .needsDataOff: return "Connecting"
+        case .connecting: return "Connecting"
+        // A drop means apps may see the real location, so say so plainly.
+        case .reconnecting: return "Reconnecting"
+        case .needsDataOff: return "Turn off mobile data"
         }
     }
 

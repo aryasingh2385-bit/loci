@@ -37,6 +37,40 @@ final class AppModel: ObservableObject {
     @Published var toast: Toast?
     @Published var routeDraft: RouteDraft?
     @Published var isSearchingRemotely = false
+    /// Shows the on-screen joystick while a fixed simulation runs.
+    @Published var showJoystick = false
+
+    /// Places you started a simulation at, newest first (max 10).
+    @Published private(set) var recents: [RecentPlace] = AppModel.loadRecents()
+
+    struct RecentPlace: Codable, Identifiable, Equatable {
+        var id = UUID()
+        var name: String
+        var address: String?
+        var coordinate: GeoCoordinate
+    }
+
+    /// Remembers a place you simulated, so it shows under Recent in search.
+    func addRecent(name: String, address: String?, coordinate: GeoCoordinate) {
+        var list = recents.filter { $0.coordinate.distance(to: coordinate) > 50 }
+        list.insert(RecentPlace(name: name, address: address, coordinate: coordinate), at: 0)
+        recents = Array(list.prefix(10))
+        if let data = try? JSONEncoder().encode(recents) {
+            UserDefaults.standard.set(data, forKey: "loci.recents")
+        }
+    }
+
+    func clearRecents() {
+        recents = []
+        UserDefaults.standard.removeObject(forKey: "loci.recents")
+    }
+
+    nonisolated private static func loadRecents() -> [RecentPlace] {
+        guard let data = UserDefaults.standard.data(forKey: "loci.recents"),
+              let list = try? JSONDecoder().decode([RecentPlace].self, from: data) else { return [] }
+        return list
+    }
+
     /// True once the map has jumped to the real location after launch.
     private(set) var didCenterOnUser = false
 

@@ -155,6 +155,22 @@ final class SimulationEngine: ObservableObject {
         sessionStart = nil
     }
 
+    /// Joystick: moves the parked spot by a few metres, with a heading and speed,
+    /// as if you were walking or driving there.
+    func nudge(east: Double, north: Double, speed: Double) {
+        guard mode == .fixed, let c = fixedCoordinate, east != 0 || north != 0 else { return }
+        let metresPerDegLon = max(1, 111_320.0 * cos(c.latitude * .pi / 180))
+        let next = GeoCoordinate(latitude: c.latitude + north / 111_320.0,
+                                 longitude: c.longitude + east / metresPerDegLon)
+        guard next.isValid else { return }
+        fixedCoordinate = next
+        fixedTarget = next
+        var course = atan2(east, north) * 180 / .pi
+        if course < 0 { course += 360 }
+        lastFixedEmit = Date()
+        emit(next, course: course, speed: speed)
+    }
+
     private func beginSession() {
         sessionStart = Date()
         autoStopAt = autoStopAfter.map { Date().addingTimeInterval($0) }

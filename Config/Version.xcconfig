@@ -1,5 +1,5 @@
 // Loci's version. Bump LOCI_VERSION for every new release; the cloud build names
 // the download loci-<version>.ipa and publishes it as release v<version>.
-LOCI_VERSION = 1.0.3
+LOCI_VERSION = 1.0.4
 MARKETING_VERSION = $(LOCI_VERSION)
 CURRENT_PROJECT_VERSION = 1

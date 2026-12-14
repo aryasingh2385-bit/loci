@@ -213,6 +213,9 @@ Loci can reach the phone's developer services.
    While you're parked, the spot drifts a few metres like real GPS (turn it off under the gear ▸
    Natural wobble). Tap the timer next to Start/Stop to stop automatically after 30 minutes to
    4 hours.
+   To walk around from where you are, tap the controller button on the right and use the joystick.
+   Tap the speed label under it to switch between Walk, Run, Bike and Drive.
+   Tapping the empty search bar lists your recent places.
 5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
    Start.
 6. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN

@@ -47,6 +47,19 @@ struct ContentView: View {
             }
             .frame(maxWidth: 640) // keeps the layout tidy on Plus/Max and in landscape
 
+            if model.showJoystick, simulation.mode == .fixed, !searchFocused {
+                VStack {
+                    Spacer()
+                    HStack {
+                        JoystickView()
+                        Spacer()
+                    }
+                    .padding(.leading, 20)
+                    .padding(.bottom, 300)
+                }
+                .transition(.opacity)
+            }
+
             MobileDataBanner()
 
             if let toast = model.toast {
@@ -137,6 +150,16 @@ struct MapControls: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .accessibilityLabel("Map style: \(model.mapStyle.title)")
+
+            if simulation.mode == .fixed {
+                Button {
+                    withAnimation(Theme.spring) { model.showJoystick.toggle() }
+                } label: {
+                    Image(systemName: model.showJoystick ? "gamecontroller.fill" : "gamecontroller")
+                }
+                .accessibilityLabel(model.showJoystick ? "Hide joystick" : "Show joystick")
+                .transition(.scale.combined(with: .opacity))
+            }
 
             if let location = simulation.location {
                 Button {

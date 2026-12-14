@@ -121,6 +121,7 @@ struct LocationCard: View {
                 guard let selection = model.selection else { return }
                 if deviceWide.canEnable { deviceWide.requestNotificationPermission() }
                 simulation.startFixed(at: selection)
+                rememberRecent(selection)
                 model.showToast("Simulating \(favorites.favorite(near: selection)?.name ?? model.displayTitle)", symbol: "location.fill")
             } label: {
                 Text("Start")
@@ -133,6 +134,7 @@ struct LocationCard: View {
                 if let selection = model.selection, !isSimulating(at: selection) {
                     Button {
                         simulation.startFixed(at: selection)
+                        rememberRecent(selection)
                         model.showToast("Simulated location updated", symbol: "arrow.triangle.swap")
                     } label: {
                         Text("Move here")
@@ -152,6 +154,12 @@ struct LocationCard: View {
     }
 
     // MARK: Helpers
+
+    private func rememberRecent(_ coordinate: GeoCoordinate) {
+        let saved = favorites.favorite(near: coordinate)
+        let address = model.selectionAddress?.isEmpty == false ? model.selectionAddress : saved?.address
+        model.addRecent(name: saved?.name ?? model.displayTitle, address: address, coordinate: coordinate)
+    }
 
     private func isSimulating(at coordinate: GeoCoordinate) -> Bool {
         guard simulation.mode == .fixed, let current = simulation.fixedTarget else { return false }
