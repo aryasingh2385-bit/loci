@@ -19,6 +19,14 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.0.3",
+          "date": "2026-12-14",
+          "localizedDescription": "- SideStore source: add `sidestore.json` in SideStore to install Loci and update it with one tap. See SIDESTORE.\n- Black, white and grey everywhere: the app, the map pins, the Dynamic Island and the icon.\n- The Lock Screen card shows only the place, the timer, and Active or Connecting. No coordinates.\n- A simpler main screen: Start and Stop, the place name, and four icon shortcuts. Coordinates moved to a long-press, and Developer is now Settings (gear icon). Live Activity\n- The Loci only / Whole iPhone switch is gone. Loci always uses Whole iPhone once a pairing file is in, and shows a \"Set up Whole iPhone\" link until then.\n- Fixed a black screen on a fresh install.\n- Natural wobble: a parked location drifts within about 5 metres, like real GPS. On by default, switch under the gear.\n- Auto-stop timer next to Start/Stop: 30 minutes, 1, 2 or 4 hours. Loci stops and notifies you when it runs out.\n- The map opens on your real location, a few km across, with a white dot marking where you are.\n- The 2D/3D button moved from the top corner down to the round map buttons on the right, where it's easy to reach.\n- See Wobble and auto-stop.",
+          "downloadURL": "https://github.com/aryasingh2385-bit/loci/releases/download/v1.0.3/loci-1.0.3.ipa",
+          "size": 2128681,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.2",
           "date": "2026-12-14",
           "localizedDescription": "- The app is now called Loci (it was Loki). Releases are named `loci-<version>.ipa`.\n- New icon: a trickster mask shaped like a map pin, with the ᛚ rune on its forehead.\n- Saved places, your last location, Whole iPhone settings and the pairing file carry over. Keep the bundle ID you already use (for example `com.arya.loki`) when you install.\n- The URL scheme is now `loci://`, so LocalDevVPN switches back to Loci after it connects.",
