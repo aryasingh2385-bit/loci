@@ -10,6 +10,10 @@ Loci, and [[LocalDevVPN]] connected, which Loci does for you.
 On mobile data only, iOS needs a short break from data before it lets Loci connect. See
 [[Mobile data]].
 
+If the connection drops while a simulation runs, Loci alerts you straight away, since other apps
+may see your real location until it's back. The Lock Screen card shows Reconnecting, Loci retries
+every 2 seconds at first, and a second alert says when it reconnected and how long it was off.
+
 Stop puts your real location back, and so does restarting the phone.
 
 Apps can tell the location is simulated, and an iOS update could break this mode. [[CAPABILITIES]]

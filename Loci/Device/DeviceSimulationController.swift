@@ -68,7 +68,11 @@ final class DeviceSimulationController: ObservableObject {
     private var waitingForTunnelUntil: Date?
     private var loopTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
-    private let retryInterval: TimeInterval = 8
+    /// Retries quickly right after a drop, then backs off.
+    private var retryInterval: TimeInterval { consecutiveFailures <= 3 ? 2 : 8 }
+    private var consecutiveFailures = 0
+    /// When an active session dropped, so the reconnect alert can say how long it was off.
+    private var droppedAt: Date?
 
     private enum Keys {
         // Old "loki." prefix kept on purpose so saved settings survive the rename.
@@ -148,6 +152,8 @@ final class DeviceSimulationController: ObservableObject {
         target = nil
         policy.reset()
         lastFailureAt = nil
+        consecutiveFailures = 0
+        droppedAt = nil
         waitingForTunnelUntil = nil
         let wasRunning = status != .off
         let hadSent = lastSent != nil
@@ -260,6 +266,11 @@ final class DeviceSimulationController: ObservableObject {
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                 }
                 self.clearPending = false
+                self.consecutiveFailures = 0
+                if let droppedAt = self.droppedAt {
+                    self.droppedAt = nil
+                    self.notifyReconnected(after: Date().timeIntervalSince(droppedAt))
+                }
                 self.status = .active
             } catch {
                 guard self.target != nil else { self.inFlight = false; return }
@@ -267,6 +278,8 @@ final class DeviceSimulationController: ObservableObject {
                 let wasActive = self.status == .active
                 self.lastError = message
                 self.lastFailureAt = Date()
+                self.consecutiveFailures += 1
+                if wasActive { self.droppedAt = Date() }
                 if self.transport.isCellularOnly {
                     // iOS won't open a new session on mobile data alone.
                     self.status = .needsMobileDataOff
@@ -298,12 +311,23 @@ final class DeviceSimulationController: ObservableObject {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
+    /// Alerts right away when an active whole-iPhone session drops, because other
+    /// apps may see the real location until Loci reconnects.
     private func notifyDrop(_ message: String) {
-        guard UIApplication.shared.applicationState != .active else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
         let content = UNMutableNotificationContent()
-        content.title = "Device-wide location interrupted"
-        content.body = "Loci is retrying. \(message)"
+        content.title = "Loci lost the connection"
+        content.body = "Apps may see your real location until it's back. Reconnecting now. \(message)"
         content.sound = .default
+        content.interruptionLevel = .timeSensitive
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.drop", content: content, trigger: nil))
+    }
+
+    private func notifyReconnected(after seconds: TimeInterval) {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        let content = UNMutableNotificationContent()
+        content.title = "Loci reconnected"
+        content.body = "Your fake location is back on. It was off for about \(max(1, Int(seconds.rounded()))) seconds."
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.drop", content: content, trigger: nil))
     }
 }

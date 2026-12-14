@@ -5,6 +5,7 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
 ## 1.0.4 (2026-12-14)
 - Joystick: while parked on a spot, tap the controller button on the right to walk around with an on-screen stick. Tap the speed under it to switch between Walk, Run, Bike and Drive. [[Joystick and recents]]
+- Connection-drop alerts: if Whole iPhone drops mid-simulation, you get an alert right away (apps may see your real location meanwhile), the Lock Screen card says Reconnecting, Loci retries every 2 seconds at first, and a second alert tells you when it's back and how long it was off.
 - Recent places: tap the search bar to see the last 10 places you simulated, with a Clear button.
 
 ## 1.0.3 (2026-12-14)
