@@ -1,4 +1,4 @@
-# Install Loki from a Mac (recommended)
+# Install Loci from a Mac (recommended)
 
 This is the simplest way in. Xcode signs and installs the app, and it gets the phone's developer
 services ready every time the iPhone is plugged in.
@@ -17,20 +17,20 @@ install its components, including the iOS platform.
 In Terminal:
 
 ```bash
-git clone https://github.com/aryasingh2385-bit/loki.git
-cd loki
+git clone https://github.com/aryasingh2385-bit/loci.git
+cd loci
 ./scripts/fetch-idevice.sh      # downloads the prebuilt whole-iPhone library from the latest release
-open Loki.xcodeproj
+open Loci.xcodeproj
 ```
 
-You can skip `fetch-idevice.sh`. Loki still builds, but whole-iPhone mode will say it isn't
+You can skip `fetch-idevice.sh`. Loci still builds, but whole-iPhone mode will say it isn't
 included in the build.
 
 ## 3. Sign with your Apple ID
 
 1. Add your Apple ID under *Xcode ▸ Settings ▸ Accounts ▸ +*.
-2. In Terminal, in the `loki` folder, run `./scripts/setup-signing.sh`. It finds your Personal Team
-   ID, asks for a bundle ID (something unique such as `com.yourname.loki`), and saves both in
+2. In Terminal, in the `loci` folder, run `./scripts/setup-signing.sh`. It finds your Personal Team
+   ID, asks for a bundle ID (something unique such as `com.yourname.loci`), and saves both in
    `Config/Local.xcconfig`. Git ignores that file, so updates never clash with it.
 
 Don't change Team or Bundle Identifier in Xcode's *Signing & Capabilities* screen. That edits the
@@ -52,10 +52,10 @@ press Run again.
 
 1. Make the pairing file. With the phone plugged in, open idevice_pair for macOS
    ([download](https://github.com/jkcoxson/idevice_pair/releases)), choose RPPairing and save the
-   file. AirDrop it to the iPhone and choose Loki, or save it to Files and use *Import File* in
-   Loki.
+   file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
+   Loci.
 2. Open LocalDevVPN on the iPhone and tap Connect.
-3. In Loki, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection, then switch on
+3. In Loci, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection, then switch on
    *Apply simulation to whole iPhone*.
 4. Pick a place and tap Start Simulation. Open Apple Maps to check that your location moved.
 
@@ -67,10 +67,10 @@ Disk Image again, which Apple's location service needs.
 Close Xcode, then in Terminal:
 
 ```bash
-cd ~/loki
+cd ~/loci
 git pull
 ./scripts/fetch-idevice.sh
-open Loki.xcodeproj
+open Loci.xcodeproj
 ```
 
 Plug in the iPhone and press Run. Saved places and the pairing file are kept.
@@ -78,10 +78,10 @@ Plug in the iPhone and press Run. Saved places and the pairing file are kept.
 ## Every 7 days
 
 Apps signed with a free Apple ID expire after 7 days. Plug in and press Run again; your saved
-places and pairing file stay. Loki shows the expiry date under *Developer ▸ App signature* and
+places and pairing file stay. Loci shows the expiry date under *Developer ▸ App signature* and
 sends a notification a day before and 2 hours before.
 
 ## Related
-- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loki]]
+- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loci]]
 - Other way: [[SETUP-WINDOWS]]
-- Up: [[Loki]]
+- Up: [[Loci]]

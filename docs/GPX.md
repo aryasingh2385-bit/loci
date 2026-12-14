@@ -1,11 +1,11 @@
 # GPX testing
 
-GPX is an XML format for GPS points. Loki reads `<wpt>` (waypoints), `<trkpt>` (tracks) and
+GPX is an XML format for GPS points. Loci reads `<wpt>` (waypoints), `<trkpt>` (tracks) and
 `<rtept>` (routes), with optional `<time>` and `<ele>` values.
 
-## In Loki
+## In Loci
 
-Tap Route ▸ Import GPX, or open a `.gpx` file in Loki from Files, AirDrop or Mail. Route ▸ Samples
+Tap Route ▸ Import GPX, or open a `.gpx` file in Loci from Files, AirDrop or Mail. Route ▸ Samples
 has four bundled files: a Golden Gate Bridge walk, Shibuya to Harajuku, a London Thames drive, and
 the Eiffel Tower (a single point).
 
@@ -24,7 +24,7 @@ while debugging.
 
 ```bash
 xcrun simctl location booted set 48.858370,2.294481
-scripts/simulate.sh route "Loki/Resources/GPX/London Thames Drive.gpx" 14
+scripts/simulate.sh route "Loci/Resources/GPX/London Thames Drive.gpx" 14
 xcrun simctl location booted clear
 ```
 
@@ -40,4 +40,4 @@ xcrun simctl location booted clear
 
 ## Related
 - [[Routes]] · [[Xcode and Simulator mode]]
-- Up: [[Loki]]
+- Up: [[Loci]]

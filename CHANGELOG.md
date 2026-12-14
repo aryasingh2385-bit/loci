@@ -1,20 +1,26 @@
 # Changelog
 
-Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loki/releases)
-as `loki-<version>.ipa`. [[Updating Loki]] explains how to install a new one.
+Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
+as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
+
+## 1.0.2 (2026-12-14)
+- The app is now called Loci (it was Loki). Releases are named `loci-<version>.ipa`.
+- New icon: a trickster mask shaped like a map pin, with the ᛚ rune on its forehead.
+- Saved places, your last location, Whole iPhone settings and the pairing file carry over. Keep the bundle ID you already use (for example `com.arya.loki`) when you install.
+- The URL scheme is now `loci://`, so LocalDevVPN switches back to Loci after it connects.
 
 ## 1.0.1 (2026-12-14)
 - A card on the Dynamic Island and Lock Screen while simulating, with the place, a timer, the status and the mode. [[Live Activity]]
-- Loki shows when the free install expires and notifies you 1 day and 2 hours before. [[Expiry reminders]]
-- LocalDevVPN connects on Start and disconnects on Stop, then switches back to Loki. [[LocalDevVPN]]
-- Works on mobile data: Loki asks you to turn Mobile Data off briefly while it connects, and the session keeps running after you turn it back on. [[Mobile data]]
+- Loci shows when the free install expires and notifies you 1 day and 2 hours before. [[Expiry reminders]]
+- LocalDevVPN connects on Start and disconnects on Stop, then switches back to Loci. [[LocalDevVPN]]
+- Works on mobile data: Loci asks you to turn Mobile Data off briefly while it connects, and the session keeps running after you turn it back on. [[Mobile data]]
 - Signing settings moved to `Config/Local.xcconfig`, filled in by `scripts/setup-signing.sh`, so `git pull` never conflicts. [[SIGNING]]
 - The version shows under Developer ▸ App signature, and releases are named `loki-<version>.ipa`.
 - A [[README]] that covers every step from install to daily use.
 
 ## 1.0 (2026-12-13)
 - First version: map, search with autocomplete, pins, coordinates, [[Saved places]], [[Routes]] and GPX.
-- [[Loki only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and [[LocalDevVPN]]), and [[Xcode and Simulator mode]].
+- [[Loci only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and [[LocalDevVPN]]), and [[Xcode and Simulator mode]].
 - GitHub Actions builds the app in the cloud. You install it from a Mac, or from Windows with Sideloadly.
 
-Up: [[Loki]]
+Up: [[Loci]]

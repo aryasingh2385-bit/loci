@@ -1,0 +1,308 @@
+import Foundation
+import UIKit
+import UserNotifications
+
+/// Applies the simulated location to the whole iPhone through
+/// `DeveloperLocationService`, when the person has switched device-wide mode on.
+///
+/// The in-app `SimulationEngine` stays the single source of positions; this
+/// controller follows it: throttles fast route updates, re-sends the position as
+/// a keep-alive, reconnects after a drop and clears the location on stop.
+@MainActor
+final class DeviceSimulationController: ObservableObject {
+
+    enum Status: Equatable {
+        case off
+        case connecting
+        case active
+        case retrying(String)
+        /// On mobile data only: iOS won't open a new developer session until
+        /// mobile data is off for a moment.
+        case needsMobileDataOff
+
+        var title: String {
+            switch self {
+            case .off: return "Off"
+            case .connecting: return "Connecting…"
+            case .active: return "Active on whole iPhone"
+            case .retrying: return "Interrupted — retrying"
+            case .needsMobileDataOff: return "Turn off Mobile Data to connect"
+            }
+        }
+    }
+
+    enum TestResult: Equatable {
+        case success
+        case failure(String)
+    }
+
+    @Published private(set) var status: Status = .off
+    @Published private(set) var lastSent: GeoCoordinate?
+    @Published private(set) var lastSentAt: Date?
+    @Published private(set) var lastError: String?
+    /// Connected after mobile data was turned off: tell the person they can turn it back on.
+    @Published private(set) var showMobileDataBackOnHint = false
+    /// Stop couldn't reach the iPhone (mobile data only), so the simulated location is
+    /// still set. Loci clears it as soon as it can connect.
+    @Published private(set) var clearPending = false
+    @Published var isEnabled: Bool {
+        didSet { UserDefaults.standard.set(isEnabled, forKey: Keys.enabled) }
+    }
+    @Published var tunnelHost: String {
+        didSet { UserDefaults.standard.set(tunnelHost, forKey: Keys.host) }
+    }
+    /// Disconnect LocalDevVPN after Stop Simulation (on by default).
+    @Published var disconnectVPNOnStop: Bool {
+        didSet { UserDefaults.standard.set(disconnectVPNOnStop, forKey: Keys.disconnectOnStop) }
+    }
+
+    let pairing: PairingStore
+    let transport = NetworkTransport()
+    private let service = DeveloperLocationService()
+    private var policy = DeviceUpdatePolicy()
+    private var target: GeoCoordinate?
+    private var inFlight = false
+    private var clearInFlight = false
+    private var lastFailureAt: Date?
+    /// Set while LocalDevVPN is being opened to connect; sending waits for the tunnel.
+    private var waitingForTunnelUntil: Date?
+    private var loopTask: Task<Void, Never>?
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private let retryInterval: TimeInterval = 8
+
+    private enum Keys {
+        // Old "loki." prefix kept on purpose so saved settings survive the rename.
+        static let enabled = "loki.deviceWide.enabled"
+        static let host = "loki.deviceWide.host"
+        static let disconnectOnStop = "loki.deviceWide.disconnectVPNOnStop"
+    }
+
+    init(pairing: PairingStore) {
+        self.pairing = pairing
+        isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
+        tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
+        disconnectVPNOnStop = UserDefaults.standard.object(forKey: Keys.disconnectOnStop) as? Bool ?? true
+        transport.onChange = { [weak self] in self?.networkChanged() }
+    }
+
+    /// Wi-Fi or mobile data came or went.
+    private func networkChanged() {
+        if transport.cellularAvailable { showMobileDataBackOnHint = false }
+        if clearPending && !transport.isCellularOnly { retryPendingClear() }
+        if status == .needsMobileDataOff && !transport.isCellularOnly {
+            lastFailureAt = nil
+            tick()
+        }
+    }
+
+    var isIncludedInBuild: Bool { DeveloperLocationService.isIncludedInBuild }
+    var canEnable: Bool { isIncludedInBuild && pairing.hasFile }
+    var isRunning: Bool { status != .off }
+
+    /// Host with any CIDR suffix stripped ("10.7.0.1/32" → "10.7.0.1").
+    var resolvedHost: String {
+        let trimmed = tunnelHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        let host = trimmed.split(separator: "/").first.map(String.init) ?? trimmed
+        return host.isEmpty ? LoopbackTunnel.defaultHost : host
+    }
+
+    // MARK: Following the in-app simulation
+
+    /// Called for every in-app simulated fix.
+    func follow(_ coordinate: GeoCoordinate) {
+        guard isEnabled, canEnable else { return }
+        target = coordinate
+        if status == .off {
+            showMobileDataBackOnHint = false
+            status = transport.isCellularOnly ? .needsMobileDataOff : .connecting
+            // Starting: bring up LocalDevVPN first if it isn't connected.
+            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
+                waitingForTunnelUntil = Date().addingTimeInterval(10)
+            }
+        }
+        ensureLoop()
+        tick()
+    }
+
+    /// Called when Loci comes back to the foreground, e.g. after LocalDevVPN
+    /// connected and switched back. Retries straight away instead of waiting.
+    func reconnectNow() {
+        waitingForTunnelUntil = nil
+        if clearPending { retryPendingClear() }
+        guard target != nil else { return }
+        if isRetrying || status == .needsMobileDataOff {
+            lastFailureAt = nil
+            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
+                waitingForTunnelUntil = Date().addingTimeInterval(10)
+                return
+            }
+        }
+        tick()
+    }
+
+    /// Called when the in-app simulation stops, or device-wide mode is turned off.
+    func stop() async {
+        loopTask?.cancel()
+        loopTask = nil
+        target = nil
+        policy.reset()
+        lastFailureAt = nil
+        waitingForTunnelUntil = nil
+        let wasRunning = status != .off
+        let hadSent = lastSent != nil
+        status = .off
+        showMobileDataBackOnHint = false
+        var cleared = true
+        if wasRunning && hadSent {
+            do {
+                try await service.clear(pairingFile: pairing.fileURL, host: resolvedHost)
+                lastError = nil
+            } catch {
+                lastError = error.localizedDescription
+                cleared = false
+                clearPending = true
+            }
+        } else if wasRunning {
+            service.disconnect()
+        }
+        lastSent = nil
+        endBackgroundTask()
+        // The location is cleared first, because clearing needs the tunnel.
+        if wasRunning && cleared && disconnectVPNOnStop {
+            LoopbackTunnel.disconnectIfConnected(host: resolvedHost)
+        }
+    }
+
+    /// Tries again to put the real location back after a Stop that couldn't reach the iPhone.
+    private func retryPendingClear() {
+        guard clearPending, !clearInFlight, target == nil else { return }
+        clearInFlight = true
+        let file = pairing.fileURL
+        let host = resolvedHost
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.service.clear(pairingFile: file, host: host)
+                self.clearPending = false
+                self.lastError = nil
+                if self.disconnectVPNOnStop { LoopbackTunnel.disconnectIfConnected(host: host) }
+            } catch {
+                self.lastError = error.localizedDescription
+            }
+            self.clearInFlight = false
+        }
+    }
+
+    /// Opens the tunnel and the location service without moving the phone.
+    func testConnection() async -> TestResult {
+        guard isIncludedInBuild else { return .failure(DeviceEngineError.notInThisBuild.localizedDescription) }
+        guard pairing.hasFile else { return .failure(DeviceEngineError.noPairingFile.localizedDescription) }
+        do {
+            try await service.connect(pairingFile: pairing.fileURL, host: resolvedHost)
+            if status == .off { service.disconnect() }
+            return .success
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+    }
+
+    // MARK: Loop
+
+    private func ensureLoop() {
+        guard loopTask == nil else { return }
+        loopTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard let self, !Task.isCancelled else { return }
+                self.tick()
+            }
+        }
+    }
+
+    private func tick() {
+        guard let target, !inFlight else { return }
+        let now = Date()
+        if let until = waitingForTunnelUntil {
+            if now < until && !LoopbackTunnel.isRouted(to: resolvedHost) { return }
+            waitingForTunnelUntil = nil
+        }
+        if isRetrying || status == .needsMobileDataOff,
+           let lastFailureAt, now.timeIntervalSince(lastFailureAt) < retryInterval { return }
+        guard policy.shouldSend(target, at: now) || isRetrying || status == .needsMobileDataOff else { return }
+        send(target)
+    }
+
+    private var isRetrying: Bool {
+        if case .retrying = status { return true }
+        return false
+    }
+
+    private func send(_ coordinate: GeoCoordinate) {
+        inFlight = true
+        beginBackgroundTask()
+        let host = resolvedHost
+        let file = pairing.fileURL
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
+                                                   pairingFile: file, host: host)
+                guard self.target != nil else { self.inFlight = false; return } // stopped meanwhile
+                self.policy.markSent(coordinate, at: Date())
+                self.lastSent = coordinate
+                self.lastSentAt = Date()
+                self.lastError = nil
+                self.lastFailureAt = nil
+                if self.status == .needsMobileDataOff {
+                    // Connected while mobile data was off; the session survives turning it back on.
+                    self.showMobileDataBackOnHint = true
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+                self.clearPending = false
+                self.status = .active
+            } catch {
+                guard self.target != nil else { self.inFlight = false; return }
+                let message = error.localizedDescription
+                let wasActive = self.status == .active
+                self.lastError = message
+                self.lastFailureAt = Date()
+                if self.transport.isCellularOnly {
+                    // iOS won't open a new session on mobile data alone.
+                    self.status = .needsMobileDataOff
+                } else {
+                    self.status = .retrying(message)
+                }
+                if wasActive { self.notifyDrop(self.transport.isCellularOnly ? "Turn off Mobile Data for a moment so Loci can reconnect." : message) }
+            }
+            self.inFlight = false
+        }
+    }
+
+    // MARK: Background and notifications
+
+    private func beginBackgroundTask() {
+        guard backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Loci device location") { [weak self] in
+            Task { @MainActor in self?.endBackgroundTask() }
+        }
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+
+    func requestNotificationPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    private func notifyDrop(_ message: String) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Device-wide location interrupted"
+        content.body = "Loci is retrying. \(message)"
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.drop", content: content, trigger: nil))
+    }
+}

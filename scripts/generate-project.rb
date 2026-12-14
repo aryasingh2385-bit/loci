@@ -1,9 +1,9 @@
-# Regenerates Loki.xcodeproj (maintainer tool; needs `gem install xcodeproj`).
+# Regenerates Loci.xcodeproj (maintainer tool; needs `gem install xcodeproj`).
 # Usage: ruby scripts/generate-project.rb .
 require 'xcodeproj'
 root = ARGV[0] || File.expand_path('..', __dir__)
 Dir.chdir(root)
-path = 'Loki.xcodeproj'
+path = 'Loci.xcodeproj'
 FileUtils.rm_rf(path)
 project = Xcodeproj::Project.new(path)
 project.root_object.attributes['LastSwiftUpdateCheck'] = '1600'
@@ -11,10 +11,10 @@ project.root_object.attributes['LastUpgradeCheck'] = '1600'
 project.root_object.development_region = 'en'
 project.root_object.known_regions = ['en', 'Base']
 
-app = project.new_target(:application, 'Loki', :ios, '17.0')
-tests = project.new_target(:unit_test_bundle, 'LokiTests', :ios, '17.0')
+app = project.new_target(:application, 'Loci', :ios, '17.0')
+tests = project.new_target(:unit_test_bundle, 'LociTests', :ios, '17.0')
 tests.add_dependency(app)
-widgets = project.new_target(:app_extension, 'LokiWidgets', :ios, '17.0')
+widgets = project.new_target(:app_extension, 'LociWidgets', :ios, '17.0')
 app.add_dependency(widgets)
 
 project.root_object.attributes['TargetAttributes'] = {
@@ -45,12 +45,12 @@ def add_dir(project, parent_group, dir, target, skip_resources: false)
   group
 end
 
-add_dir(project, project.main_group, 'Loki', app)
-add_dir(project, project.main_group, 'LokiTests', tests)
-add_dir(project, project.main_group, 'LokiWidgets', widgets)
+add_dir(project, project.main_group, 'Loci', app)
+add_dir(project, project.main_group, 'LociTests', tests)
+add_dir(project, project.main_group, 'LociWidgets', widgets)
 
 # The Live Activity attributes are compiled into both the app and the widget.
-shared = project.main_group['Loki']['Shared']
+shared = project.main_group['Loci']['Shared']
 shared.files.each { |f| widgets.source_build_phase.add_file_reference(f) }
 
 # Embed the widget extension in the app.
@@ -72,8 +72,8 @@ project.main_group.new_reference('README.md')
 app.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID)'
-  s['INFOPLIST_FILE'] = 'Loki/Info.plist'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOCI_BUNDLE_ID)'
+  s['INFOPLIST_FILE'] = 'Loci/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
   s['ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME'] = 'AccentColor'
@@ -98,13 +98,13 @@ end
 tests.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID).tests'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOCI_BUNDLE_ID).tests'
   s['GENERATE_INFOPLIST_FILE'] = 'YES'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
   s['TARGETED_DEVICE_FAMILY'] = '1'
-  s['TEST_HOST'] = '$(BUILT_PRODUCTS_DIR)/Loki.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Loki'
+  s['TEST_HOST'] = '$(BUILT_PRODUCTS_DIR)/Loci.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Loci'
   s['BUNDLE_LOADER'] = '$(TEST_HOST)'
   s['SWIFT_INCLUDE_PATHS'] = ['$(inherited)', '$(PROJECT_DIR)/Vendor/idevice/include']
   s['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'x86_64'
@@ -113,8 +113,8 @@ end
 widgets.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOKI_BUNDLE_ID).widgets'
-  s['INFOPLIST_FILE'] = 'LokiWidgets/Info.plist'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(LOCI_BUNDLE_ID).widgets'
+  s['INFOPLIST_FILE'] = 'LociWidgets/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   s['SWIFT_VERSION'] = '5.0'
@@ -144,5 +144,5 @@ scheme = Xcodeproj::XCScheme.new
 scheme.configure_with_targets(app, tests, launch_target: true)
 scheme.launch_action.allow_location_simulation = true
 scheme.test_action.code_coverage_enabled = true
-scheme.save_as(path, 'Loki', true)
+scheme.save_as(path, 'Loci', true)
 puts "ok"

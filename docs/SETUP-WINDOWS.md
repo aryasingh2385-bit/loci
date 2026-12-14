@@ -1,6 +1,6 @@
-# Install Loki from Windows (no Mac)
+# Install Loci from Windows (no Mac)
 
-Windows can't compile iPhone apps, so GitHub builds Loki on a macOS server whenever the code
+Windows can't compile iPhone apps, so GitHub builds Loci on a macOS server whenever the code
 changes. You install that build from Windows.
 
 You need Windows 10 or 11, a USB cable, a free Apple ID, and these programs:
@@ -13,7 +13,7 @@ You need Windows 10 or 11, a USB cable, a free Apple ID, and these programs:
 
 ## 1. Download the app
 
-Open the repository's Releases page and download the newest `loki-x.x.x.ipa` from the release
+Open the repository's Releases page and download the newest `loci-x.x.x.ipa` from the release
 marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
 
 ## 2. Install with Sideloadly
@@ -27,9 +27,9 @@ marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
 ## 3. Whole-iPhone mode
 
 1. Run idevice_pair, choose RPPairing, save the file and send it to the iPhone by email, iCloud
-   Drive or OneDrive. Open it in Loki, or use *Import File* in Loki's setup screen.
+   Drive or OneDrive. Open it in Loci, or use *Import File* in Loci's setup screen.
 2. Connect LocalDevVPN on the phone.
-3. In Loki, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection.
+3. In Loci, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection.
 
 If the test says the location service isn't available, the Developer Disk Image isn't mounted. A
 restart unmounts it. You can mount it from Windows with
@@ -44,15 +44,15 @@ pymobiledevice3 mounter auto-mount
 
 Installs with a free Apple ID expire after 7 days. Run Sideloadly again with the same IPA or a
 newer one from Releases, using the same bundle ID as before. Installing over the old copy keeps
-Loki's data.
+Loci's data.
 
 ## Changing the code from Windows
 
-Edit with Claude Code, commit and push. The Build Loki workflow (under the repository's *Actions*
-tab) compiles it, runs the tests and publishes a new `loki-<version>.ipa` release when the push is
+Edit with Claude Code, commit and push. The Build Loci workflow (under the repository's *Actions*
+tab) compiles it, runs the tests and publishes a new `loci-<version>.ipa` release when the push is
 on `main`.
 
 ## Related
-- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loki]]
+- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loci]]
 - Other way: [[SETUP-MAC]]
-- Up: [[Loki]]
+- Up: [[Loci]]

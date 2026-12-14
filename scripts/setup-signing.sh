@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes Config/Local.xcconfig (ignored by git) with your Team ID and bundle ID,
-# so Xcode signs Loki with your Apple ID and `git pull` never conflicts.
+# so Xcode signs Loci with your Apple ID and `git pull` never conflicts.
 #
 # Usage: ./scripts/setup-signing.sh [TEAM_ID] [BUNDLE_ID]   (pass "" as TEAM_ID to auto-detect it)
 # With no arguments it looks for the values you set earlier in Xcode (in a
@@ -14,8 +14,8 @@ BUNDLE="${2:-}"
 
 # Values from an older project file you edited in Xcode.
 OLD=""
-if git stash list 2>/dev/null | grep -q .; then OLD+=$(git stash show -p 'stash@{0}' -- Loki.xcodeproj/project.pbxproj 2>/dev/null || true); fi
-OLD+=$(git diff -- Loki.xcodeproj/project.pbxproj 2>/dev/null || true)
+if git stash list 2>/dev/null | grep -q .; then OLD+=$(git stash show -p 'stash@{0}' -- Loci.xcodeproj/project.pbxproj Loki.xcodeproj/project.pbxproj 2>/dev/null || true); fi
+OLD+=$(git diff -- Loci.xcodeproj/project.pbxproj 2>/dev/null || true)
 if [[ -z "$TEAM" ]]; then
   TEAM=$(printf '%s\n' "$OLD" | sed -n 's/^+[[:space:]]*DEVELOPMENT_TEAM = \([A-Z0-9]\{10\}\);.*/\1/p' | head -1)
 fi
@@ -41,12 +41,12 @@ if [[ -z "$TEAM" ]]; then
   read -r -p "Team ID (10 characters, or leave empty to pick it in Xcode): " TEAM
 fi
 if [[ -z "$BUNDLE" ]]; then
-  read -r -p "Bundle ID you used before (e.g. com.yourname.loki): " BUNDLE
+  read -r -p "Bundle ID you used before (e.g. com.yourname.loci): " BUNDLE
 fi
 [[ -n "$BUNDLE" ]] || { echo "A bundle ID is needed."; exit 1; }
 if ! [[ "$BUNDLE" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
-  echo "\"$BUNDLE\" isn't a valid bundle ID. Use letters, numbers and dots, like com.yourname.loki."
-  echo "Run again with it given directly:  ./scripts/setup-signing.sh \"\" com.yourname.loki"
+  echo "\"$BUNDLE\" isn't a valid bundle ID. Use letters, numbers and dots, like com.yourname.loci."
+  echo "Run again with it given directly:  ./scripts/setup-signing.sh \"\" com.yourname.loci"
   exit 1
 fi
 if [[ -n "$TEAM" ]] && ! [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then
@@ -56,9 +56,9 @@ fi
 
 cat > "$OUT" <<CONF
 // Your own signing settings. Git ignores this file.
-LOKI_TEAM = $TEAM
-LOKI_BUNDLE_ID = $BUNDLE
+LOCI_TEAM = $TEAM
+LOCI_BUNDLE_ID = $BUNDLE
 CONF
 echo "Saved $OUT:"
 cat "$OUT"
-echo "Open Loki.xcodeproj and press Run."
+echo "Open Loci.xcodeproj and press Run."

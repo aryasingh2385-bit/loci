@@ -1,4 +1,4 @@
 // Copy to Config/Local.xcconfig (git ignores it) and fill in your own values,
 // or run ./scripts/setup-signing.sh to do it for you.
-LOKI_TEAM = ABCDE12345
-LOKI_BUNDLE_ID = com.yourname.loki
+LOCI_TEAM = ABCDE12345
+LOCI_BUNDLE_ID = com.yourname.loci

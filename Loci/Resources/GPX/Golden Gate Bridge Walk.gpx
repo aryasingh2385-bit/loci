@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Loci" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Golden Gate Bridge Walk</name></metadata>
+  <wpt lat="37.8078000" lon="-122.4750000">
+    <time>2024-01-01T09:00:00Z</time>
+  </wpt>
+  <wpt lat="37.8105000" lon="-122.4762000">
+    <time>2024-01-01T09:03:47Z</time>
+  </wpt>
+  <wpt lat="37.8140000" lon="-122.4775000">
+    <time>2024-01-01T09:08:37Z</time>
+  </wpt>
+  <wpt lat="37.8180000" lon="-122.4784000">
+    <time>2024-01-01T09:14:00Z</time>
+  </wpt>
+  <wpt lat="37.8220000" lon="-122.4788000">
+    <time>2024-01-01T09:19:18Z</time>
+  </wpt>
+  <wpt lat="37.8262000" lon="-122.4791000">
+    <time>2024-01-01T09:24:52Z</time>
+  </wpt>
+  <wpt lat="37.8300000" lon="-122.4794000">
+    <time>2024-01-01T09:29:55Z</time>
+  </wpt>
+  <wpt lat="37.8324000" lon="-122.4796000">
+    <time>2024-01-01T09:33:06Z</time>
+  </wpt>
+</gpx>

@@ -10,4 +10,4 @@ loop, and play at ½× to 25×. In [[Whole iPhone mode]] every app follows the r
 ## Related
 - [[Xcode and Simulator mode]] to export a route for Xcode
 - [[Live Activity]] shows route progress on the Lock Screen
-- Up: [[Loki]]
+- Up: [[Loci]]

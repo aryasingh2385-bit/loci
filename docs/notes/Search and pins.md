@@ -9,5 +9,5 @@ Then tap Start Simulation, or Move Here if one is already running.
 
 ## Related
 - [[Saved places]] · [[Routes]]
-- [[Loki only mode]] · [[Whole iPhone mode]]
-- Up: [[Loki]]
+- [[Loci only mode]] · [[Whole iPhone mode]]
+- Up: [[Loci]]

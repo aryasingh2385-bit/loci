@@ -1,17 +1,20 @@
-// Signing settings shared by every Loki target.
+// Signing settings shared by every Loci target.
 //
 // Don't edit this file for your own Apple ID. Put your values in
 // Config/Local.xcconfig, which git ignores, so `git pull` never conflicts:
 //
-//     LOKI_TEAM = ABCDE12345
-//     LOKI_BUNDLE_ID = com.yourname.loki
+//     LOCI_TEAM = ABCDE12345
+//     LOCI_BUNDLE_ID = com.yourname.loci
 //
 // ./scripts/setup-signing.sh writes that file for you.
 
-LOKI_BUNDLE_ID = com.example.loki
+// Older Local.xcconfig files (from before the rename) use LOKI_*. They still work.
+LOKI_BUNDLE_ID = com.example.loci
 LOKI_TEAM =
+LOCI_BUNDLE_ID = $(LOKI_BUNDLE_ID)
+LOCI_TEAM = $(LOKI_TEAM)
 
-DEVELOPMENT_TEAM = $(LOKI_TEAM)
+DEVELOPMENT_TEAM = $(LOCI_TEAM)
 CODE_SIGN_STYLE = Automatic
 
 #include "Version.xcconfig"
