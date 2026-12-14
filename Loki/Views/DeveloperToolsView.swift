@@ -10,6 +10,8 @@ struct DeveloperToolsView: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
     @Environment(\.dismiss) private var dismiss
 
+    private var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
+
     private var target: GeoCoordinate? { simulation.location?.coordinate.geo ?? model.selection }
 
     var body: some View {
@@ -55,8 +57,8 @@ struct DeveloperToolsView: View {
                     symbol: "signature",
                     status: ExpiryReminder.expiry.map { ProvisioningProfile.remainingText(until: $0) } ?? "No expiry",
                     active: (ExpiryReminder.expiry?.timeIntervalSinceNow ?? .infinity) > 2 * 86400,
-                    detail: ExpiryReminder.expiry.map { "Renew by \($0.formatted(date: .abbreviated, time: .shortened)): plug in and press Run in Xcode" }
-                        ?? "This build has no provisioning profile")
+                    detail: "Loki \(appVersion) · " + (ExpiryReminder.expiry.map { "Renew by \($0.formatted(date: .abbreviated, time: .shortened))" }
+                        ?? "No provisioning profile"))
             Divider().overlay(Theme.stroke)
             feedRow(title: "Device CoreLocation",
                     symbol: device.isSimulatedBySoftware ? "hammer.fill" : "antenna.radiowaves.left.and.right",
