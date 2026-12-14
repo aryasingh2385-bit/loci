@@ -19,7 +19,11 @@ final class AppModel: ObservableObject {
         var isError = false
     }
 
-    @Published var position: MapCameraPosition = .automatic
+    /// Starts on a fixed view of the world. `.automatic` with nothing on the map
+    /// left the map at zero size on a fresh install (black screen on iOS 27 beta).
+    @Published var position: MapCameraPosition = .region(MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 30, longitude: 0),
+        span: MKCoordinateSpan(latitudeDelta: 120, longitudeDelta: 180)))
     @Published var visibleRegion: MKCoordinateRegion?
     @Published var mapStyle: MapStyleOption {
         didSet { UserDefaults.standard.set(mapStyle.rawValue, forKey: Keys.mapStyle) }
