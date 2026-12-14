@@ -16,3 +16,7 @@ Vendor/idevice/
 
 Without these files Loki still builds and runs, and whole-iPhone mode reports that it isn't
 included in the build (`#if canImport(idevice)`).
+
+## Related
+- [[ARCHITECTURE]] · [[Whole iPhone mode]]
+- Up: [[Loki]]
