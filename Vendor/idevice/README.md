@@ -1,10 +1,10 @@
 # idevice (not committed)
 
-Loki's whole-iPhone mode links the MIT-licensed [idevice](https://github.com/jkcoxson/idevice)
-FFI library. The binaries are large, so they are not stored in git. They are produced by the
-GitHub Actions workflow and published on the repository's `latest` release.
+Loki's whole-iPhone mode links the MIT-licensed [idevice](https://github.com/jkcoxson/idevice) FFI
+library. The binaries are large, so git doesn't store them. The GitHub Actions workflow builds them
+and attaches them to each release as `idevice-vendor.zip`.
 
-Expected layout (created by `scripts/fetch-idevice.sh` or `scripts/build-idevice.sh`):
+`scripts/fetch-idevice.sh` or `scripts/build-idevice.sh` creates this layout:
 
 ```
 Vendor/idevice/
@@ -14,5 +14,5 @@ Vendor/idevice/
 └── sim/libidevice_ffi.a        (iOS Simulator, arm64)
 ```
 
-Without these files Loki still builds and runs; whole-iPhone mode then reports that it isn't
+Without these files Loki still builds and runs, and whole-iPhone mode reports that it isn't
 included in the build (`#if canImport(idevice)`).

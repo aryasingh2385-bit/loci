@@ -1,6 +1,7 @@
 # Loki
 
-The home note. Loki is an iPhone app that makes your phone think it's somewhere else.
+Loki is an iPhone app that makes your phone think it's somewhere else. Every other note links back
+here.
 
 ## Start here
 - [[README]]: everything from install to daily use ([README](../../README.md))

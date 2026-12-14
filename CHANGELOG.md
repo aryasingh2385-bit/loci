@@ -1,21 +1,20 @@
 # Changelog
 
-Each release is published as `loki-<version>.ipa` on
-[GitHub Releases](https://github.com/aryasingh2385-bit/loki/releases). How to install a new one:
-[[Updating Loki]].
+Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loki/releases)
+as `loki-<version>.ipa`. [[Updating Loki]] explains how to install a new one.
 
 ## 1.0.1 (2026-12-14)
-- **Dynamic Island and Lock Screen** card while simulating: place, timer, status, mode. [[Live Activity]]
-- **Expiry reminders**: shows when the free install expires; notifies 1 day and 2 hours before. [[Expiry reminders]]
-- **LocalDevVPN automation**: connects on Start and disconnects on Stop, switching back to Loki. [[LocalDevVPN]]
-- **Mobile data support**: guides a short Mobile Data off while connecting; the session survives turning it back on. [[Mobile data]]
-- Signing settings moved to `Config/Local.xcconfig` with `scripts/setup-signing.sh`, so `git pull` never conflicts. [[SIGNING]]
-- Version shown under Developer ▸ App signature; releases now named `loki-<version>.ipa`.
-- Full start-to-finish [[README]].
+- A card on the Dynamic Island and Lock Screen while simulating, with the place, a timer, the status and the mode. [[Live Activity]]
+- Loki shows when the free install expires and notifies you 1 day and 2 hours before. [[Expiry reminders]]
+- LocalDevVPN connects on Start and disconnects on Stop, then switches back to Loki. [[LocalDevVPN]]
+- Works on mobile data: Loki asks you to turn Mobile Data off briefly while it connects, and the session keeps running after you turn it back on. [[Mobile data]]
+- Signing settings moved to `Config/Local.xcconfig`, filled in by `scripts/setup-signing.sh`, so `git pull` never conflicts. [[SIGNING]]
+- The version shows under Developer ▸ App signature, and releases are named `loki-<version>.ipa`.
+- A [[README]] that covers every step from install to daily use.
 
 ## 1.0 (2026-12-13)
 - First version: map, search with autocomplete, pins, coordinates, [[Saved places]], [[Routes]] and GPX.
-- [[Loki only mode]], [[Whole iPhone mode]] (idevice + [[Pairing file]] + [[LocalDevVPN]]), and [[Xcode and Simulator mode]].
-- Cloud build on GitHub Actions; installs from a Mac or from Windows with Sideloadly.
+- [[Loki only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and [[LocalDevVPN]]), and [[Xcode and Simulator mode]].
+- GitHub Actions builds the app in the cloud. You install it from a Mac, or from Windows with Sideloadly.
 
 Up: [[Loki]]

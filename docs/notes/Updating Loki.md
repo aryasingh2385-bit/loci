@@ -1,15 +1,15 @@
 # Updating Loki
 
-Every release is named `loki-<version>.ipa` (1.0.1, 1.0.2, …) on
-[GitHub Releases](https://github.com/aryasingh2385-bit/loki/releases/latest). The same steps
-renew the 7-day signature ([[Expiry reminders]]).
+Releases are named `loki-<version>.ipa` (1.0.1, 1.0.2 and so on) on
+[GitHub Releases](https://github.com/aryasingh2385-bit/loki/releases/latest). Installing a new one
+also renews the 7-day signature ([[Expiry reminders]]).
 
-**Windows (Sideloadly)**
+On Windows with Sideloadly:
 1. Download the newest `loki-x.x.x.ipa`.
-2. Advanced Options: untick *Use automatic bundle ID* and enter the bundle ID you used before.
-3. Start. Saved places and the [[Pairing file]] are kept.
+2. In Advanced Options, untick *Use automatic bundle ID* and enter the bundle ID you used before.
+3. Click Start. Saved places and the [[Pairing file]] stay.
 
-**Mac (Xcode)**: `git pull`, open `Loki.xcodeproj`, press Run. See [[SETUP-MAC]].
+On a Mac with Xcode, run `git pull`, open `Loki.xcodeproj` and press Run. [[SETUP-MAC]] has the details.
 
 ## Related
 - [[CHANGELOG]] · [[SIGNING]] · [[SETUP-WINDOWS]]

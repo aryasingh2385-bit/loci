@@ -1,6 +1,6 @@
 # Signing and provisioning
 
-Every app on an iPhone must be signed by a certificate Apple trusts for that device.
+Every app on an iPhone has to be signed with a certificate Apple trusts for that device.
 
 | | Free Apple ID | Apple Developer Program ($99/year) |
 |---|---|---|
@@ -9,20 +9,22 @@ Every app on an iPhone must be signed by a certificate Apple trusts for that dev
 | New app IDs | 10 per 7 days | Unlimited |
 | Distribution | Your own devices only | TestFlight, App Store, ad hoc |
 
-How it works with Loki:
+With Loki, Xcode or Sideloadly creates a development certificate and a provisioning profile for
+your bundle identifier and your iPhone. The profile lists the devices allowed to run the app.
 
-1. **Xcode or Sideloadly** creates a development certificate and a provisioning profile for
-   your bundle identifier and your iPhone. The profile lists which devices may run the app.
-2. **Bundle identifier** must be unique to your account: change `com.example.loki` to
-   something like `com.yourname.loki`.
-3. **Trust** the developer on the phone once: *Settings ▸ General ▸ VPN & Device Management*.
-4. **Developer Mode** (iOS 16+) must be on to run development-signed apps. Whole-iPhone mode
-   also depends on it.
-5. **Entitlements:** Loki needs none beyond what development signing adds automatically
-   (`get-task-allow`). It uses no private or restricted entitlements.
+The bundle identifier has to be unique to your account, so change `com.example.loki` to something
+like `com.yourname.loki`. Keep using the same one afterwards, or a reinstall becomes a second copy
+of the app.
 
-Loki cannot be published on the App Store with whole-iPhone mode: that feature relies on
-developer pairing and Developer Mode, which App Store apps can't use.
+You trust the developer on the phone once, in *Settings ▸ General ▸ VPN & Device Management*.
+Developer Mode (iOS 16+) has to be on to run development-signed apps, and whole-iPhone mode needs
+it too.
+
+Loki needs no entitlements beyond `get-task-allow`, which development signing adds automatically.
+It uses no private or restricted entitlements.
+
+Loki can't go on the App Store with whole-iPhone mode, because that feature relies on developer
+pairing and Developer Mode, which App Store apps can't use.
 
 ## Related
 - [[Expiry reminders]] · [[Updating Loki]]

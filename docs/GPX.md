@@ -5,19 +5,20 @@ GPX is an XML format for GPS points. Loki reads `<wpt>` (waypoints), `<trkpt>` (
 
 ## In Loki
 
-- **Route ▸ Import GPX** (or open a `.gpx` file from Files, AirDrop or Mail with Loki).
-- **Route ▸ Samples** has four bundled files: Golden Gate Bridge walk, Shibuya to Harajuku,
-  a London Thames drive, and the Eiffel Tower (a single point).
-- Choose **Use GPX timing** to replay the recorded pace, or pick Walk, Run, Cycle, Drive or
-  Highway speed. Playback can run from ½× to 25×, loop, pause and restart.
-- With **Whole iPhone** selected, the route moves the location every app sees.
+Tap Route ▸ Import GPX, or open a `.gpx` file in Loki from Files, AirDrop or Mail. Route ▸ Samples
+has four bundled files: a Golden Gate Bridge walk, Shibuya to Harajuku, a London Thames drive, and
+the Eiffel Tower (a single point).
+
+Use GPX timing replays the pace recorded in the file. Otherwise pick Walk, Run, Cycle, Drive or
+Highway speed. Playback runs from ½× to 25× and can loop, pause and restart. With Whole iPhone
+selected, the route moves the location every app sees.
 
 ## Export for Xcode
 
-**Route ▸ Export for Xcode** and **Developer ▸ Export current location** write GPX files in
-the format Xcode's *Debug ▸ Simulate Location* plays: one `<wpt>` for a fixed place, or several
-`<wpt>` with `<time>` for movement. Add the file to an Xcode project and pick it from the
-Simulate Location menu while debugging.
+Route ▸ Export for Xcode and Developer ▸ Export current location write GPX files in the format
+Xcode's *Debug ▸ Simulate Location* plays: one `<wpt>` for a fixed place, or several `<wpt>` with
+`<time>` for movement. Add the file to an Xcode project and pick it from the Simulate Location menu
+while debugging.
 
 ## iOS Simulator (Mac)
 

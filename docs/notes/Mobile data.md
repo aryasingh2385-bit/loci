@@ -1,15 +1,15 @@
 # Mobile data
 
-iOS refuses to open a **new** connection to the phone's developer service when mobile data is the
-only network. A connection that is already open keeps working afterwards.
+When mobile data is the only network, iOS won't open a new connection to the phone's developer
+service. A connection that's already open keeps working, though.
 
-So on data only, Loki shows **Turn off Mobile Data for a moment**:
-1. Turn Mobile Data off in Control Center (keep [[LocalDevVPN]] on).
-2. Loki connects within seconds and says **Connected. Turn Mobile Data back on**.
+So on data only, Loki asks you to turn off Mobile Data for a moment:
+1. Turn Mobile Data off in Control Center and leave [[LocalDevVPN]] on.
+2. Within a few seconds Loki connects and says *Connected. Turn Mobile Data back on*.
 3. Turn it back on. The simulation keeps running.
 
-If the connection drops later on data, Loki asks again. Stop works the same way if it needs to
-reconnect. On Wi-Fi none of this is needed. Locus uses the same trick.
+If the connection drops later while you're on data, Loki asks again, and Stop does the same if it
+has to reconnect. On Wi-Fi you don't need any of this. Locus handles mobile data the same way.
 
 ## Related
 - [[Whole iPhone mode]] · [[Live Activity]]

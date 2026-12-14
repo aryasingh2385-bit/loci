@@ -1,9 +1,9 @@
 # Loki only mode
 
-The simulated location shows only inside Loki: its map, banner and developer panel. Nothing else
-on the iPhone changes. It needs no setup, so it works right after install.
+The simulated location shows up only inside Loki, on its map, banner and developer panel. Nothing
+else on the iPhone changes. There's no setup, so it works right after you install.
 
-Use it to try places and routes, or when you don't want other apps affected.
+It's handy for trying out places and routes, or when you don't want other apps affected.
 
 ## Related
 - [[Whole iPhone mode]] for every app
