@@ -8,10 +8,11 @@ struct ContentView: View {
     @EnvironmentObject private var device: DeviceLocationMonitor
     @StateObject private var search = SearchCompleter()
     @FocusState private var searchFocused: Bool
+    @Namespace private var mapScope
 
     var body: some View {
         ZStack {
-            MapCanvas()
+            MapCanvas(mapScope: mapScope)
                 .ignoresSafeArea()
 
             // Dim the map while searching so results stay readable.
@@ -32,7 +33,7 @@ struct ContentView: View {
                 if !searchFocused {
                     HStack {
                         Spacer()
-                        MapControls()
+                        MapControls(mapScope: mapScope)
                     }
                     .padding(.horizontal, 16)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -63,6 +64,7 @@ struct ContentView: View {
                 }
             }
         }
+        .mapScope(mapScope)
         .animation(Theme.spring, value: searchFocused)
         .onChange(of: device.location) { _, location in
             if let location { model.centerOnUserOnce(location.coordinate.geo) }
@@ -113,12 +115,20 @@ struct ContentView: View {
 
 /// Floating buttons on the right edge of the map.
 struct MapControls: View {
+    var mapScope: Namespace.ID
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var simulation: SimulationEngine
     @EnvironmentObject private var device: DeviceLocationMonitor
 
     var body: some View {
         VStack(spacing: 10) {
+            // 2D / 3D, moved down here from the top corner so it's easy to reach.
+            MapPitchToggle(scope: mapScope)
+                .mapControlVisibility(.visible)
+                .frame(width: 46, height: 46)
+                .background(.ultraThinMaterial, in: Circle())
+                .clipShape(Circle())
+
             Button {
                 model.mapStyle = model.mapStyle.next
             } label: {

@@ -2,6 +2,8 @@ import MapKit
 import SwiftUI
 
 struct MapCanvas: View {
+    /// Shared with MapControls so the 3D button can sit down by the other map buttons.
+    var mapScope: Namespace.ID
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var simulation: SimulationEngine
     @EnvironmentObject private var favorites: FavoritesStore
@@ -9,7 +11,7 @@ struct MapCanvas: View {
 
     var body: some View {
         MapReader { proxy in
-            Map(position: $model.position) {
+            Map(position: $model.position, scope: mapScope) {
                 if device.isAuthorized {
                     UserAnnotation(anchor: .center) { _ in
                         MyLocationDot()
@@ -55,7 +57,6 @@ struct MapCanvas: View {
             .mapControls {
                 MapCompass()
                 MapScaleView()
-                MapPitchToggle()
             }
             .onTapGesture(coordinateSpace: .local) { point in
                 guard let coordinate = proxy.convert(point, from: .local) else { return }
