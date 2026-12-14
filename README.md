@@ -248,6 +248,11 @@ With a free Apple ID, apps you install yourself stop opening after 7 days. Loci 
 time under the gear ▸ App signature, and it sends you a notification
 a day before and again 2 hours before.
 
+**Easiest: SideStore.** Install Loci through SideStore once, and it renews itself on the phone and
+shows an Update button for every new version. [docs/SIDESTORE.md](docs/SIDESTORE.md) has the steps.
+The SideStore source is:
+`https://raw.githubusercontent.com/aryasingh2385-bit/loci/main/sidestore.json`
+
 To renew from a Mac, plug in the iPhone, open `Loci.xcodeproj` and press Run.
 
 To renew from Windows, run Sideloadly again with the newest `loci-x.x.x.ipa`. If you first

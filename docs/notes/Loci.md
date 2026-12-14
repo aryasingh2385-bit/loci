@@ -24,7 +24,7 @@ here.
 ## Setup
 - [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]
 - [[Pairing file]] · [[LocalDevVPN]] · [[Mobile data]]
-- [[Updating Loci]]
+- [[Updating Loci]] · [[SIDESTORE]]
 
 ## Reference
 - [[CAPABILITIES]] · [[GPX]]

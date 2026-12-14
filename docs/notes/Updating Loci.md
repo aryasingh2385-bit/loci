@@ -4,6 +4,9 @@ Releases are named `loci-<version>.ipa` (1.0.1, 1.0.2 and so on) on
 [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases/latest). Installing a new one
 also renews the 7-day signature ([[Expiry reminders]]).
 
+With SideStore (easiest): SideStore ▸ My Apps ▸ Update. It also renews Loci on the phone. Setup
+is in [[SIDESTORE]].
+
 On Windows with Sideloadly:
 1. Download the newest `loci-x.x.x.ipa`.
 2. In Advanced Options, untick *Use automatic bundle ID* and enter the bundle ID you used before.

@@ -4,6 +4,7 @@ Each release is published on [GitHub Releases](https://github.com/aryasingh2385-
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
 ## 1.0.3 (2026-12-14)
+- SideStore source: add `sidestore.json` in SideStore to install Loci and update it with one tap. See [[SIDESTORE]].
 - Black, white and grey everywhere: the app, the map pins, the Dynamic Island and the icon.
 - The Lock Screen card shows only the place, the timer, and Active or Connecting. No coordinates.
 - A simpler main screen: Start and Stop, the place name, and four icon shortcuts. Coordinates moved to a long-press, and Developer is now Settings (gear icon). [[Live Activity]]
