@@ -34,10 +34,10 @@ Loci used to be called Loki. If you installed Loki before, install Loci with the
 You get a world map (standard, hybrid or satellite, with 3D, a compass and a scale) and a search
 bar that suggests countries, cities, streets, addresses and places as you type. You can also paste
 coordinates or a Google or Apple Maps link into it, tap the map to drop a pin, or type a latitude
-and longitude by hand in formats like `37.33, -122.03` or `40°41'21"N 74°2'40"W`. The pin shows
-its coordinates and address.
+and longitude by hand in formats like `37.33, -122.03` or `40°41'21"N 74°2'40"W`. The card shows
+the place name and address; long-press it to copy the coordinates.
 
-From there you start a simulation at that spot, or tap Move Here to jump somewhere else while one
+From there you start a simulation at that spot, or tap Move here to jump somewhere else while one
 is running. Places you use often can be saved, renamed, reordered and deleted, and one tap moves
 the simulation to any of them.
 
@@ -171,7 +171,7 @@ Skip this section if "Loci only" mode is all you want.
    prompt on the phone.
 4. Save the file.
 5. Get it onto the iPhone. From a Mac, AirDrop it and choose Loci. From Windows, put it in iCloud
-   Drive or OneDrive or email it to yourself, then in Loci open Developer ▸ Whole-iPhone Setup ▸
+   Drive or OneDrive or email it to yourself, then in Loci open the gear ▸ Whole iPhone setup ▸
    Import File and pick it.
 
 Keep the file private. Once Loci has it, delete the copy on the computer or store it somewhere safe.
@@ -190,7 +190,7 @@ Loci can reach the phone's developer services.
 
 ### 5.3 Test and turn it on
 
-1. In Loci, open Developer ▸ Whole-iPhone Setup.
+1. In Loci, open the gear ▸ Whole iPhone setup.
 2. Check that every step is marked done, then tap Test Connection.
 3. When the test passes, switch on Apply simulation to whole iPhone.
 4. The scope picker on the main screen now offers Whole iPhone.
@@ -203,7 +203,7 @@ Loci can reach the phone's developer services.
 3. Tap Start Simulation. The banner comes on, and the Dynamic Island and Lock Screen show
    *Loci · Active* with the place and a timer.
 4. In whole-iPhone mode, open Apple Maps to check. Your blue dot should be at the simulated place.
-5. To jump somewhere else without stopping, pick the new place and tap Move Here.
+5. To jump somewhere else without stopping, pick the new place and tap Move here.
 6. For a route, tap Route, import a GPX file or pick a sample, choose a speed and tap Start.
 7. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN
    disconnect and switch back. You can turn that off in Whole-iPhone Setup if you'd rather keep
@@ -235,7 +235,7 @@ To save a place, tap ☆ on the location card. Saved places are under Saved.
 ## 7. Every 7 days: renew the app
 
 With a free Apple ID, apps you install yourself stop opening after 7 days. Loci shows the exact
-time under Developer ▸ App signature and on the Lock Screen card, and it sends you a notification
+time under the gear ▸ App signature, and it sends you a notification
 a day before and again 2 hours before.
 
 To renew from a Mac, plug in the iPhone, open `Loci.xcodeproj` and press Run.

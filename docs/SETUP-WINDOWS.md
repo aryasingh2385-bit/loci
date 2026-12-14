@@ -29,7 +29,7 @@ marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
 1. Run idevice_pair, choose RPPairing, save the file and send it to the iPhone by email, iCloud
    Drive or OneDrive. Open it in Loci, or use *Import File* in Loci's setup screen.
 2. Connect LocalDevVPN on the phone.
-3. In Loci, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection.
+3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
 
 If the test says the location service isn't available, the Developer Disk Image isn't mounted. A
 restart unmounts it. You can mount it from Windows with

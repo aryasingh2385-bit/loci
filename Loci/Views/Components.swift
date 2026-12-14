@@ -1,7 +1,7 @@
 import CoreLocation
 import SwiftUI
 
-/// The red-to-indigo pin that drops in with a bounce when a location is selected.
+/// The white pin that drops in with a bounce when a location is selected.
 struct DroppedPin: View {
     @State private var dropped = false
 
@@ -14,7 +14,7 @@ struct DroppedPin: View {
                     .shadow(color: Theme.accentDeep.opacity(0.6), radius: 10, y: 4)
                 Image(systemName: "mappin")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.black)
             }
             Rectangle()
                 .fill(Theme.accentDeep)
@@ -63,8 +63,8 @@ struct SimulatedLocationDot: View {
                 .frame(width: 24, height: 24)
                 .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
             Circle()
-                .fill(isPaused ? AnyShapeStyle(Theme.warning) : AnyShapeStyle(Theme.accentGradient))
-                .frame(width: 17, height: 17)
+                .fill(isPaused ? Theme.warning : Color.black)
+                .frame(width: 12, height: 12)
         }
         .onAppear {
             withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { pulse = true }
@@ -140,38 +140,19 @@ struct CoordinateField: View {
     }
 }
 
-/// Round icon + caption used in the quick-action row.
+/// Icon-only shortcut in the bottom card. The title is read by VoiceOver.
 struct QuickActionButton: View {
     var title: String
     var symbol: String
-    var badge: Int? = nil
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: symbol)
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 46, height: 46)
-                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    if let badge, badge > 0 {
-                        Text("\(badge)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.black)
-                            .padding(.horizontal, 5)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .background(Theme.accent, in: Capsule())
-                            .offset(x: 6, y: -6)
-                    }
-                }
-                Text(title)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)

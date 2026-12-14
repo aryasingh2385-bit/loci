@@ -31,7 +31,7 @@ struct SearchPanel: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search places, addresses or coordinates", text: $search.query)
+            TextField("Search", text: $search.query)
                 .focused(focused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -167,13 +167,6 @@ struct SimulationBanner: View {
                            symbol: simulation.mode == .route ? "point.topleft.down.to.point.bottomright.curvepath.fill" : "location.fill",
                            color: bannerColor,
                            pulsing: !simulation.isPaused && !simulation.isFinished)
-                if let coordinate = simulation.location?.coordinate {
-                    Text(coordinate.geo.decimalString)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
                 Spacer(minLength: 0)
                 if let start = simulation.sessionStart {
                     Text(context.date.timeIntervalSince(start).clockString)
@@ -188,13 +181,10 @@ struct SimulationBanner: View {
     }
 
     private var bannerTitle: String {
-        let kind = simulation.mode == .route ? "ROUTE" : "SIMULATING"
+        if simulation.isPaused { return "PAUSED" }
         switch deviceWide.status {
-        case .active: return "\(kind) · WHOLE IPHONE"
-        case .connecting: return "\(kind) · CONNECTING"
-        case .retrying: return "\(kind) · DEVICE RETRYING"
-        case .needsMobileDataOff: return "\(kind) · MOBILE DATA OFF TO CONNECT"
-        case .off: return "\(kind) · LOCI ONLY"
+        case .connecting, .retrying, .needsMobileDataOff: return "CONNECTING"
+        case .active, .off: return "ACTIVE"
         }
     }
 

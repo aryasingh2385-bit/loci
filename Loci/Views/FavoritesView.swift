@@ -133,7 +133,7 @@ struct FavoritesView: View {
         .padding(.vertical, 4)
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) { favorites.remove(favorite) } label: { Label("Delete", systemImage: "trash") }
-            Button { beginRename(favorite) } label: { Label("Rename", systemImage: "pencil") }.tint(.indigo)
+            Button { beginRename(favorite) } label: { Label("Rename", systemImage: "pencil") }.tint(.gray)
         }
         .contextMenu {
             Button { beginRename(favorite) } label: { Label("Rename", systemImage: "pencil") }

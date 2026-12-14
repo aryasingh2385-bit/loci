@@ -15,7 +15,7 @@ selected, the route moves the location every app sees.
 
 ## Export for Xcode
 
-Route ▸ Export for Xcode and Developer ▸ Export current location write GPX files in the format
+Route ▸ Export for Xcode and the gear ▸ Export current location write GPX files in the format
 Xcode's *Debug ▸ Simulate Location* plays: one `<wpt>` for a fixed place, or several `<wpt>` with
 `<time>` for movement. Add the file to an Xcode project and pick it from the Simulate Location menu
 while debugging.

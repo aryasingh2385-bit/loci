@@ -1,16 +1,19 @@
 import SwiftUI
 
 enum Theme {
-    static let accent = Color(red: 0.24, green: 0.83, blue: 0.78)       // teal
-    static let accentDeep = Color(red: 0.36, green: 0.42, blue: 0.98)   // indigo
-    static let danger = Color(red: 1.0, green: 0.36, blue: 0.40)
-    static let warning = Color(red: 1.0, green: 0.76, blue: 0.30)
+    // Monochrome: black, white and greys only.
+    static let accent = Color.white
+    static let accentDeep = Color(white: 0.55)
+    static let danger = Color(white: 0.9)
+    static let warning = Color(white: 0.62)
+    /// Toggles need a grey track so the white knob stays visible.
+    static let toggle = Color(white: 0.5)
     static let surface = Color(white: 0.08)
     static let stroke = Color.white.opacity(0.08)
 
-    static let accentGradient = LinearGradient(colors: [accent, accentDeep],
+    static let accentGradient = LinearGradient(colors: [Color.white, Color(white: 0.84)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let dangerGradient = LinearGradient(colors: [danger, Color(red: 0.85, green: 0.2, blue: 0.45)],
+    static let dangerGradient = LinearGradient(colors: [Color(white: 0.22), Color(white: 0.16)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
 
     static let cornerRadius: CGFloat = 22
@@ -38,14 +41,15 @@ extension View {
     }
 }
 
-/// Large pill button with a gradient fill.
+/// Large pill button: white with black text, or dark grey with white text for Stop.
 struct PrimaryButtonStyle: ButtonStyle {
     var gradient: LinearGradient = Theme.accentGradient
+    var foreground: Color = .black
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(gradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)

@@ -1,16 +1,15 @@
 import SwiftUI
 import UIKit
 
-/// The bottom card: selected place, coordinates, simulation controls and quick actions.
+/// The bottom card: selected place, Start/Stop, and a row of icon shortcuts.
 struct LocationCard: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var simulation: SimulationEngine
     @EnvironmentObject private var favorites: FavoritesStore
     @EnvironmentObject private var deviceWide: DeviceSimulationController
-    @State private var showDMS = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             if simulation.mode == .route {
                 RoutePlaybackControls()
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -18,7 +17,6 @@ struct LocationCard: View {
 
             if let selection = model.selection {
                 selectedHeader(selection)
-                coordinates(selection)
             } else {
                 emptyState
             }
@@ -27,14 +25,14 @@ struct LocationCard: View {
 
             simulationButtons
 
-            HStack(spacing: 4) {
-                QuickActionButton(title: "Coordinates", symbol: "number") { model.activeSheet = .manualEntry }
-                QuickActionButton(title: "Saved", symbol: "star", badge: favorites.items.count) { model.activeSheet = .favorites }
+            HStack(spacing: 8) {
+                QuickActionButton(title: "Enter coordinates", symbol: "number") { model.activeSheet = .manualEntry }
+                QuickActionButton(title: "Saved places", symbol: "star") { model.activeSheet = .favorites }
                 QuickActionButton(title: "Route", symbol: "point.topleft.down.to.point.bottomright.curvepath") { model.activeSheet = .route }
-                QuickActionButton(title: "Developer", symbol: "hammer") { model.activeSheet = .tools }
+                QuickActionButton(title: "Settings", symbol: "gearshape") { model.activeSheet = .tools }
             }
         }
-        .padding(18)
+        .padding(16)
         .glassCard(cornerRadius: 28)
         .animation(Theme.spring, value: model.selection)
         .animation(Theme.spring, value: simulation.mode)
@@ -60,13 +58,17 @@ struct LocationCard: View {
                         }
                     } else if let address = model.selectionAddress ?? saved?.address, !address.isEmpty {
                         Text(address)
-                    } else {
-                        Text("No address at this spot")
                     }
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(1)
+            }
+            .contextMenu {
+                Button {
+                    UIPasteboard.general.string = selection.decimalString
+                    model.showToast("Coordinates copied", symbol: "doc.on.doc.fill")
+                } label: { Label("Copy coordinates", systemImage: "doc.on.doc") }
             }
             Spacer(minLength: 0)
             Button {
@@ -96,46 +98,12 @@ struct LocationCard: View {
         }
     }
 
-    private func coordinates(_ selection: GeoCoordinate) -> some View {
-        HStack(spacing: 12) {
-            if showDMS {
-                CoordinateField(label: "Position (DMS)", value: selection.dmsString)
-            } else {
-                CoordinateField(label: "Latitude", value: String(format: "%.6f", selection.latitude))
-                CoordinateField(label: "Longitude", value: String(format: "%.6f", selection.longitude))
-            }
-            Button {
-                UIPasteboard.general.string = selection.decimalString
-                model.showToast("Coordinates copied", symbol: "doc.on.doc.fill")
-            } label: {
-                Image(systemName: "doc.on.doc")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 36, height: 36)
-                    .background(Color.white.opacity(0.08), in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Copy coordinates")
-        }
-        .padding(12)
-        .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { showDMS.toggle() } }
-    }
-
     private var emptyState: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "hand.tap.fill")
-                .font(.title2)
-                .foregroundStyle(Theme.accentGradient)
-                .frame(width: 48, height: 48)
-                .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Choose a location").font(.headline)
-                Text("Tap the map to drop a pin, search above, or enter coordinates.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Pick a place").font(.title3.weight(.semibold))
+            Text("Tap the map or search.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -147,7 +115,7 @@ struct LocationCard: View {
                 simulation.startFixed(at: selection)
                 model.showToast("Simulating \(favorites.favorite(near: selection)?.name ?? model.displayTitle)", symbol: "location.fill")
             } label: {
-                Label("Start Simulation", systemImage: "play.fill")
+                Text("Start")
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(model.selection == nil)
@@ -159,7 +127,7 @@ struct LocationCard: View {
                         simulation.startFixed(at: selection)
                         model.showToast("Simulated location updated", symbol: "arrow.triangle.swap")
                     } label: {
-                        Label("Move Here", systemImage: "arrow.triangle.swap")
+                        Text("Move here")
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .transition(.scale.combined(with: .opacity))
@@ -168,9 +136,9 @@ struct LocationCard: View {
                     simulation.stop()
                     model.showToast("Simulation stopped", symbol: "stop.fill")
                 } label: {
-                    Label("Stop Simulation", systemImage: "stop.fill")
+                    Text("Stop")
                 }
-                .buttonStyle(PrimaryButtonStyle(gradient: Theme.dangerGradient))
+                .buttonStyle(PrimaryButtonStyle(gradient: Theme.dangerGradient, foreground: .white))
             }
         }
     }
@@ -299,17 +267,18 @@ struct ScopePicker: View {
             .padding(4)
             .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-            if deviceWide.isEnabled {
+            if deviceWide.isEnabled, deviceWide.status != .off {
                 HStack(spacing: 6) {
-                    Circle().fill(statusColor).frame(width: 7, height: 7)
+                    Circle().fill(statusColor).frame(width: 6, height: 6)
                     Text(statusText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
-                    Button("Setup") { model.activeSheet = .deviceSetup }
-                        .font(.caption.weight(.semibold))
                 }
+                .padding(.leading, 4)
+                .contentShape(Rectangle())
+                .onTapGesture { model.activeSheet = .deviceSetup }
                 .transition(.opacity)
             }
         }
@@ -319,11 +288,11 @@ struct ScopePicker: View {
 
     private var statusText: String {
         switch deviceWide.status {
-        case .off: return "Every app will follow Start Simulation."
-        case .connecting: return "Connecting to the developer location service…"
-        case .active: return "Active: every app sees the simulated location."
-        case .retrying(let message): return message
-        case .needsMobileDataOff: return "You're on mobile data only. Turn Mobile Data off for a moment so Loci can connect, then turn it back on."
+        case .off: return ""
+        case .connecting: return "Connecting…"
+        case .active: return "Active"
+        case .retrying: return "Reconnecting…"
+        case .needsMobileDataOff: return "Turn Mobile Data off for a moment"
         }
     }
 
@@ -339,11 +308,14 @@ struct ScopePicker: View {
 
     private func option(title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol)
+            HStack(spacing: 4) {
+                if symbol == "lock.fill" { Image(systemName: symbol).font(.caption2) }
+                Text(title)
+            }
                 .font(.footnote.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 34)
-                .foregroundStyle(selected ? Color.white : Color.secondary)
-                .background(selected ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.clear),
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .foregroundStyle(selected ? Color.black : Color.secondary)
+                .background(selected ? AnyShapeStyle(Color.white) : AnyShapeStyle(Color.clear),
                             in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)

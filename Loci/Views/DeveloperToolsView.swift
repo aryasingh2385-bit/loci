@@ -18,6 +18,19 @@ struct DeveloperToolsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    Button {
+                        model.activeSheet = .deviceSetup
+                    } label: {
+                        HStack {
+                            Text("Whole iPhone setup")
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .font(.body.weight(.medium))
+                        .padding(16)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                     feeds
                     exportSection
                     simulatorSection
@@ -26,7 +39,7 @@ struct DeveloperToolsView: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Developer")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }

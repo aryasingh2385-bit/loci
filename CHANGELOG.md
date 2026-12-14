@@ -3,6 +3,11 @@
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
+## 1.0.3 (2026-12-14)
+- Black, white and grey everywhere: the app, the map pins, the Dynamic Island and the icon.
+- The Lock Screen card shows only the place, the timer, and Active or Connecting. No coordinates.
+- A simpler main screen: Start and Stop, the place name, and four icon shortcuts. Coordinates moved to a long-press, and Developer is now Settings (gear icon). [[Live Activity]]
+
 ## 1.0.2 (2026-12-14)
 - The app is now called Loci (it was Loki). Releases are named `loci-<version>.ipa`.
 - New icon: a trickster mask shaped like a map pin, with the ᛚ rune on its forehead.

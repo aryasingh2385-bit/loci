@@ -125,7 +125,7 @@ struct RouteView: View {
                         Text("Replays the recorded pace from the file").font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                .tint(Theme.accent)
+                .tint(Theme.toggle)
             }
             if !(draft.hasTimestamps && useTimestamps) {
                 HStack(spacing: 6) {
@@ -138,7 +138,7 @@ struct RouteView: View {
                                 Text(preset.title).font(.caption2.weight(.semibold))
                             }
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .foregroundStyle(speed == preset ? .white : .secondary)
+                            .foregroundStyle(speed == preset ? .black : .secondary)
                             .background(speed == preset ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.white.opacity(0.06)),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
@@ -151,7 +151,7 @@ struct RouteView: View {
             }
             Toggle("Loop when finished", isOn: $simulation.loops)
                 .font(.subheadline.weight(.medium))
-                .tint(Theme.accent)
+                .tint(Theme.toggle)
         }
     }
 
@@ -239,7 +239,7 @@ struct SavedRouteBuilder: View {
                                         .fill(order.contains(favorite.id) ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.white.opacity(0.08)))
                                         .frame(width: 30, height: 30)
                                     if let index = order.firstIndex(of: favorite.id) {
-                                        Text("\(index + 1)").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                                        Text("\(index + 1)").font(.footnote.weight(.bold)).foregroundStyle(.black)
                                     }
                                 }
                                 VStack(alignment: .leading, spacing: 2) {

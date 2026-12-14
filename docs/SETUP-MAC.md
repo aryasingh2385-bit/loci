@@ -55,7 +55,7 @@ press Run again.
    file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
    Loci.
 2. Open LocalDevVPN on the iPhone and tap Connect.
-3. In Loci, go to Developer ▸ Whole-iPhone Setup ▸ Test Connection, then switch on
+3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection, then switch on
    *Apply simulation to whole iPhone*.
 4. Pick a place and tap Start Simulation. Open Apple Maps to check that your location moved.
 
@@ -78,7 +78,7 @@ Plug in the iPhone and press Run. Saved places and the pairing file are kept.
 ## Every 7 days
 
 Apps signed with a free Apple ID expire after 7 days. Plug in and press Run again; your saved
-places and pairing file stay. Loci shows the expiry date under *Developer ▸ App signature* and
+places and pairing file stay. Loci shows the expiry date under *the gear ▸ App signature* and
 sends a notification a day before and 2 hours before.
 
 ## Related

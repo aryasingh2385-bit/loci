@@ -24,7 +24,7 @@ enum MapStyleOption: String, CaseIterable, Identifiable {
 
     var style: MapStyle {
         switch self {
-        case .standard: return .standard(elevation: .realistic, pointsOfInterest: .all)
+        case .standard: return .standard(elevation: .realistic, emphasis: .muted, pointsOfInterest: .excludingAll)
         case .hybrid: return .hybrid(elevation: .realistic)
         case .satellite: return .imagery(elevation: .realistic)
         }

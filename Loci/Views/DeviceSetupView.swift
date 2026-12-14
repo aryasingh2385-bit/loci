@@ -77,7 +77,7 @@ struct DeviceSetupView: View {
                             }
                         } label: {
                             HStack {
-                                if testing { ProgressView().tint(.white) }
+                                if testing { ProgressView().tint(.black) }
                                 Text(testing ? "Testing…" : "Test Connection")
                             }
                         }
@@ -145,7 +145,7 @@ struct DeviceSetupView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .tint(Theme.accent)
+            .tint(Theme.toggle)
             .disabled(!deviceWide.canEnable)
             Divider().overlay(Theme.stroke)
             Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
@@ -155,7 +155,7 @@ struct DeviceSetupView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .tint(Theme.accent)
+            .tint(Theme.toggle)
         }
     }
 
@@ -199,7 +199,7 @@ struct DeviceSetupView: View {
                         .fill(done == true ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.white.opacity(0.08)))
                         .frame(width: 30, height: 30)
                     if done == true {
-                        Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                        Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.black)
                     } else if done == false {
                         Text("\(number)").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
                     } else {
