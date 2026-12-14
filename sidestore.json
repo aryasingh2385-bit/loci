@@ -19,6 +19,14 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.0.4",
+          "date": "2026-12-14",
+          "localizedDescription": "- Joystick: while parked on a spot, tap the controller button on the right to walk around with an on-screen stick. Tap the speed under it to switch between Walk, Run, Bike and Drive. Joystick and recents\n- Connection-drop alerts: if Whole iPhone drops mid-simulation, you get an alert right away (apps may see your real location meanwhile), the Lock Screen card says Reconnecting, Loci retries every 2 seconds at first, and a second alert tells you when it's back and how long it was off.\n- Recent places: tap the search bar to see the last 10 places you simulated, with a Clear button.",
+          "downloadURL": "https://github.com/aryasingh2385-bit/loci/releases/download/v1.0.4/loci-1.0.4.ipa",
+          "size": 2167787,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.3",
           "date": "2026-12-14",
           "localizedDescription": "- SideStore source: add `sidestore.json` in SideStore to install Loci and update it with one tap. See SIDESTORE.\n- Black, white and grey everywhere: the app, the map pins, the Dynamic Island and the icon.\n- The Lock Screen card shows only the place, the timer, and Active or Connecting. No coordinates.\n- A simpler main screen: Start and Stop, the place name, and four icon shortcuts. Coordinates moved to a long-press, and Developer is now Settings (gear icon). Live Activity\n- The Loci only / Whole iPhone switch is gone. Loci always uses Whole iPhone once a pairing file is in, and shows a \"Set up Whole iPhone\" link until then.\n- Fixed a black screen on a fresh install.\n- Natural wobble: a parked location drifts within about 5 metres, like real GPS. On by default, switch under the gear.\n- Auto-stop timer next to Start/Stop: 30 minutes, 1, 2 or 4 hours. Loci stops and notifies you when it runs out.\n- The map opens on your real location, a few km across, with a white dot marking where you are.\n- The 2D/3D button moved from the top corner down to the round map buttons on the right, where it's easy to reach.\n- See Wobble and auto-stop.",
