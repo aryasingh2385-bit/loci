@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$VERSION"
-          NOTES="loki-$VERSION.ipa is unsigned: install it with Sideloadly (see the README), or build from Xcode. idevice-vendor.zip is used by scripts/fetch-idevice.sh. Built from ${GITHUB_SHA::7}."
+          NOTES="loki-$VERSION.ipa isn't signed, so install it with Sideloadly (the README shows how) or build it yourself in Xcode. What changed is in CHANGELOG.md. idevice-vendor.zip is for scripts/fetch-idevice.sh. Built from ${GITHUB_SHA::7}."
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Same version pushed again: refresh its files.
             gh release upload "$TAG" "loki-$VERSION.ipa" idevice-vendor.zip --clobber
