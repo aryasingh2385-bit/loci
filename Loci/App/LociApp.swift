@@ -29,7 +29,8 @@ struct LociApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .onAppear {
-                    device.startIfAuthorized()
+                    // Asks for location the first time, so the map can open on where you are.
+                    device.requestAccess()
                     ExpiryReminder.schedule()
                 }
                 // Device-wide mode follows the in-app simulation.

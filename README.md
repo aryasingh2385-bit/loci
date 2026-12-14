@@ -45,7 +45,8 @@ Routes let the location travel instead of sitting still. Import a GPX file, use 
 built-in samples, or build a route from saved places, then play it at walking, running, cycling,
 driving or highway speed. You can pause it or loop it.
 
-The whole app is black, white and grey. The main screen keeps to the essentials: a search bar,
+The map opens on where you really are, marked with a white dot. The whole app is black, white and
+grey. The main screen keeps to the essentials: a search bar,
 the place you picked, Start or Stop, and four icon shortcuts (coordinates, saved places, routes and
 settings). While a simulation runs, the Lock Screen and Dynamic Island show just the place, a timer,
 and Active or Connecting. Loci also notifies you before your free install expires. Under the gear

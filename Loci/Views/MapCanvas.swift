@@ -11,7 +11,9 @@ struct MapCanvas: View {
         MapReader { proxy in
             Map(position: $model.position) {
                 if device.isAuthorized {
-                    UserAnnotation()
+                    UserAnnotation(anchor: .center) { _ in
+                        MyLocationDot()
+                    }
                 }
 
                 ForEach(favorites.items) { favorite in

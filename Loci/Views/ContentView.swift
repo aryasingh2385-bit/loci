@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject private var simulation: SimulationEngine
     @EnvironmentObject private var pairing: PairingStore
     @EnvironmentObject private var deviceWide: DeviceSimulationController
+    @EnvironmentObject private var device: DeviceLocationMonitor
     @StateObject private var search = SearchCompleter()
     @FocusState private var searchFocused: Bool
 
@@ -63,6 +64,9 @@ struct ContentView: View {
             }
         }
         .animation(Theme.spring, value: searchFocused)
+        .onChange(of: device.location) { _, location in
+            if let location { model.centerOnUserOnce(location.coordinate.geo) }
+        }
         .onChange(of: model.visibleRegion?.center.latitude) { _, _ in
             search.bias(to: model.visibleRegion)
         }

@@ -72,6 +72,32 @@ struct SimulatedLocationDot: View {
     }
 }
 
+/// Your real location on the map: a white dot with a black ring and a soft pulse.
+struct MyLocationDot: View {
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color.white.opacity(0.25))
+                .frame(width: 44, height: 44)
+                .scaleEffect(pulse ? 1 : 0.4)
+                .opacity(pulse ? 0 : 1)
+            Circle()
+                .fill(Color.black)
+                .frame(width: 22, height: 22)
+                .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+            Circle()
+                .fill(Color.white)
+                .frame(width: 14, height: 14)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { pulse = true }
+        }
+        .accessibilityLabel("Your location")
+    }
+}
+
 struct FavoriteMarker: View {
     var body: some View {
         Image(systemName: "star.fill")

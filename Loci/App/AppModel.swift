@@ -37,6 +37,8 @@ final class AppModel: ObservableObject {
     @Published var toast: Toast?
     @Published var routeDraft: RouteDraft?
     @Published var isSearchingRemotely = false
+    /// True once the map has jumped to the real location after launch.
+    private(set) var didCenterOnUser = false
 
     private let geocoder = CLGeocoder()
     private var geocodeTask: Task<Void, Never>?
@@ -186,6 +188,13 @@ final class AppModel: ObservableObject {
         withAnimation(.easeInOut(duration: 0.9)) {
             position = .region(MKCoordinateRegion(center: coordinate, meters: meters))
         }
+    }
+
+    /// On launch, open the map on the person's real location, a few km across.
+    func centerOnUserOnce(_ coordinate: GeoCoordinate) {
+        guard !didCenterOnUser, coordinate.isValid else { return }
+        didCenterOnUser = true
+        fly(to: coordinate, meters: 4000)
     }
 
     func fly(to region: MKCoordinateRegion) {
