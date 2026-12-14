@@ -3,6 +3,10 @@
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
+## 1.0.4 (2026-12-14)
+- Joystick: while parked on a spot, tap the controller button on the right to walk around with an on-screen stick. Tap the speed under it to switch between Walk, Run, Bike and Drive. [[Joystick and recents]]
+- Recent places: tap the search bar to see the last 10 places you simulated, with a Clear button.
+
 ## 1.0.3 (2026-12-14)
 - Black, white and grey everywhere: the app, the map pins, the Dynamic Island and the icon.
 - The Lock Screen card shows only the place, the timer, and Active or Connecting. No coordinates.

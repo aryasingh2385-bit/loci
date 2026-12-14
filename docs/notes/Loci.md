@@ -20,6 +20,7 @@ here.
 - [[Live Activity]]
 - [[Expiry reminders]]
 - [[Wobble and auto-stop]]
+- [[Joystick and recents]]
 
 ## Setup
 - [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]

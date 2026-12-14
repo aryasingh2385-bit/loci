@@ -76,8 +76,23 @@ struct SearchPanel: View {
                         finish()
                     }
                 } else if search.query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    if !model.recents.isEmpty {
+                        HStack {
+                            SheetSectionHeader(title: "Recent")
+                            Button("Clear") { model.clearRecents() }
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 4)
+                        ForEach(model.recents) { recent in
+                            row(title: recent.name, subtitle: recent.address ?? recent.coordinate.decimalString, symbol: "clock.arrow.circlepath") {
+                                model.select(recent.coordinate, title: recent.name, address: recent.address ?? "")
+                                finish()
+                            }
+                        }
+                    }
                     if favorites.items.isEmpty {
-                        hint
+                        if model.recents.isEmpty { hint }
                     } else {
                         SheetSectionHeader(title: "Saved")
                             .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 4)

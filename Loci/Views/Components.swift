@@ -224,3 +224,71 @@ struct Panel<Content: View>: View {
             .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
+
+
+/// On-screen stick for walking around from the simulated spot. Drag the knob
+/// in a direction; how far you push sets how fast you go, up to the chosen speed.
+struct JoystickView: View {
+    @EnvironmentObject private var simulation: SimulationEngine
+    @State private var knob: CGSize = .zero
+    @State private var speedIndex = 0
+
+    private let radius: CGFloat = 52
+    private let speeds: [(name: String, metresPerSecond: Double)] = [
+        ("Walk", 1.4), ("Run", 3.2), ("Bike", 6), ("Drive", 15),
+    ]
+    private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(Circle().strokeBorder(Theme.stroke, lineWidth: 1))
+                    .frame(width: radius * 2 + 20, height: radius * 2 + 20)
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 46, height: 46)
+                    .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+                    .offset(knob)
+            }
+            .contentShape(Circle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        var v = value.translation
+                        let length = (v.width * v.width + v.height * v.height).squareRoot()
+                        if length > radius { v = CGSize(width: v.width / length * radius, height: v.height / length * radius) }
+                        knob = v
+                    }
+                    .onEnded { _ in
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) { knob = .zero }
+                    }
+            )
+
+            Button {
+                speedIndex = (speedIndex + 1) % speeds.count
+            } label: {
+                Text(speeds[speedIndex].name)
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Speed: \(speeds[speedIndex].name). Tap to change.")
+        }
+        .onReceive(ticker) { _ in
+            guard knob != .zero else { return }
+            let push = min(1, (knob.width * knob.width + knob.height * knob.height).squareRoot() / radius)
+            let speed = speeds[speedIndex].metresPerSecond * push
+            let step = speed * 0.1
+            let length = max(0.001, (knob.width * knob.width + knob.height * knob.height).squareRoot())
+            simulation.nudge(east: Double(knob.width / length) * step,
+                             north: Double(-knob.height / length) * step,
+                             speed: speed)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Joystick")
+    }
+}
