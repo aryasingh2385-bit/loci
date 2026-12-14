@@ -112,6 +112,7 @@ struct LocationCard: View {
         if !simulation.isActive {
             Button {
                 guard let selection = model.selection else { return }
+                if deviceWide.canEnable { deviceWide.requestNotificationPermission() }
                 simulation.startFixed(at: selection)
                 model.showToast("Simulating \(favorites.favorite(near: selection)?.name ?? model.displayTitle)", symbol: "location.fill")
             } label: {
@@ -244,46 +245,40 @@ struct RoutePlaybackControls: View {
     }
 }
 
-/// Chooses where the simulation applies: only inside Loci, or the whole iPhone.
+/// One quiet line under the place: whole-iPhone status, or a link to set it up.
+/// There's no "Loci only" switch any more; whole iPhone is always used when set up.
 struct ScopePicker: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var deviceWide: DeviceSimulationController
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                option(title: "Loci only", symbol: "app", selected: !deviceWide.isEnabled) {
-                    deviceWide.isEnabled = false
-                }
-                option(title: "Whole iPhone", symbol: deviceWide.canEnable ? "iphone" : "lock.fill", selected: deviceWide.isEnabled) {
-                    if deviceWide.canEnable {
-                        deviceWide.requestNotificationPermission()
-                        deviceWide.isEnabled = true
-                    } else {
-                        model.activeSheet = .deviceSetup
-                    }
-                }
-            }
-            .padding(4)
-            .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-            if deviceWide.isEnabled, deviceWide.status != .off {
-                HStack(spacing: 6) {
-                    Circle().fill(statusColor).frame(width: 6, height: 6)
-                    Text(statusText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .padding(.leading, 4)
-                .contentShape(Rectangle())
-                .onTapGesture { model.activeSheet = .deviceSetup }
-                .transition(.opacity)
+        Group {
+            if !deviceWide.canEnable {
+                row(color: .secondary, text: "Set up Whole iPhone", chevron: true)
+            } else if deviceWide.isEnabled, deviceWide.status != .off {
+                row(color: statusColor, text: statusText, chevron: false)
             }
         }
-        .animation(Theme.spring, value: deviceWide.isEnabled)
+        .onAppear {
+            if deviceWide.canEnable, !deviceWide.isEnabled { deviceWide.isEnabled = true }
+        }
         .animation(.easeInOut(duration: 0.2), value: deviceWide.status)
+    }
+
+    private func row(color: Color, text: String, chevron: Bool) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 6, height: 6)
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            if chevron { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary) }
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 4)
+        .contentShape(Rectangle())
+        .onTapGesture { model.activeSheet = .deviceSetup }
+        .transition(.opacity)
     }
 
     private var statusText: String {
@@ -304,21 +299,5 @@ struct ScopePicker: View {
         case .retrying: return Theme.danger
         case .needsMobileDataOff: return Theme.warning
         }
-    }
-
-    private func option(title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                if symbol == "lock.fill" { Image(systemName: symbol).font(.caption2) }
-                Text(title)
-            }
-                .font(.footnote.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 32)
-                .foregroundStyle(selected ? Color.black : Color.secondary)
-                .background(selected ? AnyShapeStyle(Color.white) : AnyShapeStyle(Color.clear),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

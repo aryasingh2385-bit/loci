@@ -79,7 +79,8 @@ final class DeviceSimulationController: ObservableObject {
 
     init(pairing: PairingStore) {
         self.pairing = pairing
-        isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
+        // On by default: whole iPhone is the normal mode once a pairing file is in.
+        isEnabled = UserDefaults.standard.object(forKey: Keys.enabled) as? Bool ?? true
         tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
         disconnectVPNOnStop = UserDefaults.standard.object(forKey: Keys.disconnectOnStop) as? Bool ?? true
         transport.onChange = { [weak self] in self?.networkChanged() }
