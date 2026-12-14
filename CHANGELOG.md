@@ -12,6 +12,8 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 - Natural wobble: a parked location drifts within about 5 metres, like real GPS. On by default, switch under the gear.
 - Auto-stop timer next to Start/Stop: 30 minutes, 1, 2 or 4 hours. Loci stops and notifies you when it runs out.
 - The map opens on your real location, a few km across, with a white dot marking where you are.
+- The 2D/3D button moved from the top corner down to the round map buttons on the right, where it's easy to reach.
+- See [[Wobble and auto-stop]].
 
 ## 1.0.2 (2026-12-14)
 - The app is now called Loci (it was Loki). Releases are named `loci-<version>.ipa`.

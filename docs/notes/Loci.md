@@ -19,6 +19,7 @@ here.
 - [[Routes]]
 - [[Live Activity]]
 - [[Expiry reminders]]
+- [[Wobble and auto-stop]]
 
 ## Setup
 - [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]

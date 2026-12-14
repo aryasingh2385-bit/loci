@@ -1,6 +1,7 @@
 # Whole iPhone mode
 
-Every app on the iPhone (Maps, Weather and the rest) sees the simulated location.
+Every app on the iPhone (Maps, Weather and the rest) sees the simulated location. Since 1.0.3 this
+is the only mode: once it's set up, every simulation uses it, and there's no switch.
 
 Loci talks to Apple's own developer location service, the one Xcode uses, through a tunnel on the
 phone itself. For that it needs Developer Mode on ([[SIGNING]]), a [[Pairing file]] imported into

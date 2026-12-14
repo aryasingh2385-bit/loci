@@ -31,7 +31,8 @@ Loci used to be called Loki. If you installed Loki before, install Loci with the
 
 ## 1. What Loci does
 
-You get a world map (standard, hybrid or satellite, with 3D, a compass and a scale) and a search
+You get a map that opens on where you are (standard, hybrid or satellite, with a 2D/3D button by
+the other map buttons, a compass and a scale) and a search
 bar that suggests countries, cities, streets, addresses and places as you type. You can also paste
 coordinates or a Google or Apple Maps link into it, tap the map to drop a pin, or type a latitude
 and longitude by hand in formats like `37.33, -122.03` or `40°41'21"N 74°2'40"W`. The card shows
