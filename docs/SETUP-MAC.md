@@ -55,9 +55,9 @@ press Run again.
    file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
    Loci.
 2. Open LocalDevVPN on the iPhone and tap Connect.
-3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection, then switch on
-   *Apply simulation to whole iPhone*.
-4. Pick a place and tap Start Simulation. Open Apple Maps to check that your location moved.
+3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection. *Apply simulation to
+   whole iPhone* is on by default.
+4. Pick a place and tap Start. Open Apple Maps to check that your location moved.
 
 After the iPhone restarts, plug it into the Mac with Xcode open once. Xcode mounts the Developer
 Disk Image again, which Apple's location service needs.

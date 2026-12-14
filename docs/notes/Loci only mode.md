@@ -1,9 +1,11 @@
 # Loci only mode
 
-The simulated location shows up only inside Loci, on its map, banner and developer panel. Nothing
-else on the iPhone changes. There's no setup, so it works right after you install.
+Before Whole iPhone is set up, a simulation only moves the location inside Loci: its map, banner
+and developer panel. Nothing else on the iPhone changes. The main card shows a *Set up Whole
+iPhone* link until a pairing file is in.
 
-It's handy for trying out places and routes, or when you don't want other apps affected.
+Since 1.0.3 there's no switch between the two. Once Whole iPhone is set up, every simulation uses
+it ([[Whole iPhone mode]]).
 
 ## Related
 - [[Whole iPhone mode]] for every app

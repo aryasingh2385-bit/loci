@@ -45,17 +45,22 @@ Routes let the location travel instead of sitting still. Import a GPX file, use 
 built-in samples, or build a route from saved places, then play it at walking, running, cycling,
 driving or highway speed. You can pause it or loop it.
 
-While a simulation runs, a Live Activity on the Dynamic Island and Lock Screen shows the place, how
-long it has been running, and whether it's active, paused or reconnecting. Loci also tells you
-when your free install is about to expire. For developers there's GPX export for Xcode and a panel
-with live location feeds and logs.
+The whole app is black, white and grey. The main screen keeps to the essentials: a search bar,
+the place you picked, Start or Stop, and four icon shortcuts (coordinates, saved places, routes and
+settings). While a simulation runs, the Lock Screen and Dynamic Island show just the place, a timer,
+and Active or Connecting. Loci also notifies you before your free install expires. Under the gear
+there's GPX export for Xcode and a panel with live location feeds and logs.
 
-### Three modes
+### Where the fake location applies
 
-| Mode | What sees the fake location | What it needs |
+Once Whole iPhone is set up, every simulation applies to the whole iPhone. There's no switch for
+it. Until then, the location only moves inside Loci's own map, and the card shows a
+*Set up Whole iPhone* link.
+
+| Setup | What sees the fake location | What it needs |
 |---|---|---|
-| Loci only | Loci's own map and panels | Nothing |
-| Whole iPhone | Every app on the iPhone | Developer Mode, a pairing file, and the free LocalDevVPN app |
+| Whole iPhone (normal) | Every app on the iPhone | Developer Mode, a pairing file, and the free LocalDevVPN app |
+| Not set up yet | Only Loci's own map | Nothing |
 | Xcode / Simulator | An app you're debugging, or the iOS Simulator | A Mac with Xcode |
 
 ## 2. What you need
@@ -98,8 +103,8 @@ again.
 No git? On the GitHub page click Code ▸ Download ZIP, unzip it into your home folder and rename the
 folder to `loci`. Then run `cd ~/loci` and `./scripts/fetch-idevice.sh` in Terminal.
 
-`fetch-idevice.sh` downloads the library behind whole-iPhone mode. Loci builds without it, but only
-"Loci only" mode will work.
+`fetch-idevice.sh` downloads the library behind whole-iPhone mode. Loci builds without it, but the
+location will then only move inside Loci.
 
 ### 3.3 Set up signing (once)
 
@@ -160,7 +165,7 @@ Then carry on with [section 5](#5-turn-on-whole-iphone-mode).
 
 ## 5. Turn on whole-iPhone mode
 
-Skip this section if "Loci only" mode is all you want.
+Without this, the fake location only shows inside Loci.
 
 ### 5.1 Make the pairing file
 
@@ -192,20 +197,20 @@ Loci can reach the phone's developer services.
 
 1. In Loci, open the gear ▸ Whole iPhone setup.
 2. Check that every step is marked done, then tap Test Connection.
-3. When the test passes, switch on Apply simulation to whole iPhone.
-4. The scope picker on the main screen now offers Whole iPhone.
+3. When the test passes, you're done. Every simulation now applies to the whole iPhone, and the
+   *Set up Whole iPhone* link on the main screen goes away.
 
 ## 6. Using Loci
 
-1. Find a place: search for it, tap the map, paste coordinates into the search bar, or tap
-   Coordinates and type them.
-2. Pick Loci only or Whole iPhone in the location card.
-3. Tap Start Simulation. The banner comes on, and the Dynamic Island and Lock Screen show
-   *Loci · Active* with the place and a timer.
-4. In whole-iPhone mode, open Apple Maps to check. Your blue dot should be at the simulated place.
-5. To jump somewhere else without stopping, pick the new place and tap Move here.
-6. For a route, tap Route, import a GPX file or pick a sample, choose a speed and tap Start.
-7. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN
+1. Find a place: search for it, tap the map, paste coordinates into the search bar, or tap the
+   # icon and type them.
+2. Tap Start. The line under the place shows Connecting, then Active, and the Dynamic Island and
+   Lock Screen show the place and a timer.
+3. Open Apple Maps to check. Your blue dot should be at the simulated place.
+4. To jump somewhere else without stopping, pick the new place and tap Move here.
+5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
+   Start.
+6. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN
    disconnect and switch back. You can turn that off in Whole-iPhone Setup if you'd rather keep
    the VPN on.
 

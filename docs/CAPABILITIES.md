@@ -7,7 +7,7 @@ The research behind this (how Locus and similar tools work, with sources) is in 
 
 | Mode | Who sees the location | Needs |
 |---|---|---|
-| Loci only | Loci's map, status and update stream | Nothing |
+| Not set up yet | Loci's map, status and update stream | Nothing |
 | Whole iPhone | Every app that reads location from iOS (Maps, Weather, Find My…) | Developer Mode, an RPPairing file, LocalDevVPN connected, Developer Disk Image mounted |
 | Xcode / Simulator | The app being debugged, or everything in the iOS Simulator | A Mac with Xcode |
 

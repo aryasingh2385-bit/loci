@@ -2,8 +2,8 @@
 
 The search bar suggests countries, cities, streets and places as you type. You can also paste
 coordinates (`48.8584, 2.2945` or `40°41'21"N 74°2'40"W`) or a Google or Apple Maps link into it.
-Tapping the map drops a pin, and the card shows its latitude, longitude and address. To type a
-latitude and longitude by hand, tap Coordinates.
+Tapping the map drops a pin, and the card shows the place name and address. Long-press the name
+to copy the coordinates. To type a latitude and longitude by hand, tap the # icon.
 
 Then tap Start Simulation, or Move Here if one is already running.
 
