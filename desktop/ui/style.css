@@ -101,6 +101,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 #toast.error { background: #2a2a2a; color: #fff; border: 1px solid rgba(255,255,255,0.25); }
 
 /* Map */
+.osm-dark { filter: grayscale(1) invert(1) brightness(0.9) contrast(0.9); }
 .leaflet-container { background: #111; font: inherit; }
 .leaflet-control-attribution { background: rgba(0,0,0,0.6) !important; color: #777 !important; }
 .leaflet-control-attribution a { color: #aaa !important; }

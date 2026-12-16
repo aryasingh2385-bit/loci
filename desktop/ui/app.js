@@ -13,13 +13,26 @@ const state = {
 // ---------- Map ----------
 const map = L.map("map", { zoomControl: true, attributionControl: true }).setView([30, 0], 2);
 map.attributionControl.setPrefix(false);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 19,
-  subdomains: "abcd",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+// Esri's dark grey canvas: free, no key, and already monochrome.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
+const esriBase = L.tileLayer(`${ESRI}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+  maxZoom: 16,
+  attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
 }).addTo(map);
-// Monochrome: CARTO's dark map, fully desaturated.
-document.querySelector(".leaflet-tile-pane").style.filter = "grayscale(1)";
+const esriLabels = L.tileLayer(`${ESRI}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
+
+// If Esri can't be reached, fall back to OpenStreetMap shown dark and grey.
+let tileErrors = 0;
+esriBase.on("tileerror", () => {
+  if (++tileErrors !== 6) return;
+  map.removeLayer(esriBase);
+  map.removeLayer(esriLabels);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "osm-dark",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+});
 
 const pinIcon = (live) => L.divIcon({ className: "", html: `<div class="pin${live ? " live" : ""}"></div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
 let pickMarker = null;

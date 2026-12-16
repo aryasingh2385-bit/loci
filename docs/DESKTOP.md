@@ -39,7 +39,7 @@ private: it works like a key to your iPhone.
 - Works with iOS 17 and newer through the same engine as the iPhone app
   ([idevice](https://github.com/jkcoxson/idevice)), with no admin rights. iPhones on iOS 16 or
   older need Xcode once to load the developer image.
-- Search uses OpenStreetMap. The map is CARTO's dark map, shown in greyscale.
+- Search uses OpenStreetMap. The map is Esri's dark grey map (no key needed), with OpenStreetMap as a backup.
 
 ## Build it yourself
 
