@@ -3,9 +3,9 @@ name: Build Loci
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
+    paths-ignore: ['**.md', 'docs/**', 'desktop/**', '.github/workflows/desktop.yml']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**']
+    paths-ignore: ['**.md', 'docs/**', 'desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
     inputs:
       runner:
