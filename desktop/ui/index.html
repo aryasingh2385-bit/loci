@@ -18,8 +18,12 @@
     </header>
 
     <div class="device" id="device">
-      <span class="dot" id="deviceDot"></span>
-      <select id="deviceSelect"></select>
+      <button class="device-btn" id="deviceBtn" aria-haspopup="listbox">
+        <span class="dot" id="deviceDot"></span>
+        <span id="deviceLabel">Looking for your iPhone…</span>
+        <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="device-menu" id="deviceMenu" role="listbox" hidden></ul>
     </div>
 
     <!-- Map view -->

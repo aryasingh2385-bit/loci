@@ -35,9 +35,24 @@ nav { display: flex; gap: 4px; background: var(--card); border-radius: 999px; pa
 .tab { background: none; border: 0; color: var(--muted); padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
 .tab.active { background: #fff; color: #000; }
 
-.device { display: flex; align-items: center; gap: 10px; margin: 6px 18px 10px; padding: 10px 14px; background: var(--card); border-radius: var(--radius); }
-.device select { flex: 1; background: none; border: 0; color: var(--text); font: inherit; outline: none; }
-.device select option { background: #111; }
+.device { position: relative; margin: 6px 18px 10px; }
+.device-btn {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+  background: var(--card); border: 0; border-radius: var(--radius); color: var(--text); font: inherit; cursor: pointer; text-align: left;
+}
+.device-btn:hover { background: rgba(255,255,255,0.09); }
+.device-btn #deviceLabel { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.device-btn .chev { color: var(--muted); transition: transform 0.15s; }
+.device.open .chev { transform: rotate(180deg); }
+.device-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 1000; list-style: none; margin: 0; padding: 6px;
+  background: #1c1c1e; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+}
+.device-menu li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+.device-menu li:hover { background: rgba(255,255,255,0.08); }
+.device-menu li .check { margin-left: auto; color: var(--text); }
+.device-menu li.muted { color: var(--muted); cursor: default; font-size: 13px; line-height: 1.4; }
+.device-menu li.muted:hover { background: none; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #444; flex: none; }
 .dot.on { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,0.15); }
 

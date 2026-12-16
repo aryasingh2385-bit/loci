@@ -179,39 +179,56 @@ setInterval(async () => {
 
 // ---------- Devices ----------
 let lastDeviceError = null;
+let deviceList = [];
 async function refreshDevices() {
-  const sel = $("deviceSelect");
   try {
-    const list = await invoke("devices");
+    deviceList = await invoke("devices");
     lastDeviceError = null;
-    const prev = state.udid;
-    sel.innerHTML = "";
-    if (!list.length) {
-      sel.innerHTML = `<option value="">No iPhone connected</option>`;
-      state.udid = null;
-    } else {
-      for (const d of list) {
-        const o = document.createElement("option");
-        o.value = d.udid;
-        o.textContent = `${d.name}${d.usb ? "" : " (Wi-Fi)"}`;
-        sel.appendChild(o);
-      }
-      state.udid = list.some((d) => d.udid === prev) ? prev : list[0].udid;
-      sel.value = state.udid;
-    }
+    if (!deviceList.some((d) => d.udid === state.udid)) state.udid = deviceList.length ? deviceList[0].udid : null;
   } catch (e) {
     lastDeviceError = String(e);
-    sel.innerHTML = `<option value="">Phone support not installed</option>`;
+    deviceList = [];
     state.udid = null;
   }
-  $("deviceDot").classList.toggle("on", !!state.udid);
+  renderDevice();
   if (state.live && !state.udid) {
     state.live = null; showStatus();
     if (liveMarker) { map.removeLayer(liveMarker); liveMarker = null; }
     toast("The iPhone disconnected, so it's back on its real location.", true);
   }
 }
-$("deviceSelect").onchange = () => { state.udid = $("deviceSelect").value || null; refreshSetup(); };
+
+function renderDevice() {
+  const d = deviceList.find((x) => x.udid === state.udid);
+  $("deviceLabel").textContent = d ? `${d.name}${d.usb ? "" : " · Wi-Fi"}` : lastDeviceError ? "Phone support not installed" : "No iPhone connected";
+  $("deviceDot").classList.toggle("on", !!d);
+  const menu = $("deviceMenu");
+  menu.innerHTML = "";
+  if (!deviceList.length) {
+    const li = document.createElement("li");
+    li.className = "muted";
+    li.textContent = lastDeviceError ? "Install iTunes from apple.com, then plug in your iPhone." : "Plug in your iPhone with a cable and unlock it.";
+    menu.appendChild(li);
+    return;
+  }
+  for (const x of deviceList) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="dot on"></span><span></span><span class="check"></span>`;
+    li.children[1].textContent = `${x.name}${x.usb ? "" : " · Wi-Fi"}`;
+    li.children[2].textContent = x.udid === state.udid ? "✓" : "";
+    li.onclick = () => { state.udid = x.udid; closeMenu(); renderDevice(); refreshSetup(); };
+    menu.appendChild(li);
+  }
+}
+
+function closeMenu() { $("deviceMenu").hidden = true; $("device").classList.remove("open"); }
+$("deviceBtn").onclick = (e) => {
+  e.stopPropagation();
+  const open = $("deviceMenu").hidden;
+  $("deviceMenu").hidden = !open;
+  $("device").classList.toggle("open", open);
+};
+document.addEventListener("click", (e) => { if (!$("device").contains(e.target)) closeMenu(); });
 
 // ---------- Setup guide ----------
 function mark(step, done) {
