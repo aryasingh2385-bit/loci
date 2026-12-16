@@ -263,7 +263,6 @@ document.querySelectorAll("[data-action]").forEach((btn) => {
       case "pair": return act(btn, async () => { need(); toast("Tap Trust on your iPhone and enter your passcode."); await invoke("pair", { udid }); }, "This computer is trusted.");
       case "reveal": return act(btn, async () => { need(); await invoke("reveal_developer_mode", { udid }); }, "Now open Settings ▸ Privacy & Security ▸ Developer Mode on the iPhone.");
       case "mount": return act(btn, async () => { need(); await invoke("mount_image", { udid }); }, "Location access is set up. You can use the Map now.");
-      case "copySource": navigator.clipboard.writeText($("sourceUrl").textContent); return toast("Copied.");
       case "exportPairing": return act(btn, async () => {
         need();
         const path = await T.dialog.save({ defaultPath: "rppairing.plist", filters: [{ name: "Pairing file", extensions: ["plist"] }] });
