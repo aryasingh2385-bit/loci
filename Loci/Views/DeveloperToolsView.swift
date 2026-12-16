@@ -41,6 +41,16 @@ struct DeveloperToolsView: View {
                     .tint(Theme.toggle)
                     .padding(16)
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    Toggle(isOn: $simulation.batterySaver) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Battery saver").font(.body.weight(.medium))
+                            Text("While parked, updates every few seconds instead of every second.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(Theme.toggle)
+                    .padding(16)
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     feeds
                     exportSection
                     simulatorSection

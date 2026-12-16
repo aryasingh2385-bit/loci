@@ -64,6 +64,13 @@ final class DeviceLocationMonitor: NSObject, ObservableObject, CLLocationManager
         if enabled { manager.startUpdatingLocation() }
     }
 
+    /// Battery saver: coarse, rare real-GPS fixes. Updates keep running (at low
+    /// power) because they are what keeps Loci alive in the background.
+    func setLowPower(_ enabled: Bool) {
+        manager.desiredAccuracy = enabled ? kCLLocationAccuracyThreeKilometers : kCLLocationAccuracyBest
+        manager.distanceFilter = enabled ? 1000 : kCLDistanceFilterNone
+    }
+
     // MARK: CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
