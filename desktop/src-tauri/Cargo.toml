@@ -1,6 +1,6 @@
 [package]
 name = "loci-desktop"
-version = "1.0.1"
+version = "1.0.2"
 description = "Loci Desktop: change your iPhone's location from your computer"
 edition = "2024"
 publish = false
