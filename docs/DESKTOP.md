@@ -27,8 +27,8 @@ Each step shows a ✓ when it's done.
 5. **Location access.** Click "Set up". It downloads Apple's developer image once and loads it onto
    the iPhone. Do this again after every iPhone restart.
 
-The optional part gets Loci onto the iPhone: SideStore through iloader, LocalDevVPN, the Loci
-source link (with a Copy button), and **Save pairing file**. That button makes the RPPairing
+The optional part gets Loci onto the iPhone: Sideloadly and the newest Loci .ipa, LocalDevVPN,
+and **Save pairing file**. That button makes the RPPairing
 file that Loci's Whole iPhone mode needs, so you don't need idevice_pair any more. Keep that file
 private: it works like a key to your iPhone.
 
@@ -39,7 +39,7 @@ private: it works like a key to your iPhone.
 - Works with iOS 17 and newer through the same engine as the iPhone app
   ([idevice](https://github.com/jkcoxson/idevice)), with no admin rights. iPhones on iOS 16 or
   older need Xcode once to load the developer image.
-- Search uses OpenStreetMap. The map is CARTO's dark map, shown in greyscale.
+- Search uses OpenStreetMap. The map is Esri's dark grey map (no key needed), with OpenStreetMap as a backup.
 
 ## Build it yourself
 
@@ -61,5 +61,5 @@ Mac). GitHub builds the Windows version automatically on every change to `deskto
 - Tauri 2 wraps both into one small app.
 
 ## Related
-- [[README]] · [[SIDESTORE]] · [[Whole iPhone mode]] · [[Pairing file]]
+- [[README]] · [[Whole iPhone mode]] · [[Pairing file]]
 - Up: [[Loci]]

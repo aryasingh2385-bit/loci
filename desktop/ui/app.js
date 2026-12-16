@@ -13,13 +13,26 @@ const state = {
 // ---------- Map ----------
 const map = L.map("map", { zoomControl: true, attributionControl: true }).setView([30, 0], 2);
 map.attributionControl.setPrefix(false);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 19,
-  subdomains: "abcd",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+// Esri's dark grey canvas: free, no key, and already monochrome.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
+const esriBase = L.tileLayer(`${ESRI}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+  maxZoom: 16,
+  attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
 }).addTo(map);
-// Monochrome: CARTO's dark map, fully desaturated.
-document.querySelector(".leaflet-tile-pane").style.filter = "grayscale(1)";
+const esriLabels = L.tileLayer(`${ESRI}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
+
+// If Esri can't be reached, fall back to OpenStreetMap shown dark and grey.
+let tileErrors = 0;
+esriBase.on("tileerror", () => {
+  if (++tileErrors !== 6) return;
+  map.removeLayer(esriBase);
+  map.removeLayer(esriLabels);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "osm-dark",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+});
 
 const pinIcon = (live) => L.divIcon({ className: "", html: `<div class="pin${live ? " live" : ""}"></div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
 let pickMarker = null;
@@ -166,39 +179,56 @@ setInterval(async () => {
 
 // ---------- Devices ----------
 let lastDeviceError = null;
+let deviceList = [];
 async function refreshDevices() {
-  const sel = $("deviceSelect");
   try {
-    const list = await invoke("devices");
+    deviceList = await invoke("devices");
     lastDeviceError = null;
-    const prev = state.udid;
-    sel.innerHTML = "";
-    if (!list.length) {
-      sel.innerHTML = `<option value="">No iPhone connected</option>`;
-      state.udid = null;
-    } else {
-      for (const d of list) {
-        const o = document.createElement("option");
-        o.value = d.udid;
-        o.textContent = `${d.name}${d.usb ? "" : " (Wi-Fi)"}`;
-        sel.appendChild(o);
-      }
-      state.udid = list.some((d) => d.udid === prev) ? prev : list[0].udid;
-      sel.value = state.udid;
-    }
+    if (!deviceList.some((d) => d.udid === state.udid)) state.udid = deviceList.length ? deviceList[0].udid : null;
   } catch (e) {
     lastDeviceError = String(e);
-    sel.innerHTML = `<option value="">Phone support not installed</option>`;
+    deviceList = [];
     state.udid = null;
   }
-  $("deviceDot").classList.toggle("on", !!state.udid);
+  renderDevice();
   if (state.live && !state.udid) {
     state.live = null; showStatus();
     if (liveMarker) { map.removeLayer(liveMarker); liveMarker = null; }
     toast("The iPhone disconnected, so it's back on its real location.", true);
   }
 }
-$("deviceSelect").onchange = () => { state.udid = $("deviceSelect").value || null; refreshSetup(); };
+
+function renderDevice() {
+  const d = deviceList.find((x) => x.udid === state.udid);
+  $("deviceLabel").textContent = d ? `${d.name}${d.usb ? "" : " · Wi-Fi"}` : lastDeviceError ? "Phone support not installed" : "No iPhone connected";
+  $("deviceDot").classList.toggle("on", !!d);
+  const menu = $("deviceMenu");
+  menu.innerHTML = "";
+  if (!deviceList.length) {
+    const li = document.createElement("li");
+    li.className = "muted";
+    li.textContent = lastDeviceError ? "Install iTunes from apple.com, then plug in your iPhone." : "Plug in your iPhone with a cable and unlock it.";
+    menu.appendChild(li);
+    return;
+  }
+  for (const x of deviceList) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="dot on"></span><span></span><span class="check"></span>`;
+    li.children[1].textContent = `${x.name}${x.usb ? "" : " · Wi-Fi"}`;
+    li.children[2].textContent = x.udid === state.udid ? "✓" : "";
+    li.onclick = () => { state.udid = x.udid; closeMenu(); renderDevice(); refreshSetup(); };
+    menu.appendChild(li);
+  }
+}
+
+function closeMenu() { $("deviceMenu").hidden = true; $("device").classList.remove("open"); }
+$("deviceBtn").onclick = (e) => {
+  e.stopPropagation();
+  const open = $("deviceMenu").hidden;
+  $("deviceMenu").hidden = !open;
+  $("device").classList.toggle("open", open);
+};
+document.addEventListener("click", (e) => { if (!$("device").contains(e.target)) closeMenu(); });
 
 // ---------- Setup guide ----------
 function mark(step, done) {
@@ -233,7 +263,6 @@ document.querySelectorAll("[data-action]").forEach((btn) => {
       case "pair": return act(btn, async () => { need(); toast("Tap Trust on your iPhone and enter your passcode."); await invoke("pair", { udid }); }, "This computer is trusted.");
       case "reveal": return act(btn, async () => { need(); await invoke("reveal_developer_mode", { udid }); }, "Now open Settings ▸ Privacy & Security ▸ Developer Mode on the iPhone.");
       case "mount": return act(btn, async () => { need(); await invoke("mount_image", { udid }); }, "Location access is set up. You can use the Map now.");
-      case "copySource": navigator.clipboard.writeText($("sourceUrl").textContent); return toast("Copied.");
       case "exportPairing": return act(btn, async () => {
         need();
         const path = await T.dialog.save({ defaultPath: "rppairing.plist", filters: [{ name: "Pairing file", extensions: ["plist"] }] });
