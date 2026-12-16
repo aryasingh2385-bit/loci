@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loci</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside id="side">
+    <header>
+      <div class="brand">Loci</div>
+      <nav>
+        <button class="tab active" data-view="map">Map</button>
+        <button class="tab" data-view="setup">Setup</button>
+      </nav>
+    </header>
+
+    <div class="device" id="device">
+      <span class="dot" id="deviceDot"></span>
+      <select id="deviceSelect"></select>
+    </div>
+
+    <!-- Map view -->
+    <section id="mapPanel" class="panel">
+      <input id="search" type="search" placeholder="Search a place or paste coordinates" autocomplete="off" />
+      <ul id="results" class="list"></ul>
+
+      <div class="card" id="pickCard" hidden>
+        <div class="title" id="pickName">Dropped pin</div>
+        <div class="sub" id="pickCoords"></div>
+        <div class="row">
+          <button class="primary" id="goBtn">Go here</button>
+          <button class="ghost icon" id="saveBtn" title="Save place">☆</button>
+        </div>
+      </div>
+
+      <div class="card status" id="statusCard" hidden>
+        <div class="title" id="statusPlace"></div>
+        <div class="sub"><span id="statusText">Active</span> · <span id="timer">0:00</span></div>
+        <button class="ghost" id="stopBtn">Stop</button>
+      </div>
+
+      <h3>Saved</h3>
+      <ul id="saved" class="list"><li class="empty">Star a place to keep it here.</li></ul>
+    </section>
+
+    <!-- Setup guide -->
+    <section id="setupPanel" class="panel" hidden>
+      <p class="lead">Follow these once. Each step turns into a ✓ when it's done.</p>
+
+      <h3>Your computer</h3>
+      <ol class="steps" id="computerSteps">
+        <li data-step="service">
+          <div class="step-title">Install Apple's phone support</div>
+          <div class="step-body">Windows: install <a data-href="https://www.apple.com/itunes/">iTunes from apple.com</a> (not the Microsoft Store one). Mac: nothing to do.</div>
+        </li>
+        <li data-step="plugged">
+          <div class="step-title">Plug in your iPhone and unlock it</div>
+          <div class="step-body">Use a cable for the first time. After that, Wi-Fi also works while iTunes is set to "Sync over Wi-Fi".</div>
+        </li>
+        <li data-step="paired">
+          <div class="step-title">Trust this computer</div>
+          <div class="step-body">Click the button, then tap <b>Trust</b> on the iPhone and enter your passcode.</div>
+          <button class="ghost small" data-action="pair">Trust</button>
+        </li>
+        <li data-step="devmode">
+          <div class="step-title">Turn on Developer Mode</div>
+          <div class="step-body">Click the button, then on the iPhone open <b>Settings ▸ Privacy &amp; Security ▸ Developer Mode</b>, turn it on and restart. After the restart, tap <b>Turn On</b>.</div>
+          <button class="ghost small" data-action="reveal">Show the switch</button>
+        </li>
+        <li data-step="image">
+          <div class="step-title">Set up location access</div>
+          <div class="step-body">Downloads Apple's developer image once (about 20 MB) and loads it onto the iPhone. You'll need to click this again after the iPhone restarts.</div>
+          <button class="ghost small" data-action="mount">Set up</button>
+        </li>
+      </ol>
+
+      <h3>Loci on your iPhone <span class="muted">(optional)</span></h3>
+      <p class="lead">Lets you change location from the phone itself, with no computer.</p>
+      <ol class="steps manual">
+        <li>
+          <div class="step-title">Install SideStore</div>
+          <div class="step-body">Download <a data-href="https://iloader.app">iloader</a>, open it with the iPhone plugged in, sign in with your Apple ID and choose <b>Install SideStore</b>. Then on the iPhone: Settings ▸ General ▸ VPN &amp; Device Management ▸ your Apple ID ▸ Trust.</div>
+        </li>
+        <li>
+          <div class="step-title">Install LocalDevVPN</div>
+          <div class="step-body">Get <b>LocalDevVPN</b> from the App Store and turn it on.</div>
+        </li>
+        <li>
+          <div class="step-title">Get Loci</div>
+          <div class="step-body">In SideStore, open <b>Sources ▸ +</b>, paste this link, then <b>Browse ▸ Loci ▸ Get</b>.</div>
+          <div class="copy"><code id="sourceUrl">https://raw.githubusercontent.com/aryasingh2385-bit/loci/main/sidestore.json</code><button class="ghost small" data-action="copySource">Copy</button></div>
+        </li>
+        <li>
+          <div class="step-title">Give Loci its pairing file</div>
+          <div class="step-body">Save the file, send it to the iPhone (AirDrop, email or iCloud Drive), then in Loci tap the gear ▸ <b>Whole iPhone setup</b> and import it. Keep this file private: it can control your iPhone.</div>
+          <button class="ghost small" data-action="exportPairing">Save pairing file</button>
+        </li>
+      </ol>
+    </section>
+
+    <footer id="toast" hidden></footer>
+  </aside>
+
+  <main id="map"></main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

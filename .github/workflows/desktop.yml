@@ -1,0 +1,64 @@
+name: Build Loci Desktop
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows installer
+    # Windows machines, unlike GitHub's Macs, are rarely busy.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Build
+        run: npx --yes @tauri-apps/cli@2 build
+
+      - name: Collect installer
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p out
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/Loci-Desktop-$VERSION-Windows-setup.exe"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loci-desktop-windows
+          path: desktop/out/*.exe
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="desktop-v$VERSION"
+          NOTES="Loci Desktop $VERSION for Windows. Run the installer, plug in your iPhone and follow the Setup tab. Windows also needs iTunes from apple.com. Built from ${GITHUB_SHA::7}."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.exe --clobber
+          else
+            # Not marked Latest, so the iPhone app stays the repo's latest release.
+            gh release create "$TAG" out/*.exe --title "Loci Desktop $VERSION" --notes "$NOTES" --latest=false
+          fi

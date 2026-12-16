@@ -10,6 +10,10 @@ This README covers everything from a fresh setup to daily use. You don't need to
 
 Loci used to be called Loki. If you installed Loki before, install Loci with the same bundle ID you used then and your saved places and settings carry over.
 
+**New: Loci Desktop** for Windows and Mac changes your iPhone's location from your computer while
+the phone is plugged in, and walks you through setting up Loci on the phone. See
+[docs/DESKTOP.md](docs/DESKTOP.md).
+
 > Use it only on your own iPhone. Whole-iPhone mode relies on Developer Mode and a pairing file
 > that works like a key to your phone, so never share that file.
 
