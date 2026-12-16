@@ -207,6 +207,13 @@ impl Engine {
             .as_unsigned_integer()
             .ok_or("No chip ID")?;
 
+        // Already loaded (for example by Xcode): nothing to do.
+        if let Ok(mut m) = ImageMounter::connect(&p).await
+            && m.lookup_image("Personalized").await.map(|s| !s.is_empty()).unwrap_or(false)
+        {
+            return Ok(());
+        }
+
         tokio::fs::create_dir_all(&cache).await.map_err(err)?;
         let mut files = Vec::new();
         for name in ["Image.dmg", "Image.dmg.trustcache", "BuildManifest.plist"] {
@@ -231,7 +238,18 @@ impl Engine {
         mounter
             .mount_personalized(&p, image, trust_cache, &manifest, None, chip)
             .await
-            .map_err(|e| format!("Couldn't mount the developer image: {e:?}"))
+            .map_err(|e| {
+                let raw = format!("{e:?}");
+                if raw.contains("ImageMountFailed") {
+                    format!(
+                        "The iPhone refused the developer image. Unlock it, stay on the Home Screen and click Set up again. \
+                         If it still fails (common on iOS betas), plug it into a Mac and open Xcode once; \
+                         that loads the image until the phone restarts. ({raw})"
+                    )
+                } else {
+                    format!("Couldn't mount the developer image: {raw}")
+                }
+            })
     }
 
     /// Creates an RPPairing file (the kind Loci's Whole iPhone mode imports)
