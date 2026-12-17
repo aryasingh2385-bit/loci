@@ -49,6 +49,13 @@ final class SimulationEngine: ObservableObject {
         }
     }
 
+    /// Battery saver: while parked, send the location every few seconds instead of every second.
+    @Published var batterySaver: Bool = UserDefaults.standard.bool(forKey: "loci.batterySaver") {
+        didSet { UserDefaults.standard.set(batterySaver, forKey: "loci.batterySaver") }
+    }
+    /// Seconds between updates while parked.
+    private var fixedInterval: TimeInterval { batterySaver ? 8 : 1 }
+
     /// Auto-stop length picked by the person (nil = off). Applies to the running session too.
     @Published var autoStopAfter: TimeInterval? {
         didSet { autoStopAt = (isActive ? autoStopAfter.map { Date().addingTimeInterval($0) } : nil) }
@@ -228,7 +235,7 @@ final class SimulationEngine: ObservableObject {
         case .idle:
             return
         case .fixed:
-            guard let c = fixedCoordinate, now.timeIntervalSince(lastFixedEmit) >= 1 else { return }
+            guard let c = fixedCoordinate, now.timeIntervalSince(lastFixedEmit) >= fixedInterval else { return }
             lastFixedEmit = now
             emit(wobbled(c), course: -1, speed: 0)
         case .route:

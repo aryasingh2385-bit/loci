@@ -3,6 +3,9 @@
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
+## 1.0.5 (2026-12-15)
+- Battery saver (Settings): while you're parked on a spot, Loci updates the location every 8 seconds instead of every second, and checks your real location only roughly. The joystick and routes still run at full speed. [[Wobble and auto-stop]]
+
 ## 1.0.4 (2026-12-14)
 - Joystick: while parked on a spot, tap the controller button on the right to walk around with an on-screen stick. Tap the speed under it to switch between Walk, Run, Bike and Drive. [[Joystick and recents]]
 - Connection-drop alerts: if Whole iPhone drops mid-simulation, you get an alert right away (apps may see your real location meanwhile), the Lock Screen card says Reconnecting, Loci retries every 2 seconds at first, and a second alert tells you when it's back and how long it was off.

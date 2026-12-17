@@ -61,6 +61,10 @@ struct LociApp: App {
                 }
                 .onChange(of: deviceWide.isRunning) { _, running in
                     device.setBackgroundUpdates(running)
+                    device.setLowPower(running && simulation.batterySaver)
+                }
+                .onChange(of: simulation.batterySaver) { _, saver in
+                    device.setLowPower(deviceWide.isRunning && saver)
                 }
         }
     }
