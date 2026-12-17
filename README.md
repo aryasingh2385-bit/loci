@@ -10,8 +10,10 @@ This README covers everything from a fresh setup to daily use. You don't need to
 
 Loci used to be called Loki. If you installed Loki before, install Loci with the same bundle ID you used then and your saved places and settings carry over.
 
-**New: Loci Desktop** for Windows and Mac changes your iPhone's location from your computer while
-the phone is plugged in, and walks you through setting up Loci on the phone. See
+**Loci Desktop** changes your iPhone's location from a Windows PC while the phone is plugged in,
+with no app needed on the phone. It also makes the pairing file and loads Apple's developer image
+for you. Download `Loci-Desktop-x.x.x-Windows-setup.exe` from
+[Releases](https://github.com/aryasingh2385-bit/loci/releases) (the `desktop-v` ones) and see
 [docs/DESKTOP.md](docs/DESKTOP.md).
 
 > Use it only on your own iPhone. Whole-iPhone mode relies on Developer Mode and a pairing file
@@ -159,11 +161,12 @@ from Windows.
 
 ### 4.2 Download and install Loci
 
-1. Download the newest `loci-x.x.x.ipa` (for example `loci-1.0.2.ipa`) from
+1. Download the newest `loci-x.x.x.ipa` (for example `loci-1.0.5.ipa`) from
    [Releases ▸ Latest](https://github.com/aryasingh2385-bit/loci/releases/latest).
 2. Plug in the iPhone, unlock it and tap Trust.
-3. Open Sideloadly, drag the `.ipa` in, enter your Apple ID and click Start. Your password only
-   goes to Apple.
+3. Open Sideloadly, drag the `.ipa` in and enter your Apple ID. Under Advanced Options you can set
+   your own Bundle ID (for example `com.yourname.loci`) or leave it on automatic. Whichever you
+   pick, use the same one every time you renew. Click Start. Your password only goes to Apple.
 4. On the phone, go to Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust.
 5. Turn on Settings ▸ Privacy & Security ▸ Developer Mode. The phone restarts.
 
@@ -184,6 +187,9 @@ Without this, the fake location only shows inside Loci.
 5. Get it onto the iPhone. From a Mac, AirDrop it and choose Loci. From Windows, put it in iCloud
    Drive or OneDrive or email it to yourself, then in Loci open the gear ▸ Whole iPhone setup ▸
    Import File and pick it.
+
+Loci Desktop can make the same file: plug in the iPhone, open the Setup tab and click Save pairing
+file.
 
 Keep the file private. Once Loci has it, delete the copy on the computer or store it somewhere safe.
 
@@ -219,6 +225,9 @@ Loci can reach the phone's developer services.
    4 hours.
    To walk around from where you are, tap the controller button on the right and use the joystick.
    Tap the speed label under it to switch between Walk, Run, Bike and Drive.
+   To save battery while parked, turn on the gear ▸ Battery saver. Loci then re-sends a still
+   location every 8 seconds instead of every second and stops tracking your real GPS closely.
+   Moving routes and the joystick aren't affected.
    Tapping the empty search bar lists your recent places.
 5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
    Start.
@@ -255,18 +264,17 @@ With a free Apple ID, apps you install yourself stop opening after 7 days. Loci 
 time under the gear ▸ App signature, and it sends you a notification
 a day before and again 2 hours before.
 
-**Easiest: SideStore.** Install Loci through SideStore once, and it renews itself on the phone and
-shows an Update button for every new version. [docs/SIDESTORE.md](docs/SIDESTORE.md) has the steps.
-The SideStore source is:
-`https://raw.githubusercontent.com/aryasingh2385-bit/loci/main/sidestore.json`
+To renew from Windows, run Sideloadly again with the newest `loci-x.x.x.ipa` and the same Bundle ID
+setting as last time. If you first installed from a Mac, open Advanced Options in Sideloadly and
+set the Bundle ID to the one you used there (for example `com.yourname.loci`). If the Bundle ID
+changes, you'll end up with a second copy of Loci that has no pairing file and no saved places.
+Sideloadly can also renew automatically over Wi-Fi while your PC is on.
 
 To renew from a Mac, plug in the iPhone, open `Loci.xcodeproj` and press Run.
 
-To renew from Windows, run Sideloadly again with the newest `loci-x.x.x.ipa`. If you first
-installed from a Mac, open Advanced Options in Sideloadly and set the Bundle ID to the one you used
-there (for example `com.yourname.loci`). If you don't, you'll end up with a second copy of Loci that
-has no pairing file and no saved places. Sideloadly can also renew automatically over Wi-Fi while
-your PC is on.
+SideStore can also renew Loci on the phone itself, using the source
+`https://raw.githubusercontent.com/aryasingh2385-bit/loci/main/sidestore.json`. Its setup is
+harder; [docs/SIDESTORE.md](docs/SIDESTORE.md) has the steps.
 
 Renewing keeps your saved places and pairing file. A paid Apple Developer account ($99 a year)
 makes installs last a year.
@@ -278,8 +286,9 @@ LocalDevVPN to connect, and it switches back on its own.
 
 If Test Connection says Apple's location service isn't available, the phone's Developer Disk Image
 needs mounting again after the restart. On a Mac, plug the iPhone in with Xcode open for a moment.
-On Windows, install Python and run `python -m pip install pymobiledevice3`, then
-`pymobiledevice3 mounter auto-mount`.
+On Windows, plug the iPhone in, open Loci Desktop and click Set up under Set up location access.
+If the phone refuses the image (this can happen on iOS betas), plug it into a Mac with Xcode open
+once instead.
 
 ## 9. Getting a new version
 
@@ -325,6 +334,7 @@ Don't change Team or Bundle Identifier in Xcode's Signing & Capabilities from no
 | Test Connection: tunnel not reachable | Open LocalDevVPN and tap Connect. |
 | Test Connection: pairing rejected | Make a new Remote pairing file with idevice_pair and import it. Resetting the phone or turning off Developer Mode makes the old one useless. |
 | Test Connection: location service not available | Mount the Developer Disk Image again (section 8). |
+| Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and click Set up again. If it still fails, open Xcode on a Mac with the phone plugged in once. |
 | No Dynamic Island or Lock Screen card | Turn on Settings ▸ Loci ▸ Live Activities. iOS ends a Live Activity after about 8 hours; opening Loci brings it back. |
 | On mobile data, Loci says *Turn off Mobile Data for a moment* | That's expected. iOS won't open the connection on data only. Turn Mobile Data off in Control Center, wait for *Connected*, then turn it back on (section 6). |
 | An app ignores the fake location | Some apps detect simulated locations. See section 12. |
@@ -372,6 +382,12 @@ and has no package dependencies. Whole-iPhone mode links the MIT-licensed
 that changes code. It builds idevice for iPhone and the Simulator, runs the unit tests in the iOS
 Simulator and builds an unsigned `loci-<version>.ipa`. On `main` it publishes the IPA and
 `idevice-vendor.zip` as release `v<version>`. The version number is in `Config/Version.xcconfig`.
+When GitHub's Apple-silicon Mac runners are busy, run the workflow by hand (Actions ▸ Build Loci ▸
+Run workflow) with runner `macos-15-intel`; that skips the Simulator tests but still publishes.
+
+Loci Desktop lives in `desktop/` (Tauri 2, Rust and plain HTML).
+[.github/workflows/desktop.yml](.github/workflows/desktop.yml) builds the Windows installer and
+publishes it as release `desktop-v<version>`.
 
 To build idevice yourself you need Rust: `./scripts/build-idevice.sh`. To regenerate the Xcode
 project, `gem install xcodeproj` and run `ruby scripts/generate-project.rb .`.
@@ -390,6 +406,7 @@ project, `gem install xcodeproj` and run `ruby scripts/generate-project.rb .`.
 | `Config` | `Signing.xcconfig` defaults, the version, and your own `Local.xcconfig` (git-ignored) |
 | `Vendor/idevice` | Where the idevice library goes (downloaded, not committed) |
 | `scripts` | Fetch or build idevice, signing setup, project generator, simctl helper |
+| `desktop` | Loci Desktop for Windows |
 | `docs` | Setup guides, signing, GPX, capabilities, and the linked notes in `docs/notes` |
 
 ## Related notes
