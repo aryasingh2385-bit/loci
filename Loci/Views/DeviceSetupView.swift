@@ -9,9 +9,10 @@ struct DeviceSetupView: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     @State private var importing = false
-    @State private var vpnInstalled = false
+    @State private var vpnApp: LoopbackTunnel.App?
     @State private var vpnConnected = false
     @State private var testing = false
     @State private var testResult: DeviceSimulationController.TestResult?
@@ -46,17 +47,27 @@ struct DeviceSetupView: View {
                             }
                         }
                     }
-                    step(3, title: "LocalDevVPN connected", done: vpnConnected,
-                         detail: vpnInstalled
-                            ? (vpnConnected ? "The loopback tunnel to \(deviceWide.resolvedHost) is up." : "Tap Connect LocalDevVPN. It connects and switches back to Loci. Loci also does this by itself when you start a whole-iPhone simulation.")
-                            : "Install the free LocalDevVPN app from the App Store. It routes \(deviceWide.resolvedHost) back into this iPhone.") {
+                    step(3, title: "\(vpnApp?.name ?? "LocalDevVPN") connected", done: vpnConnected,
+                         detail: vpnApp.map { app in
+                            vpnConnected ? "The loopback tunnel to \(deviceWide.resolvedHost) is up."
+                                : app == .clashMi
+                                ? "Add the loopback profile once, then tap Connect Clash Mi and come back to Loci. Loci also turns Clash Mi on by itself when you start a whole-iPhone simulation."
+                                : "Tap Connect LocalDevVPN. It connects and switches back to Loci. Loci also does this by itself when you start a whole-iPhone simulation."
+                         } ?? "Install the free LocalDevVPN app from the App Store. It routes \(deviceWide.resolvedHost) back into this iPhone. If it isn't available in your country, use Clash Mi.") {
                         VStack(alignment: .leading, spacing: 10) {
                             Button {
                                 LoopbackTunnel.openApp()
                             } label: {
-                                Label(vpnInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN", systemImage: "network.badge.shield.half.filled")
+                                Label(vpnApp.map { "Connect \($0.name)" } ?? "Get LocalDevVPN", systemImage: "network.badge.shield.half.filled")
                             }
                             .buttonStyle(SecondaryButtonStyle())
+                            if vpnApp == nil {
+                                Button("Get Clash Mi instead") { openURL(LoopbackTunnel.App.clashMi.appStoreURL) }
+                                    .font(.footnote)
+                            } else if vpnApp == .clashMi && !vpnConnected {
+                                Button("Add Loopback Profile to Clash Mi") { openURL(LoopbackTunnel.App.clashMiProfileURL) }
+                                    .font(.footnote)
+                            }
                             HStack {
                                 Text("Tunnel address").font(.footnote).foregroundStyle(.secondary)
                                 TextField(LoopbackTunnel.defaultHost, text: $deviceWide.tunnelHost)
@@ -150,8 +161,8 @@ struct DeviceSetupView: View {
             Divider().overlay(Theme.stroke)
             Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Disconnect LocalDevVPN on Stop").font(.subheadline.weight(.semibold))
-                    Text("After Stop Simulation, Loci opens LocalDevVPN to disconnect it, and it switches back.")
+                    Text("Disconnect VPN on Stop").font(.subheadline.weight(.semibold))
+                    Text("After Stop Simulation, Loci opens LocalDevVPN or Clash Mi to disconnect it.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -221,7 +232,7 @@ struct DeviceSetupView: View {
     // MARK: Actions
 
     private func refreshTunnel() {
-        vpnInstalled = LoopbackTunnel.isAppInstalled
+        vpnApp = LoopbackTunnel.installedApp
         let host = deviceWide.resolvedHost
         vpnConnected = LoopbackTunnel.isRouted(to: host)
     }
