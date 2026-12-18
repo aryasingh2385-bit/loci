@@ -2,54 +2,95 @@ import Darwin
 import Foundation
 import UIKit
 
-/// Detects the LocalDevVPN loopback tunnel, which routes the tunnel address
-/// (10.7.0.1 by default) back into this iPhone so Loci can reach the phone's own
-/// developer services.
+/// Detects the loopback tunnel, which routes the tunnel address (10.7.0.1 by
+/// default) back into this iPhone so Loci can reach the phone's own developer
+/// services. LocalDevVPN or Clash Mi (with the loopback profile) provides it.
 enum LoopbackTunnel {
     static let defaultHost = "10.7.0.1"
-    static let appStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
-    private static let appURL = URL(string: "localdevvpn://")!
-    /// LocalDevVPN connects, then opens `loci://` to bring the person back.
-    static let connectURL = URL(string: "localdevvpn://enable?scheme=loci")!
-    /// LocalDevVPN disconnects, then opens `loci://` to bring the person back.
-    static let disconnectURL = URL(string: "localdevvpn://disable?scheme=loci")!
     /// Loci's own URL scheme, which LocalDevVPN calls after connecting.
     static let returnScheme = "loci"
     @MainActor private static var lastAutoConnect: Date = .distantPast
 
-    /// Requires `localdevvpn` in LSApplicationQueriesSchemes.
-    @MainActor static var isAppInstalled: Bool {
-        UIApplication.shared.canOpenURL(appURL)
+    /// The VPN apps Loci can switch on and off. Both schemes must be listed in
+    /// LSApplicationQueriesSchemes.
+    enum App {
+        case localDevVPN, clashMi
+
+        var name: String {
+            switch self {
+            case .localDevVPN: return "LocalDevVPN"
+            case .clashMi: return "Clash Mi"
+            }
+        }
+
+        var appStoreURL: URL {
+            switch self {
+            case .localDevVPN: return URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
+            case .clashMi: return URL(string: "https://apps.apple.com/app/clash-mi/id6744321968")!
+            }
+        }
+
+        fileprivate var probeURL: URL {
+            switch self {
+            case .localDevVPN: return URL(string: "localdevvpn://")!
+            case .clashMi: return URL(string: "clashmi://")!
+            }
+        }
+
+        /// LocalDevVPN connects, then opens `loci://` to bring the person back.
+        /// Clash Mi connects and stays on screen; the person taps back to Loci.
+        var connectURL: URL {
+            switch self {
+            case .localDevVPN: return URL(string: "localdevvpn://enable?scheme=\(LoopbackTunnel.returnScheme)")!
+            case .clashMi: return URL(string: "clashmi://connect?background=true")!
+            }
+        }
+
+        var disconnectURL: URL {
+            switch self {
+            case .localDevVPN: return URL(string: "localdevvpn://disable?scheme=\(LoopbackTunnel.returnScheme)")!
+            case .clashMi: return URL(string: "clashmi://disconnect?background=true")!
+            }
+        }
+
+        /// Imports StikDebug's loopback profile (tun loopback-address 10.7.0.1) into Clash Mi.
+        static let clashMiProfileURL = URL(string: "clashmi://install-config?url=https%3A%2F%2Fraw.githubusercontent.com%2FStikDebug%2FStikDebug%2Frefs%2Fheads%2Fmain%2Floopback.yaml&name=loopback.yaml")!
     }
 
-    /// Opens LocalDevVPN so it connects and returns to Loci, or the App Store if it isn't installed.
+    /// The installed VPN app Loci drives: LocalDevVPN first, then Clash Mi.
+    @MainActor static var installedApp: App? {
+        [App.localDevVPN, .clashMi].first { UIApplication.shared.canOpenURL($0.probeURL) }
+    }
+
+    @MainActor static var isAppInstalled: Bool { installedApp != nil }
+
+    /// Opens the installed VPN app so it connects, or LocalDevVPN's App Store page.
     @MainActor static func openApp() {
-        UIApplication.shared.open(isAppInstalled ? connectURL : appStoreURL)
+        UIApplication.shared.open(installedApp?.connectURL ?? App.localDevVPN.appStoreURL)
     }
 
-    /// If the tunnel is down and Loci is on screen, opens LocalDevVPN to connect it;
-    /// LocalDevVPN switches back to Loci by itself. At most once every 30 seconds,
-    /// so a failing VPN can't bounce the person between apps.
-    /// Returns true when LocalDevVPN was opened.
+    /// If the tunnel is down and Loci is on screen, opens the VPN app to connect it.
+    /// At most once every 30 seconds, so a failing VPN can't bounce the person
+    /// between apps. Returns true when the VPN app was opened.
     @MainActor @discardableResult
     static func connectIfNeeded(host: String) -> Bool {
         guard UIApplication.shared.applicationState == .active,
-              isAppInstalled,
+              let app = installedApp,
               !isRouted(to: host),
               Date().timeIntervalSince(lastAutoConnect) > 30 else { return false }
         lastAutoConnect = Date()
-        UIApplication.shared.open(connectURL)
+        UIApplication.shared.open(app.connectURL)
         return true
     }
 
-    /// If the tunnel is up and Loci is on screen, opens LocalDevVPN to disconnect it;
-    /// LocalDevVPN switches back to Loci by itself. Returns true when it was opened.
+    /// If the tunnel is up and Loci is on screen, opens the VPN app to disconnect it.
+    /// Returns true when it was opened.
     @MainActor @discardableResult
     static func disconnectIfConnected(host: String) -> Bool {
         guard UIApplication.shared.applicationState == .active,
-              isAppInstalled,
+              let app = installedApp,
               isRouted(to: host) else { return false }
-        UIApplication.shared.open(disconnectURL)
+        UIApplication.shared.open(app.disconnectURL)
         return true
     }
 

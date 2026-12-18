@@ -3,6 +3,9 @@
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
+## 1.0.6 (2026-12-18)
+- Clash Mi works like LocalDevVPN: if LocalDevVPN isn't installed (it isn't on every country's App Store), Loci turns Clash Mi on when you press Start and off when you press Stop. Tap "◀ Loci" at the top left to come back after it connects. Setup step 3 has a button that adds the loopback profile to Clash Mi.
+
 ## 1.0.5 (2026-12-15)
 - Battery saver (Settings): while you're parked on a spot, Loci updates the location every 8 seconds instead of every second, and checks your real location only roughly. The joystick and routes still run at full speed. [[Wobble and auto-stop]]
 

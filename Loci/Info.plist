@@ -63,6 +63,7 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>localdevvpn</string>
+		<string>clashmi</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

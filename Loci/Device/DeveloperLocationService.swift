@@ -32,7 +32,7 @@ enum DeviceEngineError: LocalizedError, Equatable {
         case .pairingUnreadable(let detail):
             return "The pairing file couldn't be read. Make a new RPPairing file with idevice_pair. (\(detail))"
         case .tunnel(let detail):
-            return "Couldn't open the developer tunnel. Check that LocalDevVPN is connected and Developer Mode is enabled. On mobile data only, turn Mobile Data off for a moment while Loci connects, then back on. (\(detail))"
+            return "Couldn't open the developer tunnel. Check that LocalDevVPN or Clash Mi is connected and Developer Mode is enabled. On mobile data only, turn Mobile Data off for a moment while Loci connects, then back on. (\(detail))"
         case .developerServices(let detail):
             return "The tunnel opened but developer services didn't answer. (\(detail))"
         case .locationService(let detail):
