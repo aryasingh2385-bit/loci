@@ -23,6 +23,13 @@ public struct GeoCoordinate: Codable, Hashable, Sendable {
             && (-180.0...180.0).contains(longitude)
     }
 
+    /// The same place with a small step past the date line or a pole brought back in range.
+    public var wrapped: GeoCoordinate {
+        var lon = longitude
+        if lon > 180 { lon -= 360 } else if lon < -180 { lon += 360 }
+        return GeoCoordinate(latitude: min(max(latitude, -90), 90), longitude: lon)
+    }
+
     /// Great-circle distance in metres (haversine).
     public func distance(to other: GeoCoordinate) -> Double {
         let lat1 = latitude.radians, lat2 = other.latitude.radians

@@ -4,7 +4,7 @@ When mobile data is the only network, iOS won't open a new connection to the pho
 service. A connection that's already open keeps working, though.
 
 So on data only, Loci asks you to turn off Mobile Data for a moment:
-1. Turn Mobile Data off in Control Center and leave [[LocalDevVPN]] on.
+1. Turn Mobile Data off in Control Center and leave [[Clash Mi]] on.
 2. Within a few seconds Loci connects and says *Connected. Turn Mobile Data back on*.
 3. Turn it back on. The simulation keeps running.
 

@@ -168,7 +168,7 @@ final class SimulationEngine: ObservableObject {
         guard mode == .fixed, let c = fixedCoordinate, east != 0 || north != 0 else { return }
         let metresPerDegLon = max(1, 111_320.0 * cos(c.latitude * .pi / 180))
         let next = GeoCoordinate(latitude: c.latitude + north / 111_320.0,
-                                 longitude: c.longitude + east / metresPerDegLon)
+                                 longitude: c.longitude + east / metresPerDegLon).wrapped
         guard next.isValid else { return }
         fixedCoordinate = next
         fixedTarget = next
@@ -195,7 +195,7 @@ final class SimulationEngine: ObservableObject {
         let metresPerDegLat = 111_320.0
         let metresPerDegLon = max(1, 111_320.0 * cos(c.latitude * .pi / 180))
         return GeoCoordinate(latitude: c.latitude + north / metresPerDegLat,
-                             longitude: c.longitude + east / metresPerDegLon)
+                             longitude: c.longitude + east / metresPerDegLon).wrapped
     }
 
     private func autoStop() {
@@ -203,7 +203,7 @@ final class SimulationEngine: ObservableObject {
         onAutoStop?()
         let content = UNMutableNotificationContent()
         content.title = "Loci stopped"
-        content.body = "The auto-stop timer ran out. Your real location is back."
+        content.body = "The auto-stop timer ran out."
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.autostop", content: content, trigger: nil))
     }
 

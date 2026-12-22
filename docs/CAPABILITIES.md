@@ -8,18 +8,18 @@ The research behind this (how Locus and similar tools work, with sources) is in 
 | Mode | Who sees the location | Needs |
 |---|---|---|
 | Not set up yet | Loci's map, status and update stream | Nothing |
-| Whole iPhone | Every app that reads location from iOS (Maps, Weather, Find My…) | Developer Mode, an RPPairing file, LocalDevVPN connected, Developer Disk Image mounted |
+| Whole iPhone | Every app that reads location from iOS (Maps, Weather, Find My…) | Developer Mode, an RPPairing file, Clash Mi connected, Developer Disk Image mounted |
 | Xcode / Simulator | The app being debugged, or everything in the iOS Simulator | A Mac with Xcode |
 
 ## How whole-iPhone mode works
 
 Loci links the MIT-licensed [idevice](https://github.com/jkcoxson/idevice) library. Through the
-LocalDevVPN loopback tunnel (10.7.0.1) it connects to the phone's own RemotePairing port, uses the
+Clash Mi loopback tunnel (10.7.0.1) it connects to the phone's own RemotePairing port, uses the
 RPPairing file to prove it's a trusted host, opens Apple's encrypted developer tunnel and starts
 the DVT *LocationSimulation* service. That's the same service Xcode's Simulate Location uses, so
 `locationd` then hands Loci's coordinates to every app.
 
-Loci re-sends the position at least every 5 seconds, sends up to 2 updates a second on a route,
+Loci re-sends the position at least every 5 seconds (8 with battery saver), sends up to 2 updates a second on a route,
 reconnects after a drop, and clears the location when you tap Stop.
 
 ## Limits
@@ -32,7 +32,7 @@ Apps can see that the location is simulated, because every simulated fix carries
 `isSimulatedBySoftware = true`. Apps that check it (many games, some banking and delivery apps)
 can refuse it, and Loci doesn't try to hide it.
 
-The simulation lasts only as long as the session. Turning off LocalDevVPN, restarting the phone or
+The simulation lasts only as long as the session. Turning off Clash Mi, restarting the phone or
 iOS suspending Loci ends it. While it's active, Loci keeps a background location session open (the
 blue pill in the status bar) and notifies you if the session drops.
 

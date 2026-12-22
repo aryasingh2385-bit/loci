@@ -51,7 +51,7 @@ final class DeviceSimulationController: ObservableObject {
     @Published var tunnelHost: String {
         didSet { UserDefaults.standard.set(tunnelHost, forKey: Keys.host) }
     }
-    /// Disconnect LocalDevVPN after Stop Simulation (on by default).
+    /// Disconnect Clash Mi after Stop Simulation (on by default).
     @Published var disconnectVPNOnStop: Bool {
         didSet { UserDefaults.standard.set(disconnectVPNOnStop, forKey: Keys.disconnectOnStop) }
     }
@@ -64,8 +64,15 @@ final class DeviceSimulationController: ObservableObject {
     private var inFlight = false
     private var clearInFlight = false
     private var lastFailureAt: Date?
-    /// Set while LocalDevVPN is being opened to connect; sending waits for the tunnel.
+    /// Set while Clash Mi is connecting; sending waits for the tunnel. Long enough
+    /// for a cold start of Clash Mi and iOS's first "allow VPN" prompt.
     private var waitingForTunnelUntil: Date?
+    private let tunnelWait: TimeInterval = 20
+    /// Clash Mi was already opened for this start or drop. It doesn't switch back by
+    /// itself, so opening it again each time Loci comes to the front would trap the person.
+    private var openedVPNApp = false
+    /// Goes up with every start and stop, so a slow send from an earlier session is ignored.
+    private var session = 0
     private var loopTask: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     /// Retries quickly right after a drop, then backs off.
@@ -118,35 +125,45 @@ final class DeviceSimulationController: ObservableObject {
         guard isEnabled, canEnable else { return }
         target = coordinate
         if status == .off {
+            session += 1
+            openedVPNApp = false
+            requestNotificationPermission()
             showMobileDataBackOnHint = false
             status = transport.isCellularOnly ? .needsMobileDataOff : .connecting
-            // Starting: bring up LocalDevVPN first if it isn't connected.
-            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
-                waitingForTunnelUntil = Date().addingTimeInterval(10)
-            }
+            // Starting: have Clash Mi connect first if the tunnel is down.
+            connectTunnelIfNeeded()
         }
         ensureLoop()
         tick()
     }
 
-    /// Called when Loci comes back to the foreground, e.g. after LocalDevVPN
-    /// connected and switched back. Retries straight away instead of waiting.
+    /// Opens Clash Mi if the tunnel is down, once per start or drop.
+    private func connectTunnelIfNeeded() {
+        guard !openedVPNApp, LoopbackTunnel.connectIfNeeded(host: resolvedHost) else { return }
+        openedVPNApp = true
+        waitingForTunnelUntil = Date().addingTimeInterval(tunnelWait)
+        // Loci is about to leave the screen: stay awake to connect behind Clash Mi.
+        beginBackgroundTask()
+    }
+
+    /// Called when Loci comes back to the foreground, e.g. from Clash Mi.
+    /// Retries straight away instead of waiting.
     func reconnectNow() {
-        waitingForTunnelUntil = nil
         if clearPending { retryPendingClear() }
         guard target != nil else { return }
         if isRetrying || status == .needsMobileDataOff {
             lastFailureAt = nil
-            if LoopbackTunnel.connectIfNeeded(host: resolvedHost) {
-                waitingForTunnelUntil = Date().addingTimeInterval(10)
-                return
-            }
+            connectTunnelIfNeeded()
         }
         tick()
     }
 
     /// Called when the in-app simulation stops, or device-wide mode is turned off.
     func stop() async {
+        // An auto-stop calls this twice; the second call must not cut the first one short.
+        guard isRunning else { return }
+        session += 1
+        let stopped = session
         loopTask?.cancel()
         loopTask = nil
         target = nil
@@ -155,27 +172,30 @@ final class DeviceSimulationController: ObservableObject {
         consecutiveFailures = 0
         droppedAt = nil
         waitingForTunnelUntil = nil
-        let wasRunning = status != .off
-        let hadSent = lastSent != nil
+        // Counts a send still in flight, and an earlier stop that couldn't clear.
+        let mayHaveMoved = lastSent != nil || inFlight || clearPending
+        inFlight = false
+        lastSent = nil
+        beginBackgroundTask()
         status = .off
         showMobileDataBackOnHint = false
-        var cleared = true
-        if wasRunning && hadSent {
+        var failure: String?
+        if mayHaveMoved {
             do {
                 try await service.clear(pairingFile: pairing.fileURL, host: resolvedHost)
-                lastError = nil
             } catch {
-                lastError = error.localizedDescription
-                cleared = false
-                clearPending = true
+                failure = error.localizedDescription
             }
-        } else if wasRunning {
+        } else {
             service.disconnect()
         }
-        lastSent = nil
+        clearPending = failure != nil
+        // Started again while clearing: the new session owns the tunnel now.
+        guard session == stopped else { return }
+        lastError = failure
         endBackgroundTask()
         // The location is cleared first, because clearing needs the tunnel.
-        if wasRunning && cleared && disconnectVPNOnStop {
+        if failure == nil && disconnectVPNOnStop {
             LoopbackTunnel.disconnectIfConnected(host: resolvedHost)
         }
     }
@@ -192,7 +212,7 @@ final class DeviceSimulationController: ObservableObject {
                 try await self.service.clear(pairingFile: file, host: host)
                 self.clearPending = false
                 self.lastError = nil
-                if self.disconnectVPNOnStop { LoopbackTunnel.disconnectIfConnected(host: host) }
+                if self.disconnectVPNOnStop, self.target == nil { LoopbackTunnel.disconnectIfConnected(host: host) }
             } catch {
                 self.lastError = error.localizedDescription
             }
@@ -211,6 +231,11 @@ final class DeviceSimulationController: ObservableObject {
         } catch {
             return .failure(error.localizedDescription)
         }
+    }
+
+    /// Battery saver: re-send a parked location less often.
+    func setBatterySaver(_ enabled: Bool) {
+        policy.keepAliveInterval = enabled ? 8 : 5
     }
 
     // MARK: Loop
@@ -249,12 +274,13 @@ final class DeviceSimulationController: ObservableObject {
         beginBackgroundTask()
         let host = resolvedHost
         let file = pairing.fileURL
+        let session = self.session
         Task { [weak self] in
             guard let self else { return }
             do {
                 try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
                                                    pairingFile: file, host: host)
-                guard self.target != nil else { self.inFlight = false; return } // stopped meanwhile
+                guard self.session == session else { return } // stopped meanwhile
                 self.policy.markSent(coordinate, at: Date())
                 self.lastSent = coordinate
                 self.lastSentAt = Date()
@@ -272,8 +298,12 @@ final class DeviceSimulationController: ObservableObject {
                     self.notifyReconnected(after: Date().timeIntervalSince(droppedAt))
                 }
                 self.status = .active
+                if self.openedVPNApp {
+                    self.openedVPNApp = false
+                    self.notifyConnectedBehindVPNApp()
+                }
             } catch {
-                guard self.target != nil else { self.inFlight = false; return }
+                guard self.session == session else { return }
                 let message = error.localizedDescription
                 let wasActive = self.status == .active
                 self.lastError = message
@@ -321,6 +351,16 @@ final class DeviceSimulationController: ObservableObject {
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.drop", content: content, trigger: nil))
+    }
+
+    /// Clash Mi can't switch back to Loci, so once the location is on, offer a
+    /// banner that does it in one tap. Not needed if the person is already back.
+    private func notifyConnectedBehindVPNApp() {
+        guard UIApplication.shared.applicationState == .background else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Your location is on"
+        content.body = "Tap to go back to Loci."
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.connected", content: content, trigger: nil))
     }
 
     private func notifyReconnected(after seconds: TimeInterval) {

@@ -233,9 +233,7 @@ struct DeveloperToolsView: View {
         Panel {
             SheetSectionHeader(title: "How it works")
             Text("""
-            “Loci only” moves this app's own map, status and update stream. No setup needed.
-
-            “Whole iPhone” sends the same location to Apple's developer location service (the one Xcode's Simulate Location uses), so every app that reads location from iOS follows it. It needs Developer Mode, an RPPairing file and LocalDevVPN or Clash Mi — see Setup.
+            Start sends the location to Apple's developer location service (the one Xcode's Simulate Location uses), so every app that reads location from iOS follows it. It needs Developer Mode, an RPPairing file and Clash Mi. Until that's set up, only Loci's own map moves.
 
             Xcode's Simulate Location and simctl on the iOS Simulator also work, and Loci shows when they are active.
             """)

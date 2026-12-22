@@ -120,6 +120,7 @@ struct FavoritesView: View {
             Button {
                 model.select(favorite.coordinate, title: favorite.name, address: favorite.address ?? "", meters: 1200)
                 simulation.startFixed(at: favorite.coordinate)
+                model.addRecent(name: favorite.name, address: favorite.address, coordinate: favorite.coordinate)
                 model.showToast("Simulating \(favorite.name)", symbol: "location.fill")
                 dismiss()
             } label: {

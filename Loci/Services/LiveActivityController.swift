@@ -139,14 +139,22 @@ final class LiveActivityController: ObservableObject {
         lastGeocodeAt = Date()
         geocoder.cancelGeocode()
         geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, _ in
-            guard let p = placemarks?.first else { return }
+            guard let p = placemarks?.first else {
+                // Often fails right after Start, while the VPN is coming up. Try again in a while.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 10_000_000_000)
+                    if let self, self.placeCoordinate === location { self.placeCoordinate = nil }
+                }
+                return
+            }
             let parts = [p.subLocality ?? p.name, p.locality ?? p.administrativeArea ?? p.country]
                 .compactMap { $0 }
             var unique: [String] = []
             for part in parts where !unique.contains(part) { unique.append(part) }
             let name = unique.isEmpty ? (p.ocean ?? p.inlandWater) : unique.joined(separator: ", ")
             Task { @MainActor in
-                self?.placeName = name
+                guard let self, self.placeCoordinate === location else { return } // moved on or stopped
+                self.placeName = name
             }
         }
     }

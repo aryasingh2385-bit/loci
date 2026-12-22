@@ -130,6 +130,7 @@ struct ManualEntryView: View {
         model.select(coordinate)
         if simulate {
             simulation.startFixed(at: coordinate)
+            model.addRecent(name: coordinate.decimalString, address: nil, coordinate: coordinate)
             model.showToast("Simulating \(coordinate.decimalString)", symbol: "location.fill")
         }
         dismiss()
