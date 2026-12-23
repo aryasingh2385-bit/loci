@@ -19,8 +19,10 @@ env:
   IDEVICE_VERSION: v0.1.68
 
 jobs:
-  idevice:
-    name: idevice library
+  # One job on purpose: GitHub's Macs are often all busy, and a second job would
+  # have to wait for a second free one.
+  app:
+    name: Build, test and package
     runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -39,31 +41,10 @@ jobs:
           mkdir -p Vendor/idevice/out
           cp -R Vendor/idevice/include Vendor/idevice/ios Vendor/idevice/sim Vendor/idevice/out/
 
-      - name: Package
-        run: |
-          cd Vendor/idevice/out
-          zip -qr ../../../idevice-vendor.zip include ios sim
-          ls -la include ios sim
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: idevice-vendor
-          path: idevice-vendor.zip
-
-  app:
-    name: Build, test and package
-    needs: idevice
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: idevice-vendor
-
       - name: Install idevice into Vendor
         run: |
-          cd Vendor/idevice && unzip -q ../../idevice-vendor.zip && ls include ios sim
+          (cd Vendor/idevice/out && zip -qr ../../../idevice-vendor.zip include ios sim)
+          cd Vendor/idevice && unzip -qo ../../idevice-vendor.zip && ls include ios sim
 
       - name: Show toolchain
         run: |
