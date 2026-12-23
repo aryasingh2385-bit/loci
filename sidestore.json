@@ -19,6 +19,14 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.0.6",
+          "date": "2026-12-23",
+          "localizedDescription": "- Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back. Clash Mi\n- Whole iPhone setup has buttons to get Clash Mi, add its loopback profile and connect. The old \"Apply simulation to whole iPhone\" switch is gone, since Whole iPhone is always on.\n- Fixed: tapping Start right after Stop could turn the VPN off again, or show Active while your real location was showing.\n- Fixed: a dropped connection couldn't come back while the iPhone was locked.\n- Fixed: an auto-stop in the background could be cut off before your real location was restored.\n- Fixed: battery saver still re-sent a parked location every 5 seconds. It's now every 8.\n- Fixed: the Lock Screen card could stay on \"Simulated location\" if the place name didn't load the first time.\n- Fixed: the joystick got stuck at the date line. Places started from Saved or typed coordinates now show under Recent.",
+          "downloadURL": "https://github.com/aryasingh2385-bit/loci/releases/download/v1.0.6/loci-1.0.6.ipa",
+          "size": 2190803,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.5",
           "date": "2026-12-17",
           "localizedDescription": "- Battery saver (Settings): while you're parked on a spot, Loci updates the location every 8 seconds instead of every second, and checks your real location only roughly. The joystick and routes still run at full speed. Wobble and auto-stop",
