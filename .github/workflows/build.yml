@@ -11,9 +11,13 @@ on:
       runner:
         description: Mac to build on (use macos-15-intel when GitHub's Apple-chip Macs are busy)
         default: macos-latest
+      from_run:
+        description: Publish the ipa from this finished run (its number) instead of building again
+        default: ''
 
 permissions:
   contents: write
+  actions: read
 
 env:
   IDEVICE_VERSION: v0.1.68
@@ -23,6 +27,7 @@ jobs:
   # have to wait for a second free one.
   app:
     name: Build, test and package
+    if: ${{ !inputs.from_run }}
     runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -90,6 +95,11 @@ jobs:
           path: loci-*.ipa
 
       - uses: actions/upload-artifact@v4
+        with:
+          name: idevice-vendor
+          path: idevice-vendor.zip
+
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: logs
@@ -97,13 +107,32 @@ jobs:
             test.log
             build.log
 
+  publish:
+    name: Publish
+    needs: app
+    # Runs on Linux, so a finished build can be published without waiting for a Mac.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (inputs.from_run || needs.app.result == 'success') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ inputs.from_run || github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the built files
+        run: |
+          VERSION=$(sed -n 's/^LOCI_VERSION *= *//p' Config/Version.xcconfig | tr -d '[:space:]')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILT_FROM=$(gh run view "$RUN" --json headSha --jq .headSha)" >> "$GITHUB_ENV"
+          gh run download "$RUN" -n loci-ipa
+          # Older runs didn't keep the library; the newest release has the same one.
+          gh run download "$RUN" -n idevice-vendor || gh release download -p idevice-vendor.zip
+          test -f "loci-$VERSION.ipa" && test -f idevice-vendor.zip
+
       - name: Publish release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$VERSION"
-          NOTES="loci-$VERSION.ipa isn't signed, so install it with Sideloadly (the README shows how) or build it yourself in Xcode. What changed is in CHANGELOG.md. idevice-vendor.zip is for scripts/fetch-idevice.sh. Built from ${GITHUB_SHA::7}."
+          NOTES="loci-$VERSION.ipa isn't signed, so install it with Sideloadly (the README shows how) or build it yourself in Xcode. What changed is in CHANGELOG.md. idevice-vendor.zip is for scripts/fetch-idevice.sh. Built from ${BUILT_FROM::7}."
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Same version pushed again: refresh its files.
             gh release upload "$TAG" "loci-$VERSION.ipa" idevice-vendor.zip --clobber
@@ -117,7 +146,6 @@ jobs:
 
       - name: Update the SideStore source
         # Lets SideStore show "Update" for the new version. Never blocks the release.
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         continue-on-error: true
         run: |
           python3 scripts/update-source.py "$VERSION" "loci-$VERSION.ipa" \
