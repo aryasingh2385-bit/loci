@@ -22,11 +22,13 @@
 | Live Activity | `LociWidgets`, `Loci/Shared`, `LiveActivityController.swift` | [[Live Activity]] on the Dynamic Island and Lock Screen. |
 | Reminders | `ExpiryReminder.swift` | [[Expiry reminders]]. |
 | Signing | `Config/*.xcconfig`, `scripts/setup-signing.sh` | Your Team and bundle ID, kept out of git ([[SIGNING]]). |
-| Build | `.github/workflows/build.yml` | Builds idevice, runs tests, publishes `loci-<version>.ipa` ([[CHANGELOG]]). |
+| Build | `.github/workflows/build.yml` | Builds idevice, runs tests and packages the app on a Mac, then publishes `loci-<version>.ipa` and updates `sidestore.json` from Linux ([[CHANGELOG]]). |
+| Loci Desktop | `desktop/` | The Windows app: Tauri 2 and the same idevice library, over USB instead of a tunnel ([[DESKTOP]]). |
 
 The device engine follows the simulation. It sends the first fix straight away, then at most twice
-a second while moving, plus a keep-alive every 5 seconds (8 with battery saver). On Stop it clears the location before
-Clash Mi disconnects, since clearing needs the tunnel.
+a second while moving, plus a keep-alive every 5 seconds (8 with battery
+saver). If the tunnel is down, it opens Clash Mi once and waits up to 20 seconds for it. On Stop it
+clears the location before Clash Mi disconnects, since clearing needs the tunnel.
 
 ## Related
 - [[README]] · [[CAPABILITIES]] · [[GPX]]

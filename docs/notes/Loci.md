@@ -26,6 +26,7 @@ here.
 - [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]
 - [[Pairing file]] · [[Clash Mi]] · [[Mobile data]]
 - [[Updating Loci]] · [[SIDESTORE]]
+- [[DESKTOP]]: Loci Desktop for Windows
 
 ## Reference
 - [[CAPABILITIES]] · [[GPX]]

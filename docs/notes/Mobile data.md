@@ -9,7 +9,7 @@ So on data only, Loci asks you to turn off Mobile Data for a moment:
 3. Turn it back on. The simulation keeps running.
 
 If the connection drops later while you're on data, Loci asks again, and Stop does the same if it
-has to reconnect. On Wi-Fi you don't need any of this. Locus handles mobile data the same way.
+has to reconnect. On Wi-Fi you don't need any of this.
 
 ## Related
 - [[Whole iPhone mode]] · [[Live Activity]]

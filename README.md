@@ -1,302 +1,232 @@
 <img src="Loci/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png" width="120" alt="Loci icon">
 
-# Loci: location simulator for iPhone
+# Loci
 
-Loci lets you pick any place on Earth and make your iPhone act as if it's there. The fake location
-can stay inside Loci, or it can apply to the whole iPhone (Maps, Weather and every other app)
-through Apple's own developer location service, the same one Xcode uses.
+Loci makes your iPhone think it's somewhere else. Pick any place on the map, tap Start, and Maps,
+Weather and every other app see you there. It doesn't need a jailbreak or a paid developer account.
 
-This README covers everything from a fresh setup to daily use. You don't need to know how to code.
+There are two apps, and you can use either one on its own:
 
-Loci used to be called Loki. If you installed Loki before, install Loci with the same bundle ID you used then and your saved places and settings carry over.
+| | Loci (iPhone app) | Loci Desktop (Windows) |
+|---|---|---|
+| Changes your location from | The iPhone itself, anywhere | A PC, while the iPhone stays connected |
+| Installed on | The iPhone | The PC, with nothing on the phone |
+| Needs | A pairing file and the free Clash Mi app | iTunes from apple.com |
+| Renewing | Every 7 days with a free Apple ID | Never |
+| Download | [Newest `loci-x.x.x.ipa`](https://github.com/aryasingh2385-bit/loci/releases/latest) | [Newest `desktop-v` release](https://github.com/aryasingh2385-bit/loci/releases?q=desktop) |
 
-**Loci Desktop** changes your iPhone's location from a Windows PC while the phone is plugged in,
-with no app needed on the phone. It also makes the pairing file and loads Apple's developer image
-for you. Download `Loci-Desktop-x.x.x-Windows-setup.exe` from
-[Releases](https://github.com/aryasingh2385-bit/loci/releases) (the `desktop-v` ones) and see
-[docs/DESKTOP.md](docs/DESKTOP.md).
+[What's new](CHANGELOG.md) lists the changes in every version. Loci Desktop has its own guide in
+[docs/DESKTOP.md](docs/DESKTOP.md). The rest of this page is about the iPhone app, and you don't
+need to know how to code to follow it.
 
-> Use it only on your own iPhone. Whole-iPhone mode relies on Developer Mode and a pairing file
-> that works like a key to your phone, so never share that file.
+> Use Loci only on your own iPhone. The pairing file works like a key to your phone, so never share
+> it.
 
 ## Contents
 
 1. [What Loci does](#1-what-loci-does)
 2. [What you need](#2-what-you-need)
-3. [Install with a Mac (recommended)](#3-install-with-a-mac-recommended)
-4. [Install from Windows (no Mac)](#4-install-from-windows-no-mac)
-5. [Turn on whole-iPhone mode](#5-turn-on-whole-iphone-mode)
+3. [Install from Windows](#3-install-from-windows)
+4. [Install from a Mac](#4-install-from-a-mac)
+5. [Set up Whole iPhone](#5-set-up-whole-iphone)
 6. [Using Loci](#6-using-loci)
 7. [Every 7 days: renew the app](#7-every-7-days-renew-the-app)
 8. [After the iPhone restarts](#8-after-the-iphone-restarts)
 9. [Getting a new version](#9-getting-a-new-version)
 10. [Troubleshooting](#10-troubleshooting)
-11. [Removing Xcode from a borrowed Mac](#11-removing-xcode-from-a-borrowed-mac)
-12. [Limits](#12-limits)
-13. [For developers](#13-for-developers)
+11. [Limits](#11-limits)
+12. [For developers](#12-for-developers)
 
 ## 1. What Loci does
 
-You get a map that opens on where you are (standard, hybrid or satellite, with a 2D/3D button by
-the other map buttons, a compass and a scale) and a search
-bar that suggests countries, cities, streets, addresses and places as you type. You can also paste
-coordinates or a Google or Apple Maps link into it, tap the map to drop a pin, or type a latitude
-and longitude by hand in formats like `37.33, -122.03` or `40°41'21"N 74°2'40"W`. The card shows
-the place name and address; long-press it to copy the coordinates.
+- Find a place by searching, tapping the map, typing coordinates, or pasting a Google or Apple Maps
+  link.
+- Tap Start to go there, and Move here to jump somewhere else without stopping.
+- Walk, run, bike or drive around with an on-screen joystick.
+- Play a route from a GPX file, a built-in sample or your saved places.
+- Save places you use often. The last 10 you visited are kept too.
+- See the place and a timer on the Lock Screen and in the Dynamic Island.
+- Stop automatically after 30 minutes, 1, 2 or 4 hours.
+- Get an alert if the connection drops, and another when it's back.
 
-From there you start a simulation at that spot, or tap Move here to jump somewhere else while one
-is running. Places you use often can be saved, renamed, reordered and deleted, and one tap moves
-the simulation to any of them.
-
-Routes let the location travel instead of sitting still. Import a GPX file, use one of the four
-built-in samples, or build a route from saved places, then play it at walking, running, cycling,
-driving or highway speed. You can pause it or loop it.
-
-The map opens on where you really are, marked with a white dot. The whole app is black, white and
-grey. The main screen keeps to the essentials: a search bar,
-the place you picked, Start or Stop, and four icon shortcuts (coordinates, saved places, routes and
-settings). While a simulation runs, the Lock Screen and Dynamic Island show just the place, a timer,
-and Active or Connecting. Loci also notifies you before your free install expires. Under the gear
-there's GPX export for Xcode and a panel with live location feeds and logs.
-
-### Where the fake location applies
-
-Once Whole iPhone is set up, every simulation applies to the whole iPhone. There's no switch for
-it. Until then, the location only moves inside Loci's own map, and the card shows a
-*Set up Whole iPhone* link.
-
-| Setup | What sees the fake location | What it needs |
-|---|---|---|
-| Whole iPhone (normal) | Every app on the iPhone | Developer Mode, a pairing file, and the free Clash Mi app |
-| Not set up yet | Only Loci's own map | Nothing |
-| Xcode / Simulator | An app you're debugging, or the iOS Simulator | A Mac with Xcode |
+A parked location drifts a few metres, like real GPS, and a battery saver slows the updates down
+while you stay in one place. The app is black, white and grey throughout.
 
 ## 2. What you need
 
 - An iPhone on iOS 17.4 or later. Loci was built and tested on iOS 27.
-- A USB cable for the iPhone.
-- A free Apple ID. You don't need a paid developer account.
-- A Mac (section 3) or a Windows PC (section 4). The Mac route is simpler, and you only need the
-  Mac for setup and for renewing every 7 days.
-- For whole-iPhone mode, the free Clash Mi app from the App Store.
+- A USB cable.
+- A free Apple ID.
+- A Windows PC or a Mac, for the setup and for renewing every 7 days.
+- [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968), free on the App Store. Loci turns
+  it on when you tap Start.
 
-## 3. Install with a Mac (recommended)
+## 3. Install from Windows
 
-### 3.1 Install Xcode
-
-1. Install the Xcode version that matches your iPhone's iOS version. iOS 27.3, for example, needs
-   Xcode 27.3. It's in the Mac App Store, and versions for beta iOS releases are at
-   [developer.apple.com/download/applications](https://developer.apple.com/download/applications/)
-   (sign in with any Apple ID).
-2. Open Xcode once and let it install its extra components, including the iOS platform.
-3. Go to Xcode ▸ Settings ▸ Accounts, press +, choose Apple ID and sign in. You type the password
-   into Xcode, and it only goes to Apple.
-
-It doesn't matter which Apple ID the Mac itself uses. Xcode keeps its own list of accounts.
-
-### 3.2 Download Loci
-
-Open Terminal (press ⌘-Space and type Terminal) and paste:
-
-```bash
-cd ~
-git clone https://github.com/aryasingh2385-bit/loci.git
-cd loci
-./scripts/fetch-idevice.sh
-```
-
-If the Mac offers to install the Command Line Developer Tools, click Install and run the commands
-again.
-
-No git? On the GitHub page click Code ▸ Download ZIP, unzip it into your home folder and rename the
-folder to `loci`. Then run `cd ~/loci` and `./scripts/fetch-idevice.sh` in Terminal.
-
-`fetch-idevice.sh` downloads the library behind whole-iPhone mode. Loci builds without it, but the
-location will then only move inside Loci.
-
-### 3.3 Set up signing (once)
-
-Still in the `loci` folder, run this line on its own, because it may ask you a question:
-
-```bash
-./scripts/setup-signing.sh
-```
-
-The script finds your Team ID from the Apple ID you added to Xcode and asks for a bundle ID: a
-unique name for your copy of the app, such as `com.yourname.loci` (letters, numbers and dots). It
-saves both in `Config/Local.xcconfig`, which stays on your computer.
-
-If it can't find your Team ID, press Enter to skip it. Then pick your Personal Team in Xcode under
-Signing & Capabilities for the Loci target.
-
-### 3.4 Prepare the iPhone
-
-1. Plug the iPhone into the Mac, unlock it and tap Trust. Enter your passcode if it asks.
-2. Turn on Settings ▸ Privacy & Security ▸ Developer Mode. The switch shows up near the bottom once
-   the phone has been connected to Xcode. The phone restarts, and afterwards you tap Turn On.
-
-### 3.5 Build and install
-
-1. Run `open Loci.xcodeproj`, or double-click `Loci.xcodeproj` in Finder.
-2. Choose your iPhone as the run destination at the top of Xcode.
-3. Press Run (the ▶ button, or ⌘R). The first build takes a few minutes.
-4. The first time, the phone blocks the app. Go to Settings ▸ General ▸ VPN & Device Management,
-   tap your Apple ID, tap Trust, and press Run again.
-
-Loci is now on your iPhone. Allow Location and Notifications when it asks. For whole-iPhone mode,
-carry on with [section 5](#5-turn-on-whole-iphone-mode).
-
-## 4. Install from Windows (no Mac)
-
-Windows can't build iPhone apps, so GitHub builds Loci for you. You sign and install that build
-from Windows.
-
-### 4.1 Install the tools on Windows
-
-- iTunes and iCloud from apple.com, not the Microsoft Store versions. They provide the iPhone USB
-  drivers.
-- [Sideloadly](https://sideloadly.io), which signs and installs the app.
-- [idevice_pair for Windows](https://github.com/jkcoxson/idevice_pair/releases), which makes the
-  pairing file.
-
-### 4.2 Download and install Loci
-
-1. Download the newest `loci-x.x.x.ipa` (for example `loci-1.0.5.ipa`) from
+1. Install these on the PC:
+   - iTunes and iCloud from apple.com. The Microsoft Store versions don't work for this.
+   - [Sideloadly](https://sideloadly.io), which signs Loci and puts it on the iPhone.
+   - [Loci Desktop](https://github.com/aryasingh2385-bit/loci/releases?q=desktop), which makes the
+     pairing file and gets the iPhone ready.
+2. Download the newest `loci-x.x.x.ipa` from
    [Releases ▸ Latest](https://github.com/aryasingh2385-bit/loci/releases/latest).
-2. Plug in the iPhone, unlock it and tap Trust.
-3. Open Sideloadly, drag the `.ipa` in and enter your Apple ID. Under Advanced Options you can set
-   your own Bundle ID (for example `com.yourname.loci`) or leave it on automatic. Whichever you
-   pick, use the same one every time you renew. Click Start. Your password only goes to Apple.
-4. On the phone, go to Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust.
-5. Turn on Settings ▸ Privacy & Security ▸ Developer Mode. The phone restarts.
+3. Plug in the iPhone, unlock it and tap Trust.
+4. Open Sideloadly and drag the `.ipa` in. Type your Apple ID. Under Advanced Options, untick
+   *Use automatic bundle ID* and enter one of your own, such as `com.yourname.loci`. Write it down,
+   because you need the same one every time you renew. Click Start.
+5. On the iPhone, go to Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust.
+6. Turn on Settings ▸ Privacy & Security ▸ Developer Mode. The phone restarts, and then you tap
+   Turn On. If the switch isn't there, click Show the switch in Loci Desktop's Setup tab.
 
-Then carry on with [section 5](#5-turn-on-whole-iphone-mode).
+Your Apple ID password only goes to Apple. Carry on with
+[section 5](#5-set-up-whole-iphone).
 
-## 5. Turn on whole-iPhone mode
+## 4. Install from a Mac
 
-Without this, the fake location only shows inside Loci.
+1. Install the Xcode version that matches your iPhone. iOS 27.3, for example, needs Xcode 27.3. It's
+   in the Mac App Store or at
+   [developer.apple.com/download/applications](https://developer.apple.com/download/applications/).
+   Open it once so it can install its extra parts, including the iOS platform.
+2. In Xcode ▸ Settings ▸ Accounts, press + and sign in with your Apple ID.
+3. Open Terminal and paste:
 
-### 5.1 Make the pairing file
+   ```bash
+   cd ~
+   git clone https://github.com/aryasingh2385-bit/loci.git
+   cd loci
+   ./scripts/fetch-idevice.sh
+   ```
+
+   The last line downloads the library that Whole iPhone needs. If the Mac offers to install the
+   Command Line Developer Tools, accept and run the lines again.
+4. Run this on its own, because it asks you a question:
+
+   ```bash
+   ./scripts/setup-signing.sh
+   ```
+
+   It finds your Team ID and asks for a bundle ID, a unique name such as `com.yourname.loci`.
+5. Plug in the iPhone, unlock it and tap Trust. Turn on Settings ▸ Privacy & Security ▸ Developer
+   Mode, let the phone restart, and tap Turn On.
+6. Run `open Loci.xcodeproj`, choose your iPhone at the top of Xcode and press Run (⌘R).
+7. The first time, the phone blocks the app. Go to Settings ▸ General ▸ VPN & Device Management ▸
+   your Apple ID ▸ Trust, then press Run again.
+
+[docs/SETUP-MAC.md](docs/SETUP-MAC.md) explains each step in more detail, including how to remove
+Xcode afterwards.
+
+## 5. Set up Whole iPhone
+
+You do this once. Until it's done, the fake location only shows inside Loci and the main screen has
+a *Set up Whole iPhone* link. Tap that link, or the gear ▸ Whole iPhone setup, to see the steps
+with their status.
+
+### 5.1 Pairing file
 
 1. Keep the iPhone plugged in and unlocked.
-2. Open idevice_pair on the Mac or PC and pick your iPhone. It should say *Developer mode:
-   Enabled*.
-3. Under Pairing file, choose Remote pairing (also called RPPairing) and click Create. Approve any
-   prompt on the phone.
-4. Save the file.
-5. Get it onto the iPhone. From a Mac, AirDrop it and choose Loci. From Windows, put it in iCloud
-   Drive or OneDrive or email it to yourself, then in Loci open the gear ▸ Whole iPhone setup ▸
-   Import File and pick it.
+2. On Windows, open Loci Desktop ▸ Setup and click Save pairing file. On a Mac, open
+   [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases), pick your iPhone, choose
+   Remote pairing (also called RPPairing) and click Create.
+3. Send the file to the iPhone. AirDrop, iCloud Drive and email to yourself all work.
+4. Open it with Loci, or tap Import File in Loci's setup screen and pick it.
 
-Loci Desktop can make the same file: plug in the iPhone, open the Setup tab and click Save pairing
-file.
+Once Loci has the file, delete the other copies or keep them somewhere safe.
 
-Keep the file private. Once Loci has it, delete the copy on the computer or store it somewhere safe.
+### 5.2 Clash Mi
 
-### 5.2 Set up Clash Mi
+1. In Loci's setup screen, tap Get Clash Mi and install it.
+2. Back in Loci, tap Add Profile. Clash Mi opens with the profile filled in. Save it, then select
+   it. If nothing is filled in, add a profile in Clash Mi from this link:
 
-1. In Loci, open the gear ▸ Whole iPhone setup and tap Get Clash Mi.
-2. Back in Loci, tap Add Profile. Clash Mi opens with the loopback profile filled in. Save it, then
-   select it. If nothing is filled in, add a profile in Clash Mi from this link:
-   `https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml`
-3. Back in Loci, tap Connect. Allow the VPN configuration the first time.
+   ```
+   https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml
+   ```
+3. Back in Loci, tap Connect, and allow the VPN configuration when iOS asks.
 
-From then on Loci takes care of it. If you tap Start while the VPN is off, Loci opens Clash Mi and
-it connects. Clash Mi can't switch back by itself, so tap the banner that says your location is on,
-or ◀ Loci in the top left corner. To skip that step, let iOS connect the VPN whenever you open
-Loci: [[Clash Mi]] has the three steps.
+The profile gives Loci a way to reach the iPhone's own developer service. The rest of your internet
+traffic goes straight out, with no proxy server in between.
 
-With this profile, Clash Mi routes a local address back into the iPhone so Loci can reach the
-phone's developer services. Everything else goes straight out, with no proxy server in between.
+### 5.3 Test it
 
-### 5.3 Test and turn it on
-
-1. In Loci, open the gear ▸ Whole iPhone setup.
-2. Check that every step is marked done, then tap Test Connection.
-3. When the test passes, you're done. Every simulation now applies to the whole iPhone, and the
-   *Set up Whole iPhone* link on the main screen goes away.
+Tap Test Connection. When it passes, close the screen. From now on, every simulation applies to the
+whole iPhone. If the test says the location service isn't available, see
+[section 8](#8-after-the-iphone-restarts).
 
 ## 6. Using Loci
 
-1. Find a place: search for it, tap the map, paste coordinates into the search bar, or tap the
-   # icon and type them.
-2. Tap Start. The line under the place shows Connecting, then Active, and the Dynamic Island and
-   Lock Screen show the place and a timer.
-3. Open Apple Maps to check. Your blue dot should be at the simulated place.
-4. To jump somewhere else without stopping, pick the new place and tap Move here.
-   While you're parked, the spot drifts a few metres like real GPS (turn it off under the gear ▸
-   Natural wobble). Tap the timer next to Start/Stop to stop automatically after 30 minutes to
-   4 hours.
-   To walk around from where you are, tap the controller button on the right and use the joystick.
-   Tap the speed label under it to switch between Walk, Run, Bike and Drive.
-   To save battery while parked, turn on the gear ▸ Battery saver. Loci then re-sends a still
-   location every 8 seconds instead of every second and stops tracking your real GPS closely.
-   Moving routes and the joystick aren't affected.
-   Tapping the empty search bar lists your recent places.
-5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
-   Start.
-6. Tap Stop to end. Your real location comes back within a few seconds, and Loci opens
-   Clash Mi to disconnect it. You can turn that off in Whole iPhone setup if you'd rather keep the
-   VPN on.
+1. Pick a place.
+2. Tap Start. If the VPN is off, Clash Mi opens and connects.
+3. When the banner says *Your location is on*, tap it to go back to Loci. Clash Mi can't switch back
+   by itself. ◀ Loci in the top left corner also works.
+4. Open Apple Maps to check. The blue dot should be at the place you picked.
+5. Tap Stop when you're done. Your real location comes back within a few seconds, and Loci opens
+   Clash Mi to turn it off.
 
-### On mobile data (no Wi-Fi)
+If you don't want to see Clash Mi at all, iOS can connect the VPN whenever you open Loci. The
+[Clash Mi note](docs/notes/Clash%20Mi.md#skip-the-app-switch-optional) has the steps.
 
-iOS won't let Loci open its connection to the phone's developer service when mobile data is the
-only network, but a connection that's already open keeps working on mobile data. So when you start
-on data only, Loci asks you to turn off Mobile Data for a moment:
+Keep Loci open in the background while a simulation runs. Swiping it away ends the simulation. The
+fake location applies to every app, so tap Stop before you need real directions.
 
-1. Swipe down to Control Center and turn Mobile Data off. Leave Clash Mi connected.
-2. Within a few seconds Loci says *Connected. Turn Mobile Data back on*.
-3. Turn Mobile Data back on. The simulation keeps running.
+### The buttons
 
-If the connection drops later while you're on data only, Loci asks again. On Wi-Fi you can ignore
-all of this.
+| Button | What it does |
+|---|---|
+| # | Type or paste coordinates |
+| ☆ under the card | Your saved places |
+| ☆ on the card | Save the place you picked |
+| Route | Import a GPX file, pick a sample or build a route, then choose a speed |
+| Gear | Whole iPhone setup, natural wobble, battery saver, app expiry, GPX export and logs |
+| Timer, next to Start and Stop | Stop automatically |
+| Controller, on the right of the map | The joystick, while you're parked. Tap the speed under it to switch between Walk, Run, Bike and Drive |
 
-### Tips
+Tap the empty search bar to see your recent places. Long-press the place name to copy its
+coordinates.
 
-Keep Loci running in the background while you simulate the whole iPhone; don't swipe it away. If
-Clash Mi drops, Loci reconnects it the next time you open Loci.
+### On mobile data
 
-Whole-iPhone mode changes the location for every app, Apple Maps and Google Maps included. You
-can't keep your real location in some apps only, so tap Stop when you need real navigation.
+iOS won't open this connection while mobile data is the only network, but one that's already open
+keeps working. If you start without Wi-Fi, Loci asks you to do this:
 
-To save a place, tap ☆ on the location card. Saved places are under Saved.
+1. Turn Mobile Data off in Control Center and leave Clash Mi connected.
+2. Wait a few seconds for *Connected. Turn Mobile Data back on*.
+3. Turn it back on. The simulation keeps running.
 
 ## 7. Every 7 days: renew the app
 
-With a free Apple ID, apps you install yourself stop opening after 7 days. Loci shows the exact
-time under the gear ▸ App signature, and it sends you a notification
-a day before and again 2 hours before.
+With a free Apple ID, apps you install yourself stop opening after 7 days. Loci notifies you a day
+before and 2 hours before, and shows the exact time under the gear ▸ App signature. Renewing keeps
+your saved places and pairing file.
 
-To renew from Windows, run Sideloadly again with the newest `loci-x.x.x.ipa` and the same Bundle ID
-setting as last time. If you first installed from a Mac, open Advanced Options in Sideloadly and
-set the Bundle ID to the one you used there (for example `com.yourname.loci`). If the Bundle ID
-changes, you'll end up with a second copy of Loci that has no pairing file and no saved places.
-Sideloadly can also renew automatically over Wi-Fi while your PC is on.
+- On Windows, run Sideloadly again with the newest `.ipa` and the same bundle ID. If the bundle ID
+  changes, you get a second, empty copy of Loci. If you first installed from a Mac, use the bundle
+  ID you chose there. Sideloadly can also renew over Wi-Fi while the PC is on.
+- On a Mac, plug in the iPhone, open `Loci.xcodeproj` and press Run.
+- On the iPhone itself, SideStore can renew and update Loci. It takes more setup, which
+  [docs/SIDESTORE.md](docs/SIDESTORE.md) covers.
 
-To renew from a Mac, plug in the iPhone, open `Loci.xcodeproj` and press Run.
-
-SideStore can also renew Loci on the phone itself, using the source
-`https://raw.githubusercontent.com/aryasingh2385-bit/loci/main/sidestore.json`. Its setup is
-harder; [docs/SIDESTORE.md](docs/SIDESTORE.md) has the steps.
-
-Renewing keeps your saved places and pairing file. A paid Apple Developer account ($99 a year)
-makes installs last a year.
+A paid Apple Developer account ($99 a year) makes installs last a year.
 
 ## 8. After the iPhone restarts
 
-A restart clears the simulated location. Open Loci and start a simulation again; Loci opens
-Clash Mi to connect.
+A restart brings your real location back. Open Loci and tap Start again.
 
-If Test Connection says Apple's location service isn't available, the phone's Developer Disk Image
-needs mounting again after the restart. On a Mac, plug the iPhone in with Xcode open for a moment.
-On Windows, plug the iPhone in, open Loci Desktop and click Set up under Set up location access.
-If the phone refuses the image (this can happen on iOS betas), plug it into a Mac with Xcode open
-once instead.
+If Loci says Apple's location service isn't available, the iPhone needs Apple's developer image
+loaded again:
+
+- On Windows, plug in the iPhone, open Loci Desktop ▸ Setup and click Set up under *Set up location
+  access*.
+- On a Mac, plug in the iPhone with Xcode open for a moment.
+
+Some iOS betas refuse the image from Loci Desktop. Plugging into a Mac with Xcode once fixes that.
 
 ## 9. Getting a new version
 
-On a Mac, close Xcode and run this in Terminal:
+On Windows, download the newest `.ipa` from
+[Releases ▸ Latest](https://github.com/aryasingh2385-bit/loci/releases/latest) and install it with
+Sideloadly, using the same bundle ID.
+
+On a Mac, close Xcode and run this, then plug in the iPhone and press Run:
 
 ```bash
 cd ~/loci
@@ -305,116 +235,85 @@ git pull
 open Loci.xcodeproj
 ```
 
-Plug in the iPhone and press Run. Your settings in `Config/Local.xcconfig` are kept.
-
-> If your copy is older than the Live Activity update, you probably set Team and Bundle ID in
-> Xcode, and `git pull` will refuse to overwrite them. Run these instead; `setup-signing.sh` reads
-> your old values back:
-> ```bash
-> cd ~/loci
-> git stash
-> git pull
-> ./scripts/setup-signing.sh
-> ./scripts/fetch-idevice.sh
-> open Loci.xcodeproj
-> ```
-
-On Windows, download the newest `loci-x.x.x.ipa` from Releases and install it with Sideloadly.
-
-Don't change Team or Bundle Identifier in Xcode's Signing & Capabilities from now on. Run
-`./scripts/setup-signing.sh` instead.
+If you're coming from 1.0.5 or older, do [5.2](#52-clash-mi) once after updating. Loci used to rely
+on LocalDevVPN and now uses Clash Mi. You can delete LocalDevVPN unless you use SideStore.
 
 ## 10. Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Xcode: *Signing for "Loci" requires a development team* | Add your Apple ID in Xcode ▸ Settings ▸ Accounts, then run `./scripts/setup-signing.sh`. |
-| Xcode: *bundle identifier is not available* | Someone else has that ID. Run `./scripts/setup-signing.sh` and pick a more unusual bundle ID. |
-| Xcode: *iOS xx is not installed*, or the phone shows as unsupported | Your Xcode is older than your iOS. Install the matching Xcode. |
-| Phone says *Untrusted Developer* | Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust. |
-| Loci won't open after a week | The 7-day signature ran out. See section 7. |
-| Developer Mode isn't in Settings | Plug the phone into the Mac with Xcode open, or install once with Sideloadly. The switch shows up after that. |
-| Whole iPhone is greyed out | Import the pairing file (5.1). The build also needs the engine, so run `./scripts/fetch-idevice.sh` before building. |
-| Test Connection: tunnel not reachable | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
-| Test Connection: pairing rejected | Make a new Remote pairing file with idevice_pair and import it. Resetting the phone or turning off Developer Mode makes the old one useless. |
-| Test Connection: location service not available | Mount the Developer Disk Image again (section 8). |
-| Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and click Set up again. If it still fails, open Xcode on a Mac with the phone plugged in once. |
-| No Dynamic Island or Lock Screen card | Turn on Settings ▸ Loci ▸ Live Activities. iOS ends a Live Activity after about 8 hours; opening Loci brings it back. |
-| On mobile data, Loci says *Turn off Mobile Data for a moment* | That's expected. iOS won't open the connection on data only. Turn Mobile Data off in Control Center, wait for *Connected*, then turn it back on (section 6). |
-| An app ignores the fake location | Some apps detect simulated locations. See section 12. |
+| Loci won't open after a week | The 7 days ran out. See [section 7](#7-every-7-days-renew-the-app). |
+| *Untrusted Developer* | Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust. |
+| Developer Mode isn't in Settings | Click Show the switch in Loci Desktop, or plug into a Mac with Xcode open. |
+| Test Connection is greyed out | Import the pairing file first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
+| The tunnel can't be reached | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
+| Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. |
+| Pairing rejected | Make a new pairing file (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old one useless. |
+| The location service isn't available | See [section 8](#8-after-the-iphone-restarts). |
+| Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and try again. If it still fails, plug into a Mac with Xcode open once. |
+| *Turn off Mobile Data for a moment* | See [On mobile data](#on-mobile-data). |
+| No banner after Start | Allow notifications in Settings ▸ Loci ▸ Notifications. |
+| Nothing on the Lock Screen or Dynamic Island | Turn on Settings ▸ Loci ▸ Live Activities. iOS ends the card after about 8 hours, and opening Loci brings it back. |
+| One app ignores the fake location | Some apps check for simulated locations. See [Limits](#11-limits). |
+| Xcode: *requires a development team* | Add your Apple ID in Xcode ▸ Settings ▸ Accounts, then run `./scripts/setup-signing.sh`. |
+| Xcode: *bundle identifier is not available* | Run `./scripts/setup-signing.sh` and pick a more unusual one. |
+| Xcode: *iOS xx is not installed* | Your Xcode is older than your iOS. Install the matching one. |
 
-## 11. Removing Xcode from a borrowed Mac
+## 11. Limits
 
-Once Loci is on your iPhone, you don't need the Mac day to day. To clean up:
+- Apple doesn't offer this as an official feature. Loci uses the developer location service that
+  Xcode uses, so an iOS update can break it until Loci is updated.
+- Apps can tell. iOS marks every simulated location, and many games and some banking and delivery
+  apps refuse it. Loci doesn't hide the mark.
+- You can't keep your real location in some apps and a fake one in others.
+- A free Apple ID allows 3 self-installed apps at a time and 10 new app IDs a week. Loci uses 2 app
+  IDs, one for the app and one for its Lock Screen card.
+- Loci can't go on the App Store.
 
-1. In Xcode, open Settings ▸ Accounts, select your Apple ID and press −.
-2. Quit Xcode, then drag Xcode and idevice_pair from Applications to the Trash.
-3. In Finder press ⇧⌘G, go to `~/Library/Developer` and delete that folder. It holds simulators
-   and build files, often 20 GB or more.
-4. Delete the `~/loci` folder and any saved pairing file, then empty the Trash.
+Follow the rules of the apps you use it with. [docs/CAPABILITIES.md](docs/CAPABILITIES.md) has more
+detail.
 
-After that, renew from Windows (section 4) or reinstall Xcode.
+## 12. For developers
 
-## 12. Limits
-
-Whole-iPhone mode isn't an official iOS feature. It depends on Developer Mode and Apple's
-developer services, so an iOS update can break it until Loci is updated.
-
-Apps can tell. iOS marks every simulated location as simulated by software, and apps that check
-for it (many games, some banking and delivery apps) can refuse it. Loci doesn't hide this.
-
-Loci has to keep running in the background, with Clash Mi connected, for the whole-iPhone
-location to keep updating. Restarting the phone clears it.
-
-A free Apple ID allows 7-day installs, at most 3 sideloaded apps at a time, and 10 new app IDs a
-week. Loci uses 2 app IDs, one for the app and one for its Live Activity.
-
-Apple wouldn't allow whole-iPhone mode in the App Store, so Loci can't go there.
-
-Use Loci on your own device, and follow the rules of the apps and services you use it with.
-
-More detail is in [docs/CAPABILITIES.md](docs/CAPABILITIES.md), signing is explained in
-[docs/SIGNING.md](docs/SIGNING.md), and GPX testing is in [docs/GPX.md](docs/GPX.md).
-
-## 13. For developers
-
-Loci uses SwiftUI, MapKit, CoreLocation and ActivityKit/WidgetKit, targets iOS 17+ in Swift 5 mode,
-and has no package dependencies. Whole-iPhone mode links the MIT-licensed
-[idevice](https://github.com/jkcoxson/idevice) Rust library (v0.1.68) as a static library.
-
-[.github/workflows/build.yml](.github/workflows/build.yml) runs on a macOS runner for every push
-that changes code. It builds idevice for iPhone and the Simulator, runs the unit tests in the iOS
-Simulator and builds an unsigned `loci-<version>.ipa`. On `main` it publishes the IPA and
-`idevice-vendor.zip` as release `v<version>`. The version number is in `Config/Version.xcconfig`.
-When GitHub's Apple-silicon Mac runners are busy, run the workflow by hand (Actions ▸ Build Loci ▸
-Run workflow) with runner `macos-15-intel`; that skips the Simulator tests but still publishes.
-
-Loci Desktop lives in `desktop/` (Tauri 2, Rust and plain HTML).
-[.github/workflows/desktop.yml](.github/workflows/desktop.yml) builds the Windows installer and
-publishes it as release `desktop-v<version>`.
-
-To build idevice yourself you need Rust: `./scripts/build-idevice.sh`. To regenerate the Xcode
-project, `gem install xcodeproj` and run `ruby scripts/generate-project.rb .`.
-`./scripts/simulate.sh` wraps `xcrun simctl location` for the iOS Simulator.
-
-### Project layout
+The iPhone app is SwiftUI, MapKit, CoreLocation and ActivityKit, targets iOS 17 and has no package
+dependencies. Whole iPhone links the MIT-licensed [idevice](https://github.com/jkcoxson/idevice)
+Rust library (v0.1.68). Loci Desktop is Tauri 2 with the same library.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how the parts fit together.
 
 | Folder | What's in it |
 |---|---|
-| `Loci/Core` | Pure Swift: coordinate parsing, GPX, route timing, update policy, profile expiry (unit tested) |
-| `Loci/App`, `Loci/Views`, `Loci/Services`, `Loci/Models`, `Loci/Support` | The SwiftUI app |
-| `Loci/Device` | Whole-iPhone engine: pairing store, tunnel check, idevice bridge, controller |
-| `Loci/Shared` | Live Activity data, compiled into the app and the widget |
-| `LociWidgets` | The Live Activity UI (Dynamic Island and Lock Screen) |
+| `Loci/Core` | Coordinates, GPX, route timing, update policy and expiry, in plain Swift with unit tests |
+| `Loci/App`, `Views`, `Services`, `Models`, `Support` | The app |
+| `Loci/Device` | Whole iPhone: pairing file, Clash Mi, connection |
+| `Loci/Shared`, `LociWidgets` | The Lock Screen and Dynamic Island card |
 | `LociTests` | Unit tests |
-| `Config` | `Signing.xcconfig` defaults, the version, and your own `Local.xcconfig` (git-ignored) |
-| `Vendor/idevice` | Where the idevice library goes (downloaded, not committed) |
-| `scripts` | Fetch or build idevice, signing setup, project generator, simctl helper |
-| `desktop` | Loci Desktop for Windows |
-| `docs` | Setup guides, signing, GPX, capabilities, and the linked notes in `docs/notes` |
+| `Config` | The version, signing defaults and your own `Local.xcconfig` (git-ignored) |
+| `Vendor/idevice` | Where the idevice library goes (downloaded, never committed) |
+| `scripts` | Fetch or build idevice, signing, project generator, SideStore source, Simulator helper |
+| `desktop` | Loci Desktop |
+| `docs` | Guides, and linked notes in `docs/notes` |
 
-## Related notes
+GitHub Actions builds both apps. [build.yml](.github/workflows/build.yml) runs on a Mac for every
+code change: it builds idevice, runs the tests in the iOS Simulator and packages an unsigned
+`loci-<version>.ipa`. On `main`, a second job on Linux publishes it as release `v<version>` and
+updates `sidestore.json`. The version is in `Config/Version.xcconfig`.
 
-If you open this folder in Obsidian, start at [[Loci]]. Also: [[CHANGELOG]] · [[ARCHITECTURE]] ·
-[[Whole iPhone mode]] · [[Loci only mode]] · [[Live Activity]] · [[Mobile data]] · [[Clash Mi]] ·
-[[Pairing file]] · [[Updating Loci]] · [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]] · [[GPX]] · [[CAPABILITIES]]
+GitHub's Macs are often all busy. You can start the workflow by hand (Actions ▸ Build Loci ▸ Run
+workflow) and choose another Mac, such as `macos-26-intel` or `macos-15-intel`. Intel Macs skip the
+Simulator tests. To publish a build that already finished, put its run number in `from_run`.
+
+[desktop.yml](.github/workflows/desktop.yml) builds the Windows installer and publishes it as
+`desktop-v<version>`.
+
+Run `./scripts/build-idevice.sh` to build idevice yourself (needs Rust), and
+`ruby scripts/generate-project.rb .` to regenerate the Xcode project after adding files (needs
+`gem install xcodeproj`).
+
+## More guides
+
+[Install from Windows](docs/SETUP-WINDOWS.md) · [Install from a Mac](docs/SETUP-MAC.md) ·
+[Loci Desktop](docs/DESKTOP.md) · [SideStore](docs/SIDESTORE.md) · [Signing](docs/SIGNING.md) ·
+[GPX](docs/GPX.md) · [Capabilities](docs/CAPABILITIES.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Changelog](CHANGELOG.md)
+
+If you open this folder in Obsidian, start at [[Loci]].

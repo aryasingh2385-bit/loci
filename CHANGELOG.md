@@ -1,7 +1,8 @@
 # Changelog
 
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
-as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
+as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one. [Loci Desktop](#loci-desktop) has
+its own versions, at the end.
 
 ## 1.0.6 (2026-12-23)
 - Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back. [[Clash Mi]]
@@ -13,7 +14,7 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 - Fixed: the Lock Screen card could stay on "Simulated location" if the place name didn't load the first time.
 - Fixed: the joystick got stuck at the date line. Places started from Saved or typed coordinates now show under Recent.
 
-## 1.0.5 (2026-12-15)
+## 1.0.5 (2026-12-17)
 - Battery saver (Settings): while you're parked on a spot, Loci updates the location every 8 seconds instead of every second, and checks your real location only roughly. The joystick and routes still run at full speed. [[Wobble and auto-stop]]
 
 ## 1.0.4 (2026-12-14)
@@ -53,5 +54,14 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 - First version: map, search with autocomplete, pins, coordinates, [[Saved places]], [[Routes]] and GPX.
 - [[Loci only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and LocalDevVPN), and [[Xcode and Simulator mode]].
 - GitHub Actions builds the app in the cloud. You install it from a Mac, or from Windows with Sideloadly.
+
+## Loci Desktop
+
+Published as `desktop-v<version>`. See [[DESKTOP]].
+
+- 1.0.3 (2026-12-23): the Setup tab covers Clash Mi instead of LocalDevVPN.
+- 1.0.2 (2026-12-16): skips loading the developer image when it's already there, and explains better when the iPhone refuses it.
+- 1.0.1 (2026-12-16): a map that needs no key, a pin icon, a cleaner iPhone menu, and Sideloadly steps in Setup.
+- 1.0.0 (2026-12-16): first version, with the map, saved places, the Setup tab and pairing file export.
 
 Up: [[Loci]]

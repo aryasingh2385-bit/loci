@@ -19,7 +19,9 @@ notes = ""
 with open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8") as f:
     m = re.search(r"^## " + re.escape(version) + r"\b.*?\n(.*?)(?=^## |\Z)", f.read(), re.S | re.M)
 if m:
-    notes = re.sub(r"\[\[([^\]|]+)(\|[^\]]*)?\]\]", r"\1", m.group(1)).strip()
+    # A bare [[note]] link ending a line means nothing in SideStore; other links keep their text.
+    notes = re.sub(r"(?<=[.!?]) (See )?(\[\[[^\]]+\]\][.]?(\s·\s)?)+$", "", m.group(1), flags=re.M)
+    notes = re.sub(r"\[\[([^\]|]+)(\|[^\]]*)?\]\]", r"\1", notes).strip()
 
 with open(source_path, encoding="utf-8") as f:
     source = json.load(f)

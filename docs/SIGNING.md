@@ -12,8 +12,8 @@ Every app on an iPhone has to be signed with a certificate Apple trusts for that
 With Loci, Xcode or Sideloadly creates a development certificate and a provisioning profile for
 your bundle identifier and your iPhone. The profile lists the devices allowed to run the app.
 
-The bundle identifier has to be unique to your account, so change `com.example.loci` to something
-like `com.yourname.loci`. Keep using the same one afterwards, or a reinstall becomes a second copy
+The bundle identifier has to be unique to your account, so use something like `com.yourname.loci`. On a Mac,
+`./scripts/setup-signing.sh` sets it; on Windows it's under Sideloadly's Advanced Options. Keep using the same one afterwards, or a reinstall becomes a second copy
 of the app.
 
 You trust the developer on the phone once, in *Settings ▸ General ▸ VPN & Device Management*.

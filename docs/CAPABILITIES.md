@@ -3,11 +3,11 @@
 The research behind this (how Locus and similar tools work, with sources) is in the
 [feasibility report](https://claude.ai/artifact/7mTtm2ab968Lx9jcVt2pDZ).
 
-## Three kinds of simulation
+## Where the location applies
 
 | Mode | Who sees the location | Needs |
 |---|---|---|
-| Not set up yet | Loci's map, status and update stream | Nothing |
+| Not set up yet | Only Loci's own map | Nothing |
 | Whole iPhone | Every app that reads location from iOS (Maps, Weather, Find My…) | Developer Mode, an RPPairing file, Clash Mi connected, Developer Disk Image mounted |
 | Xcode / Simulator | The app being debugged, or everything in the iOS Simulator | A Mac with Xcode |
 
@@ -19,8 +19,8 @@ RPPairing file to prove it's a trusted host, opens Apple's encrypted developer t
 the DVT *LocationSimulation* service. That's the same service Xcode's Simulate Location uses, so
 `locationd` then hands Loci's coordinates to every app.
 
-Loci re-sends the position at least every 5 seconds (8 with battery saver), sends up to 2 updates a second on a route,
-reconnects after a drop, and clears the location when you tap Stop.
+Loci re-sends the position at least every 5 seconds (8 with battery saver), sends up to 2 updates a
+second on a route, reconnects after a drop, and clears the location when you tap Stop.
 
 ## Limits
 
@@ -36,8 +36,8 @@ The simulation lasts only as long as the session. Turning off Clash Mi, restarti
 iOS suspending Loci ends it. While it's active, Loci keeps a background location session open (the
 blue pill in the status bar) and notifies you if the session drops.
 
-The Developer Disk Image has to be mounted, and a restart unmounts it. Plugging into a Mac with
-Xcode open, opening StikDebug, or running `pymobiledevice3 mounter auto-mount` mounts it again.
+The Developer Disk Image has to be mounted, and a restart unmounts it. Clicking
+Set up in [[DESKTOP|Loci Desktop]], plugging into a Mac with Xcode open, opening StikDebug, or running `pymobiledevice3 mounter auto-mount` mounts it again.
 
 The pairing file is a credential. It stays in Loci's private storage, is left out of backups and
 is never uploaded. Changing your passcode makes it invalid.
