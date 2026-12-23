@@ -10,8 +10,8 @@ has four bundled files: a Golden Gate Bridge walk, Shibuya to Harajuku, a London
 the Eiffel Tower (a single point).
 
 Use GPX timing replays the pace recorded in the file. Otherwise pick Walk, Run, Cycle, Drive or
-Highway speed. Playback runs from ½× to 25× and can loop, pause and restart. With Whole iPhone
-selected, the route moves the location every app sees.
+Highway speed. Playback runs from ½× to 25× and can loop, pause and restart. Once Whole iPhone
+is set up, the route moves the location every app sees.
 
 ## Export for Xcode
 

@@ -1,8 +1,8 @@
 # idevice (not committed)
 
 Loci's whole-iPhone mode links the MIT-licensed [idevice](https://github.com/jkcoxson/idevice) FFI
-library. The binaries are large, so git doesn't store them. The GitHub Actions workflow builds them
-and attaches them to each release as `idevice-vendor.zip`.
+library. The binaries are large, so git doesn't store them. GitHub Actions builds them
+and attaches them to each iPhone release as `idevice-vendor.zip`.
 
 `scripts/fetch-idevice.sh` or `scripts/build-idevice.sh` creates this layout:
 

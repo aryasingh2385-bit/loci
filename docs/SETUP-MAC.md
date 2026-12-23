@@ -23,8 +23,11 @@ cd loci
 open Loci.xcodeproj
 ```
 
-You can skip `fetch-idevice.sh`. Loci still builds, but whole-iPhone mode will say it isn't
-included in the build.
+No git? On the GitHub page, click Code ▸ Download ZIP, unzip it into your home folder and rename the
+folder to `loci`.
+
+Without `fetch-idevice.sh`, Loci still builds, but whole-iPhone mode will say it isn't included in
+the build.
 
 ## 3. Sign with your Apple ID
 
@@ -54,9 +57,10 @@ press Run again.
    ([download](https://github.com/jkcoxson/idevice_pair/releases)), choose RPPairing and save the
    file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
    Loci.
-2. Set up [[Clash Mi]] on the iPhone and connect it.
+2. Set up [[Clash Mi]] on the iPhone. Loci's setup screen has buttons to get it, add its profile and
+   connect.
 3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
-4. Pick a place and tap Start. Open Apple Maps to check that your location moved.
+4. Pick a place and tap Start. Clash Mi opens and connects; tap the banner to go back. Open Apple Maps to check that your location moved.
 
 After the iPhone restarts, plug it into the Mac with Xcode open once. Xcode mounts the Developer
 Disk Image again, which Apple's location service needs.
@@ -79,6 +83,18 @@ Plug in the iPhone and press Run. Saved places and the pairing file are kept.
 Apps signed with a free Apple ID expire after 7 days. Plug in and press Run again; your saved
 places and pairing file stay. Loci shows the expiry date under *the gear ▸ App signature* and
 sends a notification a day before and 2 hours before.
+
+## Removing Xcode from a borrowed Mac
+
+Once Loci is on your iPhone, you only need a computer to renew it. To clean up:
+
+1. In Xcode ▸ Settings ▸ Accounts, select your Apple ID and press −.
+2. Quit Xcode, then drag Xcode and idevice_pair to the Trash.
+3. In Finder press ⇧⌘G, go to `~/Library/Developer` and delete that folder. It holds simulators and
+   build files, often 20 GB or more.
+4. Delete the `~/loci` folder and any saved pairing file, then empty the Trash.
+
+After that, renew from Windows ([[SETUP-WINDOWS]]) with the same bundle ID, or reinstall Xcode.
 
 ## Related
 - [[SIGNING]] · [[Pairing file]] · [[Clash Mi]] · [[Updating Loci]]
