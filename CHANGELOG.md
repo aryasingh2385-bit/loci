@@ -3,6 +3,16 @@
 Each release is published on [GitHub Releases](https://github.com/aryasingh2385-bit/loci/releases)
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
+## 1.0.6 (2026-12-23)
+- Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back. [[Clash Mi]]
+- Whole iPhone setup has buttons to get Clash Mi, add its loopback profile and connect. The old "Apply simulation to whole iPhone" switch is gone, since Whole iPhone is always on.
+- Fixed: tapping Start right after Stop could turn the VPN off again, or show Active while your real location was showing.
+- Fixed: a dropped connection couldn't come back while the iPhone was locked.
+- Fixed: an auto-stop in the background could be cut off before your real location was restored.
+- Fixed: battery saver still re-sent a parked location every 5 seconds. It's now every 8.
+- Fixed: the Lock Screen card could stay on "Simulated location" if the place name didn't load the first time.
+- Fixed: the joystick got stuck at the date line. Places started from Saved or typed coordinates now show under Recent.
+
 ## 1.0.5 (2026-12-15)
 - Battery saver (Settings): while you're parked on a spot, Loci updates the location every 8 seconds instead of every second, and checks your real location only roughly. The joystick and routes still run at full speed. [[Wobble and auto-stop]]
 
@@ -33,7 +43,7 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 ## 1.0.1 (2026-12-14)
 - A card on the Dynamic Island and Lock Screen while simulating, with the place, a timer, the status and the mode. [[Live Activity]]
 - Loci shows when the free install expires and notifies you 1 day and 2 hours before. [[Expiry reminders]]
-- LocalDevVPN connects on Start and disconnects on Stop, then switches back to Loci. [[LocalDevVPN]]
+- LocalDevVPN connects on Start and disconnects on Stop, then switches back to Loci.
 - Works on mobile data: Loci asks you to turn Mobile Data off briefly while it connects, and the session keeps running after you turn it back on. [[Mobile data]]
 - Signing settings moved to `Config/Local.xcconfig`, filled in by `scripts/setup-signing.sh`, so `git pull` never conflicts. [[SIGNING]]
 - The version shows under Developer ▸ App signature, and releases are named `loki-<version>.ipa`.
@@ -41,7 +51,7 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one.
 
 ## 1.0 (2026-12-13)
 - First version: map, search with autocomplete, pins, coordinates, [[Saved places]], [[Routes]] and GPX.
-- [[Loci only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and [[LocalDevVPN]]), and [[Xcode and Simulator mode]].
+- [[Loci only mode]], [[Whole iPhone mode]] (idevice with a [[Pairing file]] and LocalDevVPN), and [[Xcode and Simulator mode]].
 - GitHub Actions builds the app in the cloud. You install it from a Mac, or from Windows with Sideloadly.
 
 Up: [[Loci]]

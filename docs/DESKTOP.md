@@ -27,7 +27,7 @@ Each step shows a ✓ when it's done.
 5. **Location access.** Click "Set up". It downloads Apple's developer image once and loads it onto
    the iPhone. Do this again after every iPhone restart.
 
-The optional part gets Loci onto the iPhone: Sideloadly and the newest Loci .ipa, LocalDevVPN,
+The optional part gets Loci onto the iPhone: Sideloadly and the newest Loci .ipa, Clash Mi,
 and **Save pairing file**. That button makes the RPPairing
 file that Loci's Whole iPhone mode needs, so you don't need idevice_pair any more. Keep that file
 private: it works like a key to your iPhone.

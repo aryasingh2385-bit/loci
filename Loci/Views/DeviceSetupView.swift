@@ -9,6 +9,7 @@ struct DeviceSetupView: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     @State private var importing = false
     @State private var vpnInstalled = false
@@ -46,17 +47,19 @@ struct DeviceSetupView: View {
                             }
                         }
                     }
-                    step(3, title: "LocalDevVPN connected", done: vpnConnected,
-                         detail: vpnInstalled
-                            ? (vpnConnected ? "The loopback tunnel to \(deviceWide.resolvedHost) is up." : "Tap Connect LocalDevVPN. It connects and switches back to Loci. Loci also does this by itself when you start a whole-iPhone simulation.")
-                            : "Install the free LocalDevVPN app from the App Store. It routes \(deviceWide.resolvedHost) back into this iPhone.") {
+                    step(3, title: "Clash Mi connected", done: vpnConnected, detail: vpnDetail) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Button {
-                                LoopbackTunnel.openApp()
-                            } label: {
-                                Label(vpnInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN", systemImage: "network.badge.shield.half.filled")
+                            if !vpnInstalled {
+                                Button { LoopbackTunnel.openApp() } label: { Label("Get Clash Mi", systemImage: "arrow.down.circle") }
+                                    .buttonStyle(SecondaryButtonStyle())
+                            } else if !vpnConnected {
+                                HStack(spacing: 10) {
+                                    Button { openURL(LoopbackTunnel.addProfileURL) } label: { Label("Add Profile", systemImage: "doc.badge.plus") }
+                                        .buttonStyle(SecondaryButtonStyle())
+                                    Button { LoopbackTunnel.openApp() } label: { Label("Connect", systemImage: "network.badge.shield.half.filled") }
+                                        .buttonStyle(SecondaryButtonStyle())
+                                }
                             }
-                            .buttonStyle(SecondaryButtonStyle())
                             HStack {
                                 Text("Tunnel address").font(.footnote).foregroundStyle(.secondary)
                                 TextField(LoopbackTunnel.defaultHost, text: $deviceWide.tunnelHost)
@@ -85,7 +88,7 @@ struct DeviceSetupView: View {
                         .disabled(testing || !deviceWide.canEnable)
                         .opacity(deviceWide.canEnable ? 1 : 0.45)
                     }
-                    enableToggle
+                    stopToggle
                     notes
                 }
                 .padding(20)
@@ -133,25 +136,12 @@ struct DeviceSetupView: View {
             .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var enableToggle: some View {
+    private var stopToggle: some View {
         Panel {
-            Toggle(isOn: Binding(get: { deviceWide.isEnabled }, set: { newValue in
-                if newValue { deviceWide.requestNotificationPermission() }
-                deviceWide.isEnabled = newValue && deviceWide.canEnable
-            })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Apply simulation to whole iPhone").font(.subheadline.weight(.semibold))
-                    Text(deviceWide.canEnable ? "Start Simulation will then move the location every app sees." : "Finish steps 2 and 3 first.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .tint(Theme.toggle)
-            .disabled(!deviceWide.canEnable)
-            Divider().overlay(Theme.stroke)
             Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Disconnect LocalDevVPN on Stop").font(.subheadline.weight(.semibold))
-                    Text("After Stop Simulation, Loci opens LocalDevVPN to disconnect it, and it switches back.")
+                    Text("Turn off Clash Mi on Stop").font(.subheadline.weight(.semibold))
+                    Text("Loci restores your real location, then opens Clash Mi to disconnect it.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -180,10 +170,18 @@ struct DeviceSetupView: View {
         return "On your PC, run idevice_pair with the iPhone plugged in and choose RPPairing. Send the file here with AirDrop, Files or email (“Open in Loci”), or copy its text and tap Paste."
     }
 
+    private var vpnDetail: String {
+        if vpnConnected { return "The loopback tunnel to \(deviceWide.resolvedHost) is up." }
+        if vpnInstalled {
+            return "First time: tap Add Profile, save it and select it in Clash Mi. Then tap Connect and come back. After that, Start turns Clash Mi on for you."
+        }
+        return "Install the free Clash Mi app. It routes \(deviceWide.resolvedHost) back into this iPhone."
+    }
+
     private var testDetail: String {
         switch testResult {
         case .none: return "Opens the tunnel and Apple's location service without moving your location."
-        case .success: return "Everything works. Turn on the switch below, then Start Simulation."
+        case .success: return "Everything works. Close this and tap Start."
         case .failure(let message): return message
         }
     }

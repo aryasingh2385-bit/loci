@@ -119,7 +119,6 @@ struct LocationCard: View {
         if !simulation.isActive {
             Button {
                 guard let selection = model.selection else { return }
-                if deviceWide.canEnable { deviceWide.requestNotificationPermission() }
                 simulation.startFixed(at: selection)
                 rememberRecent(selection)
                 model.showToast("Simulating \(favorites.favorite(near: selection)?.name ?? model.displayTitle)", symbol: "location.fill")

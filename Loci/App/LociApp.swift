@@ -32,6 +32,7 @@ struct LociApp: App {
                     // Asks for location the first time, so the map can open on where you are.
                     device.requestAccess()
                     simulation.onAutoStop = { [deviceWide] in Task { await deviceWide.stop() } }
+                    deviceWide.setBatterySaver(simulation.batterySaver)
                     ExpiryReminder.schedule()
                 }
                 // Device-wide mode follows the in-app simulation.
@@ -65,6 +66,7 @@ struct LociApp: App {
                 }
                 .onChange(of: simulation.batterySaver) { _, saver in
                     device.setLowPower(deviceWide.isRunning && saver)
+                    deviceWide.setBatterySaver(saver)
                 }
         }
     }

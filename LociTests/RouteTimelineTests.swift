@@ -50,6 +50,15 @@ final class RouteTimelineTests: XCTestCase {
         XCTAssertFalse(t.usesTimestamps)
     }
 
+    func testWrappingAtTheDateLineAndPoles() {
+        let east = GeoCoordinate(latitude: 10, longitude: 180.00001).wrapped
+        XCTAssertTrue(east.isValid)
+        XCTAssertEqual(east.longitude, -179.99999, accuracy: 1e-9)
+        XCTAssertEqual(GeoCoordinate(latitude: 0, longitude: -180.5).wrapped.longitude, 179.5, accuracy: 1e-9)
+        XCTAssertEqual(GeoCoordinate(latitude: 90.0001, longitude: 0).wrapped.latitude, 90)
+        XCTAssertEqual(b.wrapped, b)
+    }
+
     func testDegenerateRoutes() {
         XCTAssertNil(RouteTimeline(coordinates: [a], speed: 1))
         let same = RouteTimeline(coordinates: [a, a], speed: 1)!

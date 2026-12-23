@@ -102,7 +102,7 @@ struct ContentView: View {
             .presentationBackground(.regularMaterial)
         }
         .onOpenURL { url in
-            // loci:// — LocalDevVPN switching back after it connected.
+            // loci:// brings Loci to the front, for example from a Shortcut.
             if url.scheme?.lowercased() == LoopbackTunnel.returnScheme {
                 deviceWide.reconnectNow()
                 return
@@ -200,7 +200,7 @@ private struct MobileDataBanner: View {
     private var step: Step? {
         if deviceWide.status == .needsMobileDataOff { return .turnOff }
         if deviceWide.showMobileDataBackOnHint { return .turnBackOn }
-        if deviceWide.clearPending { return .clearPending }
+        if deviceWide.clearPending && !deviceWide.isRunning { return .clearPending }
         return nil
     }
 
@@ -244,7 +244,7 @@ private struct MobileDataBanner: View {
         case .turnBackOn:
             return "The connection stays up when mobile data comes back, so you can turn it on again now."
         case .clearPending:
-            return "Loci couldn't reach the iPhone to stop. Turn Mobile Data off for a moment, or join Wi-Fi, and Loci clears it."
+            return "Loci couldn't reach the iPhone to stop. Turn Clash Mi on and come back. Without Wi-Fi, also turn Mobile Data off for a moment."
         }
     }
 }

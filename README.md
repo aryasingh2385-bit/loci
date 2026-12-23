@@ -67,7 +67,7 @@ it. Until then, the location only moves inside Loci's own map, and the card show
 
 | Setup | What sees the fake location | What it needs |
 |---|---|---|
-| Whole iPhone (normal) | Every app on the iPhone | Developer Mode, a pairing file, and the free LocalDevVPN app |
+| Whole iPhone (normal) | Every app on the iPhone | Developer Mode, a pairing file, and the free Clash Mi app |
 | Not set up yet | Only Loci's own map | Nothing |
 | Xcode / Simulator | An app you're debugging, or the iOS Simulator | A Mac with Xcode |
 
@@ -78,7 +78,7 @@ it. Until then, the location only moves inside Loci's own map, and the card show
 - A free Apple ID. You don't need a paid developer account.
 - A Mac (section 3) or a Windows PC (section 4). The Mac route is simpler, and you only need the
   Mac for setup and for renewing every 7 days.
-- For whole-iPhone mode, the free LocalDevVPN app from the App Store.
+- For whole-iPhone mode, the free Clash Mi app from the App Store.
 
 ## 3. Install with a Mac (recommended)
 
@@ -193,17 +193,21 @@ file.
 
 Keep the file private. Once Loci has it, delete the copy on the computer or store it somewhere safe.
 
-### 5.2 Connect LocalDevVPN
+### 5.2 Set up Clash Mi
 
-1. Install LocalDevVPN from the App Store.
-2. Open it and tap Connect. Allow the VPN configuration the first time.
+1. In Loci, open the gear ▸ Whole iPhone setup and tap Get Clash Mi.
+2. Back in Loci, tap Add Profile. Clash Mi opens with the loopback profile filled in. Save it, then
+   select it. If nothing is filled in, add a profile in Clash Mi from this link:
+   `https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml`
+3. Back in Loci, tap Connect. Allow the VPN configuration the first time.
 
-From then on Loci takes care of it. If you start a whole-iPhone simulation while the VPN is off,
-Loci opens LocalDevVPN, which connects and switches straight back to Loci. There's also a Connect
-LocalDevVPN button in Loci's Whole-iPhone Setup.
+From then on Loci takes care of it. If you tap Start while the VPN is off, Loci opens Clash Mi and
+it connects. Clash Mi can't switch back by itself, so tap the banner that says your location is on,
+or ◀ Loci in the top left corner. To skip that step, let iOS connect the VPN whenever you open
+Loci: [[Clash Mi]] has the three steps.
 
-LocalDevVPN doesn't send your traffic anywhere. It routes a local address back into the iPhone so
-Loci can reach the phone's developer services.
+With this profile, Clash Mi routes a local address back into the iPhone so Loci can reach the
+phone's developer services. Everything else goes straight out, with no proxy server in between.
 
 ### 5.3 Test and turn it on
 
@@ -231,9 +235,9 @@ Loci can reach the phone's developer services.
    Tapping the empty search bar lists your recent places.
 5. For a route, tap the route icon, import a GPX file or pick a sample, choose a speed and tap
    Start.
-6. Tap Stop to end. Your real location comes back within a few seconds, and Loci has LocalDevVPN
-   disconnect and switch back. You can turn that off in Whole-iPhone Setup if you'd rather keep
-   the VPN on.
+6. Tap Stop to end. Your real location comes back within a few seconds, and Loci opens
+   Clash Mi to disconnect it. You can turn that off in Whole iPhone setup if you'd rather keep the
+   VPN on.
 
 ### On mobile data (no Wi-Fi)
 
@@ -241,7 +245,7 @@ iOS won't let Loci open its connection to the phone's developer service when mob
 only network, but a connection that's already open keeps working on mobile data. So when you start
 on data only, Loci asks you to turn off Mobile Data for a moment:
 
-1. Swipe down to Control Center and turn Mobile Data off. Leave LocalDevVPN connected.
+1. Swipe down to Control Center and turn Mobile Data off. Leave Clash Mi connected.
 2. Within a few seconds Loci says *Connected. Turn Mobile Data back on*.
 3. Turn Mobile Data back on. The simulation keeps running.
 
@@ -251,7 +255,7 @@ all of this.
 ### Tips
 
 Keep Loci running in the background while you simulate the whole iPhone; don't swipe it away. If
-LocalDevVPN drops, Loci reconnects it the next time you open Loci.
+Clash Mi drops, Loci reconnects it the next time you open Loci.
 
 Whole-iPhone mode changes the location for every app, Apple Maps and Google Maps included. You
 can't keep your real location in some apps only, so tap Stop when you need real navigation.
@@ -282,7 +286,7 @@ makes installs last a year.
 ## 8. After the iPhone restarts
 
 A restart clears the simulated location. Open Loci and start a simulation again; Loci opens
-LocalDevVPN to connect, and it switches back on its own.
+Clash Mi to connect.
 
 If Test Connection says Apple's location service isn't available, the phone's Developer Disk Image
 needs mounting again after the restart. On a Mac, plug the iPhone in with Xcode open for a moment.
@@ -331,7 +335,7 @@ Don't change Team or Bundle Identifier in Xcode's Signing & Capabilities from no
 | Loci won't open after a week | The 7-day signature ran out. See section 7. |
 | Developer Mode isn't in Settings | Plug the phone into the Mac with Xcode open, or install once with Sideloadly. The switch shows up after that. |
 | Whole iPhone is greyed out | Import the pairing file (5.1). The build also needs the engine, so run `./scripts/fetch-idevice.sh` before building. |
-| Test Connection: tunnel not reachable | Open LocalDevVPN and tap Connect. |
+| Test Connection: tunnel not reachable | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
 | Test Connection: pairing rejected | Make a new Remote pairing file with idevice_pair and import it. Resetting the phone or turning off Developer Mode makes the old one useless. |
 | Test Connection: location service not available | Mount the Developer Disk Image again (section 8). |
 | Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and click Set up again. If it still fails, open Xcode on a Mac with the phone plugged in once. |
@@ -359,7 +363,7 @@ developer services, so an iOS update can break it until Loci is updated.
 Apps can tell. iOS marks every simulated location as simulated by software, and apps that check
 for it (many games, some banking and delivery apps) can refuse it. Loci doesn't hide this.
 
-Loci has to keep running in the background, with LocalDevVPN connected, for the whole-iPhone
+Loci has to keep running in the background, with Clash Mi connected, for the whole-iPhone
 location to keep updating. Restarting the phone clears it.
 
 A free Apple ID allows 7-day installs, at most 3 sideloaded apps at a time, and 10 new app IDs a
@@ -412,5 +416,5 @@ project, `gem install xcodeproj` and run `ruby scripts/generate-project.rb .`.
 ## Related notes
 
 If you open this folder in Obsidian, start at [[Loci]]. Also: [[CHANGELOG]] · [[ARCHITECTURE]] ·
-[[Whole iPhone mode]] · [[Loci only mode]] · [[Live Activity]] · [[Mobile data]] · [[LocalDevVPN]] ·
+[[Whole iPhone mode]] · [[Loci only mode]] · [[Live Activity]] · [[Mobile data]] · [[Clash Mi]] ·
 [[Pairing file]] · [[Updating Loci]] · [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]] · [[GPX]] · [[CAPABILITIES]]

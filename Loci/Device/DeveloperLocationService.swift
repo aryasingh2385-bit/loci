@@ -28,11 +28,11 @@ enum DeviceEngineError: LocalizedError, Equatable {
         case .noPairingFile:
             return "Import an RPPairing file first (Device-wide setup)."
         case .invalidAddress(let host):
-            return "“\(host)” isn't a valid tunnel address. LocalDevVPN normally uses 10.7.0.1."
+            return "“\(host)” isn't a valid tunnel address. The loopback profile uses 10.7.0.1."
         case .pairingUnreadable(let detail):
             return "The pairing file couldn't be read. Make a new RPPairing file with idevice_pair. (\(detail))"
         case .tunnel(let detail):
-            return "Couldn't open the developer tunnel. Check that LocalDevVPN is connected and Developer Mode is enabled. On mobile data only, turn Mobile Data off for a moment while Loci connects, then back on. (\(detail))"
+            return "Couldn't open the developer tunnel. Check that Clash Mi is connected with the loopback profile selected, and that Developer Mode is on. On mobile data only, turn Mobile Data off for a moment while Loci connects, then back on. (\(detail))"
         case .developerServices(let detail):
             return "The tunnel opened but developer services didn't answer. (\(detail))"
         case .locationService(let detail):
@@ -46,7 +46,7 @@ enum DeviceEngineError: LocalizedError, Equatable {
 }
 
 /// Talks to Apple's developer location-simulation service (DVT `LocationSimulation`)
-/// on this same iPhone, through the LocalDevVPN loopback tunnel, using the idevice
+/// on this same iPhone, through the Clash Mi loopback tunnel, using the idevice
 /// library. This is the mechanism Xcode's "Simulate Location" uses; it changes the
 /// location that `locationd` reports to every app until it is cleared or the
 /// session closes.
@@ -107,8 +107,8 @@ final class DeveloperLocationService: @unchecked Sendable {
         }
     }
 
-    /// Clears the simulated location (the phone returns to real GPS) and closes the session.
-    /// Clears the simulated location, reconnecting first if the session was lost.
+    /// Clears the simulated location (the phone returns to real GPS) and closes the
+    /// session, reconnecting first if it was lost.
     func clear(pairingFile: URL, host: String) async throws {
         try await run {
             try self.connectLocked(pairingFile: pairingFile, host: host)

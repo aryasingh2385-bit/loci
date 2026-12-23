@@ -28,7 +28,7 @@ marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
 
 1. Run idevice_pair, choose RPPairing, save the file and send it to the iPhone by email, iCloud
    Drive or OneDrive. Open it in Loci, or use *Import File* in Loci's setup screen.
-2. Connect LocalDevVPN on the phone.
+2. Set up [[Clash Mi]] on the phone and connect it.
 3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
 
 If the test says the location service isn't available, the Developer Disk Image isn't mounted. A
@@ -53,6 +53,6 @@ tab) compiles it, runs the tests and publishes a new `loci-<version>.ipa` releas
 on `main`.
 
 ## Related
-- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loci]]
+- [[SIGNING]] · [[Pairing file]] · [[Clash Mi]] · [[Updating Loci]]
 - Other way: [[SETUP-MAC]]
 - Up: [[Loci]]

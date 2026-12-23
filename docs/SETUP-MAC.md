@@ -54,9 +54,8 @@ press Run again.
    ([download](https://github.com/jkcoxson/idevice_pair/releases)), choose RPPairing and save the
    file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
    Loci.
-2. Open LocalDevVPN on the iPhone and tap Connect.
-3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection. *Apply simulation to
-   whole iPhone* is on by default.
+2. Set up [[Clash Mi]] on the iPhone and connect it.
+3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
 4. Pick a place and tap Start. Open Apple Maps to check that your location moved.
 
 After the iPhone restarts, plug it into the Mac with Xcode open once. Xcode mounts the Developer
@@ -82,6 +81,6 @@ places and pairing file stay. Loci shows the expiry date under *the gear ▸ App
 sends a notification a day before and 2 hours before.
 
 ## Related
-- [[SIGNING]] · [[Pairing file]] · [[LocalDevVPN]] · [[Updating Loci]]
+- [[SIGNING]] · [[Pairing file]] · [[Clash Mi]] · [[Updating Loci]]
 - Other way: [[SETUP-WINDOWS]]
 - Up: [[Loci]]

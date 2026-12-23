@@ -5,7 +5,7 @@ is the only mode: once it's set up, every simulation uses it, and there's no swi
 
 Loci talks to Apple's own developer location service, the one Xcode uses, through a tunnel on the
 phone itself. For that it needs Developer Mode on ([[SIGNING]]), a [[Pairing file]] imported into
-Loci, and [[LocalDevVPN]] connected, which Loci does for you.
+Loci, and [[Clash Mi]] connected, which Loci does for you.
 
 On mobile data only, iOS needs a short break from data before it lets Loci connect. See
 [[Mobile data]].

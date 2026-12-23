@@ -2,55 +2,51 @@ import Darwin
 import Foundation
 import UIKit
 
-/// Detects the LocalDevVPN loopback tunnel, which routes the tunnel address
-/// (10.7.0.1 by default) back into this iPhone so Loci can reach the phone's own
-/// developer services.
+/// Finds and controls the Clash Mi loopback tunnel. With the loopback profile
+/// selected, Clash Mi routes the tunnel address (10.7.0.1 by default) back into
+/// this iPhone, so Loci can reach the phone's own developer services.
 enum LoopbackTunnel {
     static let defaultHost = "10.7.0.1"
-    static let appStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
-    private static let appURL = URL(string: "localdevvpn://")!
-    /// LocalDevVPN connects, then opens `loci://` to bring the person back.
-    static let connectURL = URL(string: "localdevvpn://enable?scheme=loci")!
-    /// LocalDevVPN disconnects, then opens `loci://` to bring the person back.
-    static let disconnectURL = URL(string: "localdevvpn://disable?scheme=loci")!
-    /// Loci's own URL scheme, which LocalDevVPN calls after connecting.
+    /// Loci's own URL scheme. Opening `loci://` brings Loci to the front.
     static let returnScheme = "loci"
-    @MainActor private static var lastAutoConnect: Date = .distantPast
 
-    /// Requires `localdevvpn` in LSApplicationQueriesSchemes.
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/clash-mi/id6744321968")!
+    private static let appURL = URL(string: "clashmi://")!
+    /// Clash Mi connects and stays on screen; it has no way to switch back by itself.
+    private static let connectURL = URL(string: "clashmi://connect")!
+    private static let disconnectURL = URL(string: "clashmi://disconnect")!
+    /// Opens Clash Mi's "add profile" screen with StikDebug's loopback profile
+    /// (tun loopback-address 10.7.0.1) filled in.
+    static let addProfileURL = URL(string: "clashmi://install-config?url=https%3A%2F%2Fraw.githubusercontent.com%2FStikDebug%2FStikDebug%2Fmain%2Floopback.yaml&name=Loci")!
+
+    /// Requires `clashmi` in LSApplicationQueriesSchemes.
     @MainActor static var isAppInstalled: Bool {
         UIApplication.shared.canOpenURL(appURL)
     }
 
-    /// Opens LocalDevVPN so it connects and returns to Loci, or the App Store if it isn't installed.
+    /// Opens Clash Mi so it connects, or its App Store page if it isn't installed.
     @MainActor static func openApp() {
         UIApplication.shared.open(isAppInstalled ? connectURL : appStoreURL)
     }
 
-    /// If the tunnel is down and Loci is on screen, opens LocalDevVPN to connect it;
-    /// LocalDevVPN switches back to Loci by itself. At most once every 30 seconds,
-    /// so a failing VPN can't bounce the person between apps.
-    /// Returns true when LocalDevVPN was opened.
-    @MainActor @discardableResult
+    /// If the tunnel is down and Loci is on screen, opens Clash Mi to connect it.
+    /// Returns true when Clash Mi was opened.
+    @MainActor
     static func connectIfNeeded(host: String) -> Bool {
         guard UIApplication.shared.applicationState == .active,
               isAppInstalled,
-              !isRouted(to: host),
-              Date().timeIntervalSince(lastAutoConnect) > 30 else { return false }
-        lastAutoConnect = Date()
+              !isRouted(to: host) else { return false }
         UIApplication.shared.open(connectURL)
         return true
     }
 
-    /// If the tunnel is up and Loci is on screen, opens LocalDevVPN to disconnect it;
-    /// LocalDevVPN switches back to Loci by itself. Returns true when it was opened.
-    @MainActor @discardableResult
-    static func disconnectIfConnected(host: String) -> Bool {
+    /// If the tunnel is up and Loci is on screen, opens Clash Mi to disconnect it.
+    @MainActor
+    static func disconnectIfConnected(host: String) {
         guard UIApplication.shared.applicationState == .active,
               isAppInstalled,
-              isRouted(to: host) else { return false }
+              isRouted(to: host) else { return }
         UIApplication.shared.open(disconnectURL)
-        return true
     }
 
     /// True when traffic to `host` would leave through a VPN (utun/ipsec) interface.

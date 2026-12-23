@@ -4,7 +4,8 @@ SideStore is a free app store for apps you install yourself. With it, Loci updat
 on the phone, and SideStore renews the 7-day free signing on the phone too, so you don't need a
 computer every week.
 
-It uses the same two things Loci already uses: a pairing file and LocalDevVPN.
+SideStore needs a pairing file and its own VPN app, LocalDevVPN. Loci itself uses [[Clash Mi]].
+iOS runs one VPN at a time, so turn Clash Mi off while SideStore is working.
 
 ## Set it up (once, about 10 minutes)
 
@@ -34,5 +35,5 @@ It uses the same two things Loci already uses: a pairing file and LocalDevVPN.
 The source file is `sidestore.json` in this repo. The cloud build adds every new release to it.
 
 ## Related
-- [[README]] · [[Updating Loci]] · [[Pairing file]] · [[LocalDevVPN]]
+- [[README]] · [[Updating Loci]] · [[Pairing file]] · [[Clash Mi]]
 - Up: [[Loci]]

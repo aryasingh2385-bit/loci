@@ -1,7 +1,7 @@
 import Foundation
 
 /// Keeps the imported RPPairing file inside Loci's sandbox (Application Support,
-/// complete file protection, excluded from backups). The file is a credential
+/// encrypted until the first unlock after a restart, excluded from backups). The file is a credential
 /// for developer access to this iPhone, so it never leaves the app.
 @MainActor
 final class PairingStore: ObservableObject {
@@ -19,6 +19,10 @@ final class PairingStore: ObservableObject {
         values.isExcludedFromBackup = true
         try? resourceDir.setResourceValues(values)
         fileURL = dir.appendingPathComponent("rppairing.plist")
+        // Files imported before 1.0.6 were unreadable while the iPhone was locked,
+        // so a dropped connection couldn't come back until the next unlock.
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                                               ofItemAtPath: fileURL.path)
         refresh()
     }
 
@@ -58,7 +62,7 @@ final class PairingStore: ObservableObject {
         case .notAPropertyList: throw ImportError.notAPropertyList
         case .unknown: throw ImportError.unrecognised
         }
-        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         refresh()
     }
 

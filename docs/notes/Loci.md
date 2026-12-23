@@ -24,7 +24,7 @@ here.
 
 ## Setup
 - [[SETUP-MAC]] · [[SETUP-WINDOWS]] · [[SIGNING]]
-- [[Pairing file]] · [[LocalDevVPN]] · [[Mobile data]]
+- [[Pairing file]] · [[Clash Mi]] · [[Mobile data]]
 - [[Updating Loci]] · [[SIDESTORE]]
 
 ## Reference
