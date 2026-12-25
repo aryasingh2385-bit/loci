@@ -62,14 +62,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
-		<string>clashmi</string>
+		<string>localdevvpn</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Loci connects to this iPhone's own developer services through the Clash Mi loopback tunnel to apply the simulated location to every app.</string>
+	<string>Loci connects to this iPhone's own developer services through the LocalDevVPN loopback tunnel to apply the simulated location to every app.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>While whole-iPhone simulation is on, Loci keeps a location session open so iOS doesn't suspend it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

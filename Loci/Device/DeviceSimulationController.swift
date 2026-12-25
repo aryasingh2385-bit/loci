@@ -51,7 +51,7 @@ final class DeviceSimulationController: ObservableObject {
     @Published var tunnelHost: String {
         didSet { UserDefaults.standard.set(tunnelHost, forKey: Keys.host) }
     }
-    /// Disconnect Clash Mi after Stop Simulation (on by default).
+    /// Disconnect LocalDevVPN after Stop Simulation (on by default).
     @Published var disconnectVPNOnStop: Bool {
         didSet { UserDefaults.standard.set(disconnectVPNOnStop, forKey: Keys.disconnectOnStop) }
     }
@@ -64,12 +64,12 @@ final class DeviceSimulationController: ObservableObject {
     private var inFlight = false
     private var clearInFlight = false
     private var lastFailureAt: Date?
-    /// Set while Clash Mi is connecting; sending waits for the tunnel. Long enough
-    /// for a cold start of Clash Mi and iOS's first "allow VPN" prompt.
+    /// Set while LocalDevVPN is connecting; sending waits for the tunnel. Long enough
+    /// for a cold start of LocalDevVPN and iOS's first "allow VPN" prompt.
     private var waitingForTunnelUntil: Date?
     private let tunnelWait: TimeInterval = 20
-    /// Clash Mi was already opened for this start or drop. It doesn't switch back by
-    /// itself, so opening it again each time Loci comes to the front would trap the person.
+    /// LocalDevVPN was already opened for this start or drop. It switches back by itself,
+    /// so opening it again each time would bounce the person between the apps.
     private var openedVPNApp = false
     /// Goes up with every start and stop, so a slow send from an earlier session is ignored.
     private var session = 0
@@ -130,23 +130,23 @@ final class DeviceSimulationController: ObservableObject {
             requestNotificationPermission()
             showMobileDataBackOnHint = false
             status = transport.isCellularOnly ? .needsMobileDataOff : .connecting
-            // Starting: have Clash Mi connect first if the tunnel is down.
+            // Starting: have LocalDevVPN connect first if the tunnel is down.
             connectTunnelIfNeeded()
         }
         ensureLoop()
         tick()
     }
 
-    /// Opens Clash Mi if the tunnel is down, once per start or drop.
+    /// Opens LocalDevVPN if the tunnel is down, once per start or drop.
     private func connectTunnelIfNeeded() {
         guard !openedVPNApp, LoopbackTunnel.connectIfNeeded(host: resolvedHost) else { return }
         openedVPNApp = true
         waitingForTunnelUntil = Date().addingTimeInterval(tunnelWait)
-        // Loci is about to leave the screen: stay awake to connect behind Clash Mi.
+        // Loci is about to leave the screen: stay awake until LocalDevVPN switches back.
         beginBackgroundTask()
     }
 
-    /// Called when Loci comes back to the foreground, e.g. from Clash Mi.
+    /// Called when Loci comes back to the foreground, e.g. when LocalDevVPN switches back.
     /// Retries straight away instead of waiting.
     func reconnectNow() {
         if clearPending { retryPendingClear() }
@@ -298,10 +298,7 @@ final class DeviceSimulationController: ObservableObject {
                     self.notifyReconnected(after: Date().timeIntervalSince(droppedAt))
                 }
                 self.status = .active
-                if self.openedVPNApp {
-                    self.openedVPNApp = false
-                    self.notifyConnectedBehindVPNApp()
-                }
+                self.openedVPNApp = false
             } catch {
                 guard self.session == session else { return }
                 let message = error.localizedDescription
@@ -317,6 +314,9 @@ final class DeviceSimulationController: ObservableObject {
                     self.status = .retrying(message)
                 }
                 if wasActive { self.notifyDrop(self.transport.isCellularOnly ? "Turn off Mobile Data for a moment so Loci can reconnect." : message) }
+                // LocalDevVPN switches back right away, so a Start just after Stop can find the
+                // tunnel still up on its way down. Bring it back once it's really gone.
+                self.connectTunnelIfNeeded()
             }
             self.inFlight = false
         }
@@ -351,16 +351,6 @@ final class DeviceSimulationController: ObservableObject {
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.drop", content: content, trigger: nil))
-    }
-
-    /// Clash Mi can't switch back to Loci, so once the location is on, offer a
-    /// banner that does it in one tap. Not needed if the person is already back.
-    private func notifyConnectedBehindVPNApp() {
-        guard UIApplication.shared.applicationState == .background else { return }
-        let content = UNMutableNotificationContent()
-        content.title = "Your location is on"
-        content.body = "Tap to go back to Loci."
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "loci.connected", content: content, trigger: nil))
     }
 
     private func notifyReconnected(after seconds: TimeInterval) {

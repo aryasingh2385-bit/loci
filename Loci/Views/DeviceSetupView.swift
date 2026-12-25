@@ -9,7 +9,6 @@ struct DeviceSetupView: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
 
     @State private var importing = false
     @State private var vpnInstalled = false
@@ -47,18 +46,14 @@ struct DeviceSetupView: View {
                             }
                         }
                     }
-                    step(3, title: "Clash Mi connected", done: vpnConnected, detail: vpnDetail) {
+                    step(3, title: "LocalDevVPN connected", done: vpnConnected, detail: vpnDetail) {
                         VStack(alignment: .leading, spacing: 10) {
                             if !vpnInstalled {
-                                Button { LoopbackTunnel.openApp() } label: { Label("Get Clash Mi", systemImage: "arrow.down.circle") }
+                                Button { LoopbackTunnel.openApp() } label: { Label("Get LocalDevVPN", systemImage: "arrow.down.circle") }
                                     .buttonStyle(SecondaryButtonStyle())
                             } else if !vpnConnected {
-                                HStack(spacing: 10) {
-                                    Button { openURL(LoopbackTunnel.addProfileURL) } label: { Label("Add Profile", systemImage: "doc.badge.plus") }
-                                        .buttonStyle(SecondaryButtonStyle())
-                                    Button { LoopbackTunnel.openApp() } label: { Label("Connect", systemImage: "network.badge.shield.half.filled") }
-                                        .buttonStyle(SecondaryButtonStyle())
-                                }
+                                Button { LoopbackTunnel.openApp() } label: { Label("Connect", systemImage: "network.badge.shield.half.filled") }
+                                    .buttonStyle(SecondaryButtonStyle())
                             }
                             HStack {
                                 Text("Tunnel address").font(.footnote).foregroundStyle(.secondary)
@@ -140,8 +135,8 @@ struct DeviceSetupView: View {
         Panel {
             Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Turn off Clash Mi on Stop").font(.subheadline.weight(.semibold))
-                    Text("Loci restores your real location, then opens Clash Mi to disconnect it.")
+                    Text("Turn off LocalDevVPN on Stop").font(.subheadline.weight(.semibold))
+                    Text("Loci restores your real location, then opens LocalDevVPN to disconnect it.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -173,9 +168,9 @@ struct DeviceSetupView: View {
     private var vpnDetail: String {
         if vpnConnected { return "The loopback tunnel to \(deviceWide.resolvedHost) is up." }
         if vpnInstalled {
-            return "First time: tap Add Profile, save it and select it in Clash Mi. Then tap Connect and come back. After that, Start turns Clash Mi on for you."
+            return "Tap Connect. LocalDevVPN connects and switches back to Loci. After that, Start does this for you."
         }
-        return "Install the free Clash Mi app. It routes \(deviceWide.resolvedHost) back into this iPhone."
+        return "Install the free LocalDevVPN app. It routes \(deviceWide.resolvedHost) back into this iPhone."
     }
 
     private var testDetail: String {

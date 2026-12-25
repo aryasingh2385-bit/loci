@@ -87,7 +87,17 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Info.plist" | grep -qx "$VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p Payload && cp -R "$APP" Payload/
-          zip -qry "loci-$VERSION.ipa" Payload
+          zip -qry "loci-$VERSION-localdevvpn.ipa" Payload
+
+      - name: Keep the ipa on a draft release
+        # Drafts aren't public. This branch never publishes a release or touches Latest.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "localdevvpn-$GITHUB_RUN_ID" "loci-$VERSION-localdevvpn.ipa" --draft \
+            --target "$GITHUB_SHA" --title "loci-$VERSION-localdevvpn (test build)" \
+            --notes "Loci $VERSION for LocalDevVPN, built from ${GITHUB_SHA::7}."
 
       - uses: actions/upload-artifact@v4
         with:

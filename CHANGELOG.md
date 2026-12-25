@@ -4,6 +4,10 @@ Each release is published on [GitHub Releases](https://github.com/aryasingh2385-
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one. [Loci Desktop](#loci-desktop) has
 its own versions, at the end.
 
+## 1.0.6 for LocalDevVPN (2026-12-25)
+- The same app as 1.0.6 with every fix below, but it uses LocalDevVPN instead of Clash Mi. LocalDevVPN switches back to Loci by itself, so there's no "tap to go back" banner. The file is `loci-1.0.6-localdevvpn.ipa`.
+- Fixed for this version: tapping Start while LocalDevVPN is still turning off now turns it back on.
+
 ## 1.0.6 (2026-12-23)
 - Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back. [[Clash Mi]]
 - Whole iPhone setup has buttons to get Clash Mi, add its loopback profile and connect. The old "Apply simulation to whole iPhone" switch is gone, since Whole iPhone is always on.

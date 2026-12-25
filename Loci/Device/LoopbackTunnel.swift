@@ -2,35 +2,33 @@ import Darwin
 import Foundation
 import UIKit
 
-/// Finds and controls the Clash Mi loopback tunnel. With the loopback profile
-/// selected, Clash Mi routes the tunnel address (10.7.0.1 by default) back into
-/// this iPhone, so Loci can reach the phone's own developer services.
+/// Finds and controls the LocalDevVPN loopback tunnel, which routes the tunnel
+/// address (10.7.0.1 by default) back into this iPhone, so Loci can reach the
+/// phone's own developer services.
 enum LoopbackTunnel {
     static let defaultHost = "10.7.0.1"
-    /// Loci's own URL scheme. Opening `loci://` brings Loci to the front.
+    /// Loci's own URL scheme, which LocalDevVPN opens to switch back.
     static let returnScheme = "loci"
 
-    static let appStoreURL = URL(string: "https://apps.apple.com/app/clash-mi/id6744321968")!
-    private static let appURL = URL(string: "clashmi://")!
-    /// Clash Mi connects and stays on screen; it has no way to switch back by itself.
-    private static let connectURL = URL(string: "clashmi://connect")!
-    private static let disconnectURL = URL(string: "clashmi://disconnect")!
-    /// Opens Clash Mi's "add profile" screen with StikDebug's loopback profile
-    /// (tun loopback-address 10.7.0.1) filled in.
-    static let addProfileURL = URL(string: "clashmi://install-config?url=https%3A%2F%2Fraw.githubusercontent.com%2FStikDebug%2FStikDebug%2Fmain%2Floopback.yaml&name=Loci")!
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
+    private static let appURL = URL(string: "localdevvpn://")!
+    /// LocalDevVPN connects, then opens `loci://` to bring the person back.
+    private static let connectURL = URL(string: "localdevvpn://enable?scheme=loci")!
+    /// LocalDevVPN disconnects, then opens `loci://` to bring the person back.
+    private static let disconnectURL = URL(string: "localdevvpn://disable?scheme=loci")!
 
-    /// Requires `clashmi` in LSApplicationQueriesSchemes.
+    /// Requires `localdevvpn` in LSApplicationQueriesSchemes.
     @MainActor static var isAppInstalled: Bool {
         UIApplication.shared.canOpenURL(appURL)
     }
 
-    /// Opens Clash Mi so it connects, or its App Store page if it isn't installed.
+    /// Opens LocalDevVPN so it connects and returns, or its App Store page if it isn't installed.
     @MainActor static func openApp() {
         UIApplication.shared.open(isAppInstalled ? connectURL : appStoreURL)
     }
 
-    /// If the tunnel is down and Loci is on screen, opens Clash Mi to connect it.
-    /// Returns true when Clash Mi was opened.
+    /// If the tunnel is down and Loci is on screen, opens LocalDevVPN to connect it.
+    /// Returns true when LocalDevVPN was opened.
     @MainActor
     static func connectIfNeeded(host: String) -> Bool {
         guard UIApplication.shared.applicationState == .active,
@@ -40,7 +38,7 @@ enum LoopbackTunnel {
         return true
     }
 
-    /// If the tunnel is up and Loci is on screen, opens Clash Mi to disconnect it.
+    /// If the tunnel is up and Loci is on screen, opens LocalDevVPN to disconnect it.
     @MainActor
     static func disconnectIfConnected(host: String) {
         guard UIApplication.shared.applicationState == .active,
