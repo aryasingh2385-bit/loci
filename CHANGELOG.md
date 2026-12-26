@@ -4,6 +4,13 @@ Each release is published on [GitHub Releases](https://github.com/aryasingh2385-
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one. [Loci Desktop](#loci-desktop) has
 its own versions, at the end.
 
+## 1.0.7 (2026-12-26)
+- Loci finds the iPhone's developer service when iOS moves it to another port. Before, that needed a restart.
+- Loci now says when Clash Mi isn't connected, and one tap opens it to connect. Before, it kept showing Connecting or asking you to turn off Mobile Data.
+- With no Wi-Fi and no mobile data, Loci explains that iOS can't start a VPN and what to do. [[Mobile data]]
+- Add Profile asks Clash Mi not to overwrite the loopback profile, because its own settings can remove the address Loci needs. [[Clash Mi]]
+- Test Connection says whether Clash Mi's tunnel is off or its settings are wrong, instead of a plain timeout.
+
 ## 1.0.6 (2026-12-23)
 - Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back. [[Clash Mi]]
 - Whole iPhone setup has buttons to get Clash Mi, add its loopback profile and connect. The old "Apply simulation to whole iPhone" switch is gone, since Whole iPhone is always on.

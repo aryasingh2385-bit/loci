@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "788696E79CD88C1F55889DDB"
+               BlueprintIdentifier = "D24F8D954A4C50C637DBB42D"
                BuildableName = "Loci.app"
                BlueprintName = "Loci"
                ReferencedContainer = "container:Loci.xcodeproj">
@@ -28,7 +28,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F651E72CBBDE01ABB7FB04A7"
+               BlueprintIdentifier = "A430A6D26C6D4D73E73E3C39"
                BuildableName = "LociTests.xctest"
                BlueprintName = "LociTests"
                ReferencedContainer = "container:Loci.xcodeproj">
@@ -45,7 +45,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "788696E79CD88C1F55889DDB"
+            BlueprintIdentifier = "D24F8D954A4C50C637DBB42D"
             BuildableName = "Loci.app"
             BlueprintName = "Loci"
             ReferencedContainer = "container:Loci.xcodeproj">
@@ -56,7 +56,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "F651E72CBBDE01ABB7FB04A7"
+               BlueprintIdentifier = "A430A6D26C6D4D73E73E3C39"
                BuildableName = "LociTests.xctest"
                BlueprintName = "LociTests"
                ReferencedContainer = "container:Loci.xcodeproj">
@@ -78,7 +78,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "788696E79CD88C1F55889DDB"
+            BlueprintIdentifier = "D24F8D954A4C50C637DBB42D"
             BuildableName = "Loci.app"
             BlueprintName = "Loci"
             ReferencedContainer = "container:Loci.xcodeproj">
@@ -95,7 +95,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "788696E79CD88C1F55889DDB"
+            BlueprintIdentifier = "D24F8D954A4C50C637DBB42D"
             BuildableName = "Loci.app"
             BlueprintName = "Loci"
             ReferencedContainer = "container:Loci.xcodeproj">

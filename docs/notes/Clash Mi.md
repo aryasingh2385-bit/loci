@@ -7,9 +7,10 @@ proxy server in between.
 
 ## Set it up once
 1. In Loci, open the gear ▸ Whole iPhone setup and tap **Get Clash Mi**.
-2. Back in Loci, tap **Add Profile**. Clash Mi opens with the profile filled in. Save it, then
-   select it. If nothing is filled in, add a profile in Clash Mi from this link:
-   `https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml`
+2. Back in Loci, tap **Add Profile**. Clash Mi opens with the profile filled in. If it asks about
+   overwriting, choose **No Overwrite**, or its own settings can replace the loopback address. Save it,
+   select it, and keep the mode on Rule. If nothing is filled in, add a profile in Clash Mi from this link:
+   `https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml?overwrite=false`
 3. Tap **Connect** and allow the VPN configuration when iOS asks.
 
 ## After that

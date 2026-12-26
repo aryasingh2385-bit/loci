@@ -54,8 +54,11 @@ enum DeviceEngineError: LocalizedError, Equatable {
 /// All idevice calls block, so they run one at a time on a private serial queue.
 final class DeveloperLocationService: @unchecked Sendable {
 
-    /// RemotePairing / RSD tunnel port on the device.
-    static let remotePairingPort: UInt16 = 49152
+    /// Where the iPhone's remote-pairing service answered last time. iOS can move it.
+    private static let portKey = "loci.device.pairingPort"
+    /// A full port scan takes a while, so retries after a failed one wait this long.
+    private static let scanPause: TimeInterval = 60
+    private var lastScanFailure: Date?
 
     static var isIncludedInBuild: Bool {
         #if canImport(idevice)
@@ -156,7 +159,7 @@ final class DeveloperLocationService: @unchecked Sendable {
         address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         #endif
         address.sin_family = sa_family_t(AF_INET)
-        address.sin_port = in_port_t(DeveloperLocationService.remotePairingPort).bigEndian
+        address.sin_port = pairingPort(host: host).bigEndian
         let parsed = host.withCString { inet_pton(AF_INET, $0, &address.sin_addr) }
         guard parsed == 1 else { throw DeviceEngineError.invalidAddress(host) }
 
@@ -205,6 +208,21 @@ final class DeveloperLocationService: @unchecked Sendable {
             throw DeviceEngineError.locationService(message)
         }
         simulation = newSimulation
+    }
+
+    /// The port to connect to. Falls back to the default, so a failure is reported as before.
+    private func pairingPort(host: String) -> UInt16 {
+        let defaults = UserDefaults.standard
+        let lastKnown = UInt16(exactly: defaults.integer(forKey: Self.portKey)).flatMap { $0 == 0 ? nil : $0 }
+        var finder = PairingPortFinder(host: host)
+        if let lastScanFailure, Date().timeIntervalSince(lastScanFailure) < Self.scanPause { finder.scanLimit = 0 }
+        if let port = finder.find(lastKnown: lastKnown) {
+            defaults.set(Int(port), forKey: Self.portKey)
+            lastScanFailure = nil
+            return port
+        }
+        if finder.scanLimit > 0 { lastScanFailure = Date() }
+        return PairingPortFinder.defaultPort
     }
 
     private func setLocked(latitude: Double, longitude: Double) throws {

@@ -336,6 +336,11 @@ struct ScopePicker: View {
     }
 
     private var statusText: String {
+        switch deviceWide.tunnelProblem {
+        case .connecting: return "Connecting…"
+        case .notConnected, .noNetwork: return "Clash Mi isn't connected"
+        case nil: break
+        }
         switch deviceWide.status {
         case .off: return ""
         case .connecting: return "Connecting…"
