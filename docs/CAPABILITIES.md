@@ -37,7 +37,12 @@ iOS suspending Loci ends it. While it's active, Loci keeps a background location
 blue pill in the status bar) and notifies you if the session drops.
 
 The Developer Disk Image has to be mounted, and a restart unmounts it. Clicking
-Set up in [[DESKTOP|Loci Desktop]], plugging into a Mac with Xcode open, opening StikDebug, or running `pymobiledevice3 mounter auto-mount` mounts it again.
+Set up in [[DESKTOP|Loci Desktop]], plugging into a Mac with Xcode open, opening StikDebug, or
+running `pymobiledevice3 mounter auto-mount` mounts it again.
+
+The RemotePairing port is normally 49152, but iOS can move it. Loci then searches the other dynamic
+ports (49152 to 65535) for the one that answers the pairing handshake, and remembers it. Loci 1.0.6
+and older only try 49152, and need an iPhone restart when that happens.
 
 The pairing file is a credential. It stays in Loci's private storage, is left out of backups and
 is never uploaded. Changing your passcode makes it invalid.

@@ -16,7 +16,7 @@
 
 | Part | Where | Job |
 |---|---|---|
-| Core | `Loci/Core` | Pure Swift: coordinates, GPX, route timing, update policy, profile expiry. Unit tested. |
+| Core | `Loci/Core` | Pure Swift: coordinates, GPX, route timing, update policy, profile expiry, pairing port search. Unit tested. |
 | Simulation | `Loci/Services/SimulationEngine.swift` | Produces every simulated position ([[Loci only mode]], [[Routes]]). |
 | Device engine | `Loci/Device` | [[Whole iPhone mode]]: [[Pairing file]] store, [[Clash Mi]] control, [[Mobile data]] detection, idevice bridge. |
 | Live Activity | `LociWidgets`, `Loci/Shared`, `LiveActivityController.swift` | [[Live Activity]] on the Dynamic Island and Lock Screen. |
@@ -27,7 +27,9 @@
 
 The device engine follows the simulation. It sends the first fix straight away, then at most twice
 a second while moving, plus a keep-alive every 5 seconds (8 with battery
-saver). If the tunnel is down, it opens Clash Mi once and waits up to 20 seconds for it. On Stop it
+saver). If the tunnel is down, it opens Clash Mi once and waits up to 20 seconds for it, or 3 once
+you're back in Loci, then shows that Clash Mi isn't connected. Before connecting,
+`PairingPortFinder` checks which port the iPhone's pairing service is on. On Stop it
 clears the location before Clash Mi disconnects, since clearing needs the tunnel.
 
 ## Related

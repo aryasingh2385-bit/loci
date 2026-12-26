@@ -48,6 +48,7 @@ need to know how to code to follow it.
 - See the place and a timer on the Lock Screen and in the Dynamic Island.
 - Stop automatically after 30 minutes, 1, 2 or 4 hours.
 - Get an alert if the connection drops, and another when it's back.
+- See what's wrong when Loci can't connect, and open Clash Mi with one tap if it's off.
 
 A parked location drifts a few metres, like real GPS, and a battery saver slows the updates down
 while you stay in one place. The app is black, white and grey throughout.
@@ -136,21 +137,27 @@ Once Loci has the file, delete the other copies or keep them somewhere safe.
 
 1. In Loci's setup screen, tap Get Clash Mi and install it.
 2. Back in Loci, tap Add Profile. Clash Mi opens with the profile filled in. If it asks about
-   overwriting, choose No Overwrite. Save it, select it, and keep the mode on Rule. If nothing is filled in, add a profile in Clash Mi from this link:
+   overwriting, choose No Overwrite, because Clash Mi's own settings can remove the address Loci
+   needs. Save the profile, select it, and keep the mode on Rule. If nothing is filled in, add a
+   profile in Clash Mi from this link:
 
    ```
    https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml?overwrite=false
    ```
 3. Back in Loci, tap Connect, and allow the VPN configuration when iOS asks.
+4. Go back to Loci's setup screen. *Clash Mi connected* gets a tick when it's working. If Clash Mi
+   opened but stayed off, turn it on inside Clash Mi.
+
+If you added the profile before Loci 1.0.7, delete it in Clash Mi and add it again this way.
 
 The profile gives Loci a way to reach the iPhone's own developer service. The rest of your internet
 traffic goes straight out, with no proxy server in between.
 
 ### 5.3 Test it
 
-Tap Test Connection. When it passes, close the screen. From now on, every simulation applies to the
-whole iPhone. If the test says the location service isn't available, see
-[section 8](#8-after-the-iphone-restarts).
+Stay on Wi-Fi for the first test and tap Test Connection. When it passes, close the screen. From now on, every simulation applies to the
+whole iPhone. If it fails, the message says what to fix, and
+[Troubleshooting](#10-troubleshooting) has more.
 
 ## 6. Using Loci
 
@@ -188,10 +195,11 @@ coordinates.
 iOS won't open this connection while mobile data is the only network, but one that's already open
 keeps working. If you start without Wi-Fi, Loci asks you to do this:
 
-1. Check that Clash Mi is connected first. iOS won't start a VPN with no network at all. Then turn
-   Mobile Data off in Control Center and leave Clash Mi on.
-2. Wait a few seconds for *Connected. Turn Mobile Data back on*.
-3. Turn it back on. The simulation keeps running.
+1. Check that Clash Mi is connected while Mobile Data is still on. iOS won't start a VPN with no
+   network at all.
+2. Turn Mobile Data off in Control Center and leave Clash Mi on.
+3. Wait a few seconds for *Connected. Turn Mobile Data back on*.
+4. Turn it back on. The simulation keeps running.
 
 ## 7. Every 7 days: renew the app
 
@@ -247,9 +255,10 @@ on LocalDevVPN and now uses Clash Mi. You can delete LocalDevVPN unless you use 
 | *Untrusted Developer* | Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust. |
 | Developer Mode isn't in Settings | Click Show the switch in Loci Desktop, or plug into a Mac with Xcode open. |
 | Test Connection is greyed out | Import the pairing file first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
-| The tunnel can't be reached | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
-| Step 3 is ticked, but Test Connection times out | In Clash Mi, set the loopback profile to No Overwrite and reconnect. It can also happen after a restart: if you have LocalDevVPN, turn it on once, run the test, then switch back to Clash Mi. |
-| *The iPhone's developer service isn't answering* | Check that Developer Mode is on and you're on Wi-Fi, then restart the iPhone. |
+| *Clash Mi isn't connected* or *Clash Mi's tunnel is off* | Tap the message to open Clash Mi. If it stays off, select the loopback profile there and turn it on yourself. |
+| *No network, so Clash Mi is off* | Join any Wi-Fi, or turn Mobile Data on and connect Clash Mi before you turn Mobile Data off again. |
+| *Clash Mi is on, but 10.7.0.1 didn't answer* | In Clash Mi, set the loopback profile to No Overwrite and reconnect. It can also happen after a restart: if you have LocalDevVPN, turn it on once, run the test, then switch back to Clash Mi. |
+| *The iPhone's developer service isn't answering* | Check that Developer Mode is on and you're on Wi-Fi, then restart the iPhone. Loci 1.0.6 shows this as *device socket io failed*. |
 | Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. If it opens without connecting, turn it on inside Clash Mi. |
 | Pairing rejected | Make a new pairing file (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old one useless. |
 | The location service isn't available | See [section 8](#8-after-the-iphone-restarts). |
@@ -285,7 +294,7 @@ Rust library (v0.1.68). Loci Desktop is Tauri 2 with the same library.
 
 | Folder | What's in it |
 |---|---|
-| `Loci/Core` | Coordinates, GPX, route timing, update policy and expiry, in plain Swift with unit tests |
+| `Loci/Core` | Coordinates, GPX, route timing, update policy, expiry and the pairing port search, in plain Swift with unit tests |
 | `Loci/App`, `Views`, `Services`, `Models`, `Support` | The app |
 | `Loci/Device` | Whole iPhone: pairing file, Clash Mi, connection |
 | `Loci/Shared`, `LociWidgets` | The Lock Screen and Dynamic Island card |

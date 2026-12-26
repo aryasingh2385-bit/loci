@@ -33,7 +33,7 @@ marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
    setup screen. [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases) makes the same
    file if you'd rather use that (choose RPPairing).
 2. Set up [[Clash Mi]] on the phone. Loci's setup screen has buttons to get it, add its profile and
-   connect.
+   connect. Choose No Overwrite if it asks, and keep the mode on Rule.
 3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
 
 If the test says the location service isn't available, the Developer Disk Image isn't mounted. A

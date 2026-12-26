@@ -17,6 +17,9 @@ On a Mac with Xcode, run `git pull` and `./scripts/fetch-idevice.sh`, open `Loci
 Coming from 1.0.5 or older? Set up [[Clash Mi]] once after updating. Loci no longer uses LocalDevVPN,
 so you can delete it unless you use SideStore.
 
+Coming from 1.0.6? If Test Connection times out, delete the profile in Clash Mi and tap Add Profile
+again. Loci 1.0.7 adds it with No Overwrite.
+
 ## Related
 - [[CHANGELOG]] · [[SIGNING]] · [[SETUP-WINDOWS]]
 - Up: [[Loci]]
