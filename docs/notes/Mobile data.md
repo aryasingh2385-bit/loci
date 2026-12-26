@@ -7,7 +7,7 @@ Clash Mi has to be connected before you turn Mobile Data off, because iOS won't 
 network at all. Any Wi-Fi avoids all of this.
 
 So on data only, Loci asks you to turn off Mobile Data for a moment:
-1. Turn Mobile Data off in Control Center and leave [[Clash Mi]] on.
+1. With [[Clash Mi]] connected, turn Mobile Data off in Control Center.
 2. Within a few seconds Loci connects and says *Connected. Turn Mobile Data back on*.
 3. Turn it back on. The simulation keeps running.
 

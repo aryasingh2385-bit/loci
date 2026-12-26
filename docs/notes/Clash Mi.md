@@ -9,9 +9,10 @@ proxy server in between.
 1. In Loci, open the gear ▸ Whole iPhone setup and tap **Get Clash Mi**.
 2. Back in Loci, tap **Add Profile**. Clash Mi opens with the profile filled in. If it asks about
    overwriting, choose **No Overwrite**, or its own settings can replace the loopback address. Save it,
-   select it, and keep the mode on Rule. If nothing is filled in, add a profile in Clash Mi from this link:
+   select it, and keep the mode on Rule. If nothing is filled in, add a profile in Clash Mi from this
+   link:
    `https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml?overwrite=false`
-3. Tap **Connect** and allow the VPN configuration when iOS asks.
+3. Tap **Connect** and allow the VPN configuration when iOS asks. Step 3 in Loci gets a tick when it's working.
 
 ## After that
 Loci drives it for you. If you tap Start while the VPN is off, Loci opens Clash Mi and it connects
@@ -20,6 +21,14 @@ Loci drives it for you. If you tap Start while the VPN is off, Loci opens Clash 
 
 When you tap Stop, Loci restores your real location first and then opens Clash Mi to disconnect it
 (`clashmi://disconnect`). You can turn that off in Whole iPhone setup.
+
+## If it doesn't connect
+- Clash Mi can open without connecting, mostly when it was fully closed. Loci then says *Clash Mi
+  isn't connected*. Tap that message, or turn it on inside Clash Mi.
+- With no Wi-Fi and no mobile data, iOS won't start a VPN. Connect Clash Mi first ([[Mobile data]]).
+- iOS runs one VPN at a time, so another VPN turns Clash Mi off.
+- If step 3 is ticked but Test Connection times out, delete the profile and add it again with
+  No Overwrite.
 
 ## Skip the app switch (optional)
 iOS can turn the VPN on whenever you open Loci, so Clash Mi never comes up:

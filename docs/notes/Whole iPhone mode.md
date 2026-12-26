@@ -8,6 +8,9 @@ phone itself. For that it needs Developer Mode on ([[SIGNING]]), a [[Pairing fil
 Loci, and [[Clash Mi]] connected. Loci opens Clash Mi on Start and again on Stop to
 turn it off.
 
+If iOS has moved its developer service to another port, Loci searches for it, which can take up to
+45 seconds the first time. Before 1.0.7 that needed an iPhone restart.
+
 On mobile data only, iOS needs a short break from data before it lets Loci connect. See
 [[Mobile data]].
 
