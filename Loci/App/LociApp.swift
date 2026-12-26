@@ -8,12 +8,14 @@ struct LociApp: App {
     @StateObject private var device = DeviceLocationMonitor()
     @StateObject private var pairing: PairingStore
     @StateObject private var deviceWide: DeviceSimulationController
+    @StateObject private var phonePairing: PhonePairing
     @StateObject private var liveActivity = LiveActivityController()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let store = PairingStore()
         _pairing = StateObject(wrappedValue: store)
+        _phonePairing = StateObject(wrappedValue: PhonePairing(store: store))
         _deviceWide = StateObject(wrappedValue: DeviceSimulationController(pairing: store))
     }
 
@@ -26,6 +28,7 @@ struct LociApp: App {
                 .environmentObject(device)
                 .environmentObject(pairing)
                 .environmentObject(deviceWide)
+                .environmentObject(phonePairing)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .onAppear {
@@ -49,7 +52,10 @@ struct LociApp: App {
                 .onChange(of: simulation.isFinished) { _, _ in syncLiveActivity() }
                 .onChange(of: deviceWide.status) { _, _ in syncLiveActivity() }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { deviceWide.reconnectNow() }
+                    if phase == .active {
+                        deviceWide.reconnectNow()
+                        phonePairing.clearNotice()
+                    }
                     syncLiveActivity()
                 }
                 .onChange(of: deviceWide.isEnabled) { _, enabled in
@@ -61,8 +67,12 @@ struct LociApp: App {
                     syncLiveActivity()
                 }
                 .onChange(of: deviceWide.isRunning) { _, running in
-                    device.setBackgroundUpdates(running)
+                    device.setBackgroundUpdates(running || phonePairing.isRunning)
                     device.setLowPower(running && simulation.batterySaver)
+                }
+                // Pairing happens in Settings, so Loci has to keep running behind it.
+                .onChange(of: phonePairing.isRunning) { _, pairing in
+                    device.setBackgroundUpdates(pairing || deviceWide.isRunning)
                 }
                 .onChange(of: simulation.batterySaver) { _, saver in
                     device.setLowPower(deviceWide.isRunning && saver)

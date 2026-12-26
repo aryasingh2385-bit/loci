@@ -195,7 +195,7 @@ struct MapControls: View {
 private struct ConnectionBanner: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
 
-    private enum Step { case connectVPN, noNetwork, turnOff, turnBackOn, clearPending }
+    private enum Step { case connectVPN, noNetwork, image, turnOff, turnBackOn, clearPending }
 
     private var step: Step? {
         // Without the tunnel, turning Mobile Data off can't help, so this comes first.
@@ -205,6 +205,7 @@ private struct ConnectionBanner: View {
         case .noNetwork: return .noNetwork
         case nil: break
         }
+        if deviceWide.imageProblem != nil { return .image }
         if deviceWide.status == .needsMobileDataOff { return .turnOff }
         if deviceWide.showMobileDataBackOnHint { return .turnBackOn }
         if deviceWide.clearPending && !deviceWide.isRunning { return .clearPending }
@@ -227,9 +228,9 @@ private struct ConnectionBanner: View {
                 .padding(14)
                 .glassCard(cornerRadius: 18)
                 .contentShape(Rectangle())
-                .onTapGesture { deviceWide.openVPNApp() }
-                .allowsHitTesting(step == .connectVPN)
-                .accessibilityAddTraits(step == .connectVPN ? .isButton : [])
+                .onTapGesture { if step == .image { deviceWide.retryImage() } else { deviceWide.openVPNApp() } }
+                .allowsHitTesting(step == .connectVPN || step == .image)
+                .accessibilityAddTraits(step == .connectVPN || step == .image ? .isButton : [])
                 .padding(.horizontal, 16)
                 .padding(.top, 130)
                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -243,6 +244,7 @@ private struct ConnectionBanner: View {
         switch step {
         case .connectVPN: return "network.slash"
         case .noNetwork: return "wifi.slash"
+        case .image: return "externaldrive.badge.exclamationmark"
         case .turnBackOn: return "checkmark.circle.fill"
         case .turnOff, .clearPending: return "antenna.radiowaves.left.and.right.slash"
         }
@@ -252,6 +254,7 @@ private struct ConnectionBanner: View {
         switch step {
         case .connectVPN: return "Clash Mi isn't connected"
         case .noNetwork: return "No network, so Clash Mi is off"
+        case .image: return "Tap to try again"
         case .turnOff: return "Turn off Mobile Data for a moment"
         case .turnBackOn: return "Connected. Turn Mobile Data back on"
         case .clearPending: return "Real location not restored yet"
@@ -264,6 +267,8 @@ private struct ConnectionBanner: View {
             return "Tap here to connect it. If it opens but stays off, select the loopback profile and turn it on there."
         case .noNetwork:
             return "iOS can't start a VPN without a network. Join any Wi-Fi, or turn Mobile Data on, connect Clash Mi, and turn Mobile Data off once it's connected."
+        case .image:
+            return deviceWide.imageProblem ?? ""
         case .turnOff:
             return "iOS only lets Loci connect without mobile data. Swipe down to Control Center and turn Mobile Data off. Loci connects within a few seconds."
         case .turnBackOn:

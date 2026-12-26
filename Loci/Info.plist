@@ -68,8 +68,12 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_remotepairing-pairable-host._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Loci connects to this iPhone's own developer services through the Clash Mi loopback tunnel to apply the simulated location to every app.</string>
+	<string>Loci shows up in this iPhone's Developer Mode settings so you can pair them, then connects to the iPhone's own developer services to apply the simulated location to every app.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>While whole-iPhone simulation is on, Loci keeps a location session open so iOS doesn't suspend it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

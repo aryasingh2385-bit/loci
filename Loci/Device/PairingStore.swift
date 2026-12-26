@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps the imported RPPairing file inside Loci's sandbox (Application Support,
+/// Keeps the pairing record, made on the phone or imported, inside Loci's sandbox (Application Support,
 /// encrypted until the first unlock after a restart, excluded from backups). The file is a credential
 /// for developer access to this iPhone, so it never leaves the app.
 @MainActor
@@ -9,6 +9,8 @@ final class PairingStore: ObservableObject {
     @Published private(set) var importedAt: Date?
 
     let fileURL: URL
+    /// Called when the file is replaced or removed.
+    var onChange: (() -> Void)?
 
     init() {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -35,8 +37,8 @@ final class PairingStore: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .unreadable: return "That file couldn't be opened."
-            case .lockdownFile: return "This is a lockdown pairing file (the kind SideStore uses). Loci needs an RPPairing file: in idevice_pair choose “RPPairing”."
-            case .notAPropertyList: return "That isn't a pairing file. Export an RPPairing file from idevice_pair."
+            case .lockdownFile: return "This is a lockdown pairing file (the kind SideStore uses). Loci needs the one Loci Desktop saves, or idevice_pair with “RPPairing” chosen."
+            case .notAPropertyList: return "That isn't a pairing file. Make one with Loci Desktop ▸ Setup ▸ Save pairing file."
             case .unrecognised: return "This property list doesn't look like an RPPairing file (it needs public_key, private_key and identifier)."
             }
         }
@@ -64,11 +66,13 @@ final class PairingStore: ObservableObject {
         }
         try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         refresh()
+        onChange?()
     }
 
     func remove() {
         try? FileManager.default.removeItem(at: fileURL)
         refresh()
+        onChange?()
     }
 
     private func refresh() {

@@ -336,6 +336,7 @@ struct ScopePicker: View {
     }
 
     private var statusText: String {
+        if let progress = deviceWide.imageProgress { return progress }
         switch deviceWide.tunnelProblem {
         case .connecting: return "Connecting…"
         case .notConnected, .noNetwork: return "Clash Mi isn't connected"

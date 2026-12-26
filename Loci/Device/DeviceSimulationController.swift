@@ -57,6 +57,14 @@ final class DeviceSimulationController: ObservableObject {
     /// Stop couldn't reach the iPhone (mobile data only), so the simulated location is
     /// still set. Loci clears it as soon as it can connect.
     @Published private(set) var clearPending = false
+    /// What Loci is doing with Apple's developer image, while it's loading it.
+    @Published private(set) var imageProgress: String?
+    /// Why the developer image couldn't be loaded during a simulation.
+    @Published private(set) var imageProblem: String?
+    /// The whole connection has worked with the current pairing.
+    @Published private(set) var isSetUp: Bool {
+        didSet { UserDefaults.standard.set(isSetUp, forKey: Keys.setUp) }
+    }
     @Published var isEnabled: Bool {
         didSet { UserDefaults.standard.set(isEnabled, forKey: Keys.enabled) }
     }
@@ -92,6 +100,8 @@ final class DeviceSimulationController: ObservableObject {
     /// Retries quickly right after a drop, then backs off.
     private var retryInterval: TimeInterval { consecutiveFailures <= 3 ? 2 : 8 }
     private var consecutiveFailures = 0
+    /// The developer image is loaded at most once per start, so a refusal can't loop.
+    private var triedImage = false
     /// When an active session dropped, so the reconnect alert can say how long it was off.
     private var droppedAt: Date?
 
@@ -99,6 +109,7 @@ final class DeviceSimulationController: ObservableObject {
         // Old "loki." prefix kept on purpose so saved settings survive the rename.
         static let enabled = "loki.deviceWide.enabled"
         static let host = "loki.deviceWide.host"
+        static let setUp = "loci.setup.done"
         static let disconnectOnStop = "loki.deviceWide.disconnectVPNOnStop"
     }
 
@@ -108,6 +119,8 @@ final class DeviceSimulationController: ObservableObject {
         isEnabled = UserDefaults.standard.object(forKey: Keys.enabled) as? Bool ?? true
         tunnelHost = UserDefaults.standard.string(forKey: Keys.host) ?? LoopbackTunnel.defaultHost
         disconnectVPNOnStop = UserDefaults.standard.object(forKey: Keys.disconnectOnStop) as? Bool ?? true
+        isSetUp = UserDefaults.standard.bool(forKey: Keys.setUp)
+        pairing.onChange = { [weak self] in self?.pairingChanged() }
         transport.onChange = { [weak self] in self?.networkChanged() }
     }
 
@@ -119,6 +132,12 @@ final class DeviceSimulationController: ObservableObject {
             lastFailureAt = nil
             tick()
         }
+    }
+
+    /// A new pairing has to be tested again, and an open session belongs to the old one.
+    private func pairingChanged() {
+        isSetUp = false
+        if status == .off { service.disconnect() }
     }
 
     var isIncludedInBuild: Bool { DeveloperLocationService.isIncludedInBuild }
@@ -141,6 +160,8 @@ final class DeviceSimulationController: ObservableObject {
         if status == .off {
             session += 1
             openedVPNApp = false
+            triedImage = false
+            imageProblem = nil
             requestNotificationPermission()
             showMobileDataBackOnHint = false
             status = transport.isCellularOnly ? .needsMobileDataOff : .connecting
@@ -214,6 +235,7 @@ final class DeviceSimulationController: ObservableObject {
         droppedAt = nil
         waitingForTunnelUntil = nil
         tunnelProblem = nil
+        imageProblem = nil
         // Counts a send still in flight, and an earlier stop that couldn't clear.
         let mayHaveMoved = lastSent != nil || inFlight || clearPending
         inFlight = false
@@ -267,12 +289,18 @@ final class DeviceSimulationController: ObservableObject {
         guard isIncludedInBuild else { return .failure(DeviceEngineError.notInThisBuild.localizedDescription) }
         guard pairing.hasFile else { return .failure(DeviceEngineError.noPairingFile.localizedDescription) }
         do {
-            try await service.connect(pairingFile: pairing.fileURL, host: resolvedHost)
+            do {
+                try await service.connect(pairingFile: pairing.fileURL, host: resolvedHost)
+            } catch DeviceEngineError.imageMissing {
+                try await loadImage()
+                try await service.connect(pairingFile: pairing.fileURL, host: resolvedHost)
+            }
             if status == .off { service.disconnect() }
+            isSetUp = true
             return .success
         } catch {
             guard LoopbackTunnel.isRouted(to: resolvedHost) else {
-                return .failure("Clash Mi's tunnel is off. Open Clash Mi, select the loopback profile and turn it on there. Step 3 gets a tick when it's working.")
+                return .failure("Clash Mi's tunnel is off. Open Clash Mi, select the loopback profile and turn it on there.")
             }
             if case DeviceEngineError.tunnel(let detail) = error, detail.localizedCaseInsensitiveContains("timeout") {
                 return .failure("Clash Mi is on, but 10.7.0.1 didn't answer. In Clash Mi, set the loopback profile to No Overwrite and reconnect. After a restart, connecting LocalDevVPN once can also help. (\(detail))")
@@ -282,6 +310,36 @@ final class DeviceSimulationController: ObservableObject {
             }
             return .failure(error.localizedDescription)
         }
+    }
+
+    /// Downloads Apple's developer image if needed and loads it onto the iPhone.
+    private func loadImage() async throws {
+        defer { imageProgress = nil }
+        imageProgress = DeveloperImage.isDownloaded ? "Loading Apple's developer image…" : "Downloading Apple's developer image (20 MB)…"
+        let image: DeveloperImage
+        do {
+            image = try await DeveloperImage.load()
+        } catch {
+            throw DeviceEngineError.imageFailed(error.localizedDescription)
+        }
+        imageProgress = "Loading Apple's developer image…"
+        do {
+            try await service.loadImage(image, pairingFile: pairing.fileURL, host: resolvedHost)
+        } catch {
+            // The saved copy may be too old for this iOS version.
+            if case DeviceEngineError.imageFailed = error { DeveloperImage.discard() }
+            throw error
+        }
+        // The location service takes a moment to appear.
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+    }
+
+    /// The person tapped the message that the image couldn't be loaded.
+    func retryImage() {
+        triedImage = false
+        imageProblem = nil
+        lastFailureAt = nil
+        tick()
     }
 
     /// Battery saver: re-send a parked location less often.
@@ -330,8 +388,22 @@ final class DeviceSimulationController: ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             do {
-                try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
-                                                   pairingFile: file, host: host)
+                do {
+                    try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
+                                                       pairingFile: file, host: host)
+                } catch DeviceEngineError.imageMissing where !self.triedImage && self.session == session {
+                    // Normal after an iPhone restart.
+                    self.triedImage = true
+                    do {
+                        try await self.loadImage()
+                    } catch {
+                        if self.session == session { self.imageProblem = error.localizedDescription }
+                        throw error
+                    }
+                    guard self.session == session else { return } // stopped meanwhile
+                    try await self.service.setLocation(latitude: coordinate.latitude, longitude: coordinate.longitude,
+                                                       pairingFile: file, host: host)
+                }
                 guard self.session == session else { return } // stopped meanwhile
                 self.policy.markSent(coordinate, at: Date())
                 self.lastSent = coordinate
@@ -351,6 +423,8 @@ final class DeviceSimulationController: ObservableObject {
                 }
                 self.status = .active
                 self.tunnelProblem = nil
+                self.imageProblem = nil
+                if !self.isSetUp { self.isSetUp = true }
                 if self.openedVPNApp {
                     self.openedVPNApp = false
                     self.notifyConnectedBehindVPNApp()
