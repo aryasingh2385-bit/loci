@@ -60,7 +60,7 @@ struct ContentView: View {
                 .transition(.opacity)
             }
 
-            MobileDataBanner()
+            ConnectionBanner()
 
             if let toast = model.toast {
                 VStack {
@@ -190,14 +190,21 @@ struct MapControls: View {
     }
 }
 
-/// On mobile data only, iOS won't open a new developer session. This banner walks
-/// the person through turning Mobile Data off for a moment and back on again.
-private struct MobileDataBanner: View {
+/// Says what's keeping Loci from connecting: Clash Mi is off, or mobile data is the
+/// only network and has to go off for a moment.
+private struct ConnectionBanner: View {
     @EnvironmentObject private var deviceWide: DeviceSimulationController
 
-    private enum Step { case turnOff, turnBackOn, clearPending }
+    private enum Step { case connectVPN, noNetwork, turnOff, turnBackOn, clearPending }
 
     private var step: Step? {
+        // Without the tunnel, turning Mobile Data off can't help, so this comes first.
+        switch deviceWide.tunnelProblem {
+        case .connecting: return nil
+        case .notConnected: return .connectVPN
+        case .noNetwork: return .noNetwork
+        case nil: break
+        }
         if deviceWide.status == .needsMobileDataOff { return .turnOff }
         if deviceWide.showMobileDataBackOnHint { return .turnBackOn }
         if deviceWide.clearPending && !deviceWide.isRunning { return .clearPending }
@@ -208,7 +215,7 @@ private struct MobileDataBanner: View {
         VStack {
             if let step {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: step == .turnBackOn ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right.slash")
+                    Image(systemName: symbol(for: step))
                         .font(.title3)
                         .foregroundStyle(step == .turnBackOn ? Theme.accent : Theme.warning)
                     VStack(alignment: .leading, spacing: 3) {
@@ -219,6 +226,10 @@ private struct MobileDataBanner: View {
                 }
                 .padding(14)
                 .glassCard(cornerRadius: 18)
+                .contentShape(Rectangle())
+                .onTapGesture { deviceWide.openVPNApp() }
+                .allowsHitTesting(step == .connectVPN)
+                .accessibilityAddTraits(step == .connectVPN ? .isButton : [])
                 .padding(.horizontal, 16)
                 .padding(.top, 130)
                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -226,11 +237,21 @@ private struct MobileDataBanner: View {
             Spacer()
         }
         .animation(Theme.spring, value: step)
-        .allowsHitTesting(false)
+    }
+
+    private func symbol(for step: Step) -> String {
+        switch step {
+        case .connectVPN: return "network.slash"
+        case .noNetwork: return "wifi.slash"
+        case .turnBackOn: return "checkmark.circle.fill"
+        case .turnOff, .clearPending: return "antenna.radiowaves.left.and.right.slash"
+        }
     }
 
     private func title(for step: Step) -> String {
         switch step {
+        case .connectVPN: return "Clash Mi isn't connected"
+        case .noNetwork: return "No network, so Clash Mi is off"
         case .turnOff: return "Turn off Mobile Data for a moment"
         case .turnBackOn: return "Connected. Turn Mobile Data back on"
         case .clearPending: return "Real location not restored yet"
@@ -239,6 +260,10 @@ private struct MobileDataBanner: View {
 
     private func message(for step: Step) -> String {
         switch step {
+        case .connectVPN:
+            return "Tap here to connect it. If it opens but stays off, select the loopback profile and turn it on there."
+        case .noNetwork:
+            return "iOS can't start a VPN without a network. Join any Wi-Fi, or turn Mobile Data on, connect Clash Mi, and turn Mobile Data off once it's connected."
         case .turnOff:
             return "iOS only lets Loci connect without mobile data. Swipe down to Control Center and turn Mobile Data off. Loci connects within a few seconds."
         case .turnBackOn:

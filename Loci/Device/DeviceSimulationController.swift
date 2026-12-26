@@ -31,6 +31,16 @@ final class DeviceSimulationController: ObservableObject {
         }
     }
 
+    /// Why the tunnel is down while Loci is trying to connect.
+    enum TunnelProblem: Equatable {
+        /// Clash Mi was just opened; give it a moment before saying anything.
+        case connecting
+        /// Clash Mi is off, or opened without connecting (it can after a cold start).
+        case notConnected
+        /// No Wi-Fi and no mobile data: iOS won't start a VPN.
+        case noNetwork
+    }
+
     enum TestResult: Equatable {
         case success
         case failure(String)
@@ -42,6 +52,8 @@ final class DeviceSimulationController: ObservableObject {
     @Published private(set) var lastError: String?
     /// Connected after mobile data was turned off: tell the person they can turn it back on.
     @Published private(set) var showMobileDataBackOnHint = false
+    /// Set while Loci can't connect because Clash Mi's tunnel is down.
+    @Published private(set) var tunnelProblem: TunnelProblem?
     /// Stop couldn't reach the iPhone (mobile data only), so the simulated location is
     /// still set. Loci clears it as soon as it can connect.
     @Published private(set) var clearPending = false
@@ -68,6 +80,8 @@ final class DeviceSimulationController: ObservableObject {
     /// for a cold start of Clash Mi and iOS's first "allow VPN" prompt.
     private var waitingForTunnelUntil: Date?
     private let tunnelWait: TimeInterval = 20
+    /// What's left of that wait once the person is back in Loci.
+    private let returnWait: TimeInterval = 3
     /// Clash Mi was already opened for this start or drop. It doesn't switch back by
     /// itself, so opening it again each time Loci comes to the front would trap the person.
     private var openedVPNApp = false
@@ -146,6 +160,29 @@ final class DeviceSimulationController: ObservableObject {
         beginBackgroundTask()
     }
 
+    /// The person tapped "Clash Mi isn't connected": open it again.
+    func openVPNApp() {
+        guard target != nil, status != .active else { return }
+        openedVPNApp = true
+        lastFailureAt = nil
+        waitingForTunnelUntil = Date().addingTimeInterval(tunnelWait)
+        beginBackgroundTask()
+        LoopbackTunnel.openApp()
+    }
+
+    /// Checked on every tick, so the message goes away as soon as Clash Mi connects.
+    private func updateTunnelProblem() {
+        var problem: TunnelProblem?
+        if target != nil, status != .active, !LoopbackTunnel.isRouted(to: resolvedHost) {
+            if waitingForTunnelUntil != nil {
+                problem = .connecting
+            } else {
+                problem = transport.wifiAvailable || transport.cellularAvailable ? .notConnected : .noNetwork
+            }
+        }
+        if tunnelProblem != problem { tunnelProblem = problem }
+    }
+
     /// Called when Loci comes back to the foreground, e.g. from Clash Mi.
     /// Retries straight away instead of waiting.
     func reconnectNow() {
@@ -154,6 +191,10 @@ final class DeviceSimulationController: ObservableObject {
         if isRetrying || status == .needsMobileDataOff {
             lastFailureAt = nil
             connectTunnelIfNeeded()
+        }
+        // Back from Clash Mi without a tunnel: say so soon, not after the full wait.
+        if let until = waitingForTunnelUntil, tunnelProblem == .connecting {
+            waitingForTunnelUntil = min(until, Date().addingTimeInterval(returnWait))
         }
         tick()
     }
@@ -172,6 +213,7 @@ final class DeviceSimulationController: ObservableObject {
         consecutiveFailures = 0
         droppedAt = nil
         waitingForTunnelUntil = nil
+        tunnelProblem = nil
         // Counts a send still in flight, and an earlier stop that couldn't clear.
         let mayHaveMoved = lastSent != nil || inFlight || clearPending
         inFlight = false
@@ -252,6 +294,7 @@ final class DeviceSimulationController: ObservableObject {
     }
 
     private func tick() {
+        updateTunnelProblem()
         guard let target, !inFlight else { return }
         let now = Date()
         if let until = waitingForTunnelUntil {
@@ -298,6 +341,7 @@ final class DeviceSimulationController: ObservableObject {
                     self.notifyReconnected(after: Date().timeIntervalSince(droppedAt))
                 }
                 self.status = .active
+                self.tunnelProblem = nil
                 if self.openedVPNApp {
                     self.openedVPNApp = false
                     self.notifyConnectedBehindVPNApp()

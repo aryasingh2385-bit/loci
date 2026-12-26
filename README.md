@@ -188,7 +188,8 @@ coordinates.
 iOS won't open this connection while mobile data is the only network, but one that's already open
 keeps working. If you start without Wi-Fi, Loci asks you to do this:
 
-1. Turn Mobile Data off in Control Center and leave Clash Mi connected.
+1. Check that Clash Mi is connected first. iOS won't start a VPN with no network at all. Then turn
+   Mobile Data off in Control Center and leave Clash Mi on.
 2. Wait a few seconds for *Connected. Turn Mobile Data back on*.
 3. Turn it back on. The simulation keeps running.
 
@@ -247,7 +248,7 @@ on LocalDevVPN and now uses Clash Mi. You can delete LocalDevVPN unless you use 
 | Developer Mode isn't in Settings | Click Show the switch in Loci Desktop, or plug into a Mac with Xcode open. |
 | Test Connection is greyed out | Import the pairing file first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
 | The tunnel can't be reached | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
-| Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. |
+| Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. If it opens without connecting, turn it on inside Clash Mi. |
 | Pairing rejected | Make a new pairing file (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old one useless. |
 | The location service isn't available | See [section 8](#8-after-the-iphone-restarts). |
 | Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and try again. If it still fails, plug into a Mac with Xcode open once. |
