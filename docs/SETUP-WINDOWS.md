@@ -8,8 +8,8 @@ You need Windows 10 or 11, a USB cable, a free Apple ID, and these programs:
 - iTunes and iCloud from Apple's website, not the Microsoft Store versions. They supply the iPhone
   USB drivers.
 - [Sideloadly](https://sideloadly.io) to sign and install the app.
-- [Loci Desktop](https://github.com/aryasingh2385-bit/loci/releases?q=desktop) to make the pairing
-  file and get the iPhone ready. [[DESKTOP]] explains it.
+- [Loci Desktop](https://github.com/aryasingh2385-bit/loci/releases?q=desktop) if your iPhone
+  is older than iOS 27 or something doesn't work on the phone. [[DESKTOP]] explains it.
 
 ## 1. Download the app
 
@@ -28,16 +28,13 @@ marked *Latest*. The file is unsigned; Sideloadly signs it with your Apple ID.
 
 ## 3. Whole-iPhone mode
 
-1. With the iPhone plugged in, open Loci Desktop ▸ Setup and click Save pairing file. Send the file
-   to the iPhone by email, iCloud Drive or OneDrive. Open it in Loci, or use *Import File* in Loci's
-   setup screen. [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases) makes the same
-   file if you'd rather use that (choose RPPairing).
+1. In Loci, open the gear ▸ Whole iPhone setup and tap Pair. Loci shows what to do in Settings and
+   gives you a 6-digit code. Before iOS 27, use a [[Pairing file]] from Loci Desktop instead.
 2. Set up [[Clash Mi]] on the phone. Loci's setup screen has buttons to get it, add its profile and
    connect. Choose No Overwrite if it asks, and keep the mode on Rule.
-3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
+3. Back in Loci, the last step tests the connection by itself.
 
-If the test says the location service isn't available, the Developer Disk Image isn't mounted. A
-restart unmounts it. Plug in the iPhone, open Loci Desktop ▸ Setup and click Set up under *Set up
+Loci mounts Apple's Developer Disk Image by itself. If it says it couldn't, plug in the iPhone, open Loci Desktop ▸ Setup and click Set up under *Set up
 location access*. You can also do it with [pymobiledevice3](https://github.com/doronz88/pymobiledevice3):
 
 ```powershell

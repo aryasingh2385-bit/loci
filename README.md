@@ -11,7 +11,7 @@ There are two apps, and you can use either one on its own:
 |---|---|---|
 | Changes your location from | The iPhone itself, anywhere | A PC, while the iPhone stays connected |
 | Installed on | The iPhone | The PC, with nothing on the phone |
-| Needs | A pairing file and the free Clash Mi app | iTunes from apple.com |
+| Needs | The free Clash Mi app | iTunes from apple.com |
 | Renewing | Every 7 days with a free Apple ID | Never |
 | Download | [Newest `loci-x.x.x.ipa`](https://github.com/aryasingh2385-bit/loci/releases/latest) | [Newest `desktop-v` release](https://github.com/aryasingh2385-bit/loci/releases?q=desktop) |
 
@@ -58,7 +58,7 @@ while you stay in one place. The app is black, white and grey throughout.
 - An iPhone on iOS 17.4 or later. Loci was built and tested on iOS 27.
 - A USB cable.
 - A free Apple ID.
-- A Windows PC or a Mac, for the setup and for renewing every 7 days.
+- A Windows PC or a Mac, to install Loci and renew it every 7 days.
 - [Clash Mi](https://apps.apple.com/app/clash-mi/id6744321968), free on the App Store. Loci turns
   it on when you tap Start.
 
@@ -67,8 +67,8 @@ while you stay in one place. The app is black, white and grey throughout.
 1. Install these on the PC:
    - iTunes and iCloud from apple.com. The Microsoft Store versions don't work for this.
    - [Sideloadly](https://sideloadly.io), which signs Loci and puts it on the iPhone.
-   - [Loci Desktop](https://github.com/aryasingh2385-bit/loci/releases?q=desktop), which makes the
-     pairing file and gets the iPhone ready.
+   - [Loci Desktop](https://github.com/aryasingh2385-bit/loci/releases?q=desktop), only if
+     your iPhone is older than iOS 27 or something doesn't work on the phone.
 2. Download the newest `loci-x.x.x.ipa` from
    [Releases ▸ Latest](https://github.com/aryasingh2385-bit/loci/releases/latest).
 3. Plug in the iPhone, unlock it and tap Trust.
@@ -119,19 +119,21 @@ Xcode afterwards.
 ## 5. Set up Whole iPhone
 
 You do this once. Until it's done, the fake location only shows inside Loci and the main screen has
-a *Set up Whole iPhone* link. Tap that link, or the gear ▸ Whole iPhone setup, to see the steps
-with their status.
+a *Set up Whole iPhone* link. Tap that link, or the gear ▸ Whole iPhone setup. Loci shows one step at
+a time and opens the next one when you finish it.
 
-### 5.1 Pairing file
+### 5.1 Developer Mode and pairing
 
-1. Keep the iPhone plugged in and unlocked.
-2. On Windows, open Loci Desktop ▸ Setup and click Save pairing file. On a Mac, open
-   [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases), pick your iPhone, choose
-   Remote pairing (also called RPPairing) and click Create.
-3. Send the file to the iPhone. AirDrop, iCloud Drive and email to yourself all work.
-4. Open it with Loci, or tap Import File in Loci's setup screen and pick it.
+1. If Developer Mode isn't on yet, turn it on in Settings ▸ Privacy & Security ▸ Developer Mode.
+2. On iOS 27 or later, join Wi-Fi and tap Pair in Loci's setup screen. Allow notifications and the
+   local network when iOS asks.
+3. Go to Settings ▸ Privacy & Security ▸ Developer Mode. Under Other Devices, tap Loci and enter
+   your passcode.
+4. A notification shows a 6-digit code. Type it in. If you miss it, it's also on Loci's setup
+   screen.
 
-Once Loci has the file, delete the other copies or keep them somewhere safe.
+You don't need a computer for this. On older iOS versions, or if pairing on the phone doesn't work,
+use a [pairing file](docs/notes/Pairing%20file.md) from a computer instead.
 
 ### 5.2 Clash Mi
 
@@ -145,7 +147,7 @@ Once Loci has the file, delete the other copies or keep them somewhere safe.
    https://raw.githubusercontent.com/StikDebug/StikDebug/main/loopback.yaml?overwrite=false
    ```
 3. Back in Loci, tap Connect, and allow the VPN configuration when iOS asks.
-4. Go back to Loci's setup screen. *Clash Mi connected* gets a tick when it's working. If Clash Mi
+4. Go back to Loci's setup screen. *Connect Clash Mi* gets a tick when it's working. If Clash Mi
    opened but stayed off, turn it on inside Clash Mi.
 
 If you added the profile before Loci 1.0.7, delete it in Clash Mi and add it again this way.
@@ -153,10 +155,11 @@ If you added the profile before Loci 1.0.7, delete it in Clash Mi and add it aga
 The profile gives Loci a way to reach the iPhone's own developer service. The rest of your internet
 traffic goes straight out, with no proxy server in between.
 
-### 5.3 Test it
+### 5.3 Finish
 
-Stay on Wi-Fi for the first test and tap Test Connection. When it passes, close the screen. From now on, every simulation applies to the
-whole iPhone. If it fails, the message says what to fix, and
+Stay on Wi-Fi. Loci tests the connection by itself and loads Apple's developer image if it's
+missing, a 20 MB download the first time. When the screen says *Loci is ready*, close it. From now
+on, every simulation applies to the whole iPhone. If it fails, the message says what to fix, and
 [Troubleshooting](#10-troubleshooting) has more.
 
 ## 6. Using Loci
@@ -205,7 +208,7 @@ keeps working. If you start without Wi-Fi, Loci asks you to do this:
 
 With a free Apple ID, apps you install yourself stop opening after 7 days. Loci notifies you a day
 before and 2 hours before, and shows the exact time under the gear ▸ App signature. Renewing keeps
-your saved places and pairing file.
+your saved places and pairing.
 
 - On Windows, run Sideloadly again with the newest `.ipa` and the same bundle ID. If the bundle ID
   changes, you get a second, empty copy of Loci. If you first installed from a Mac, use the bundle
@@ -218,16 +221,16 @@ A paid Apple Developer account ($99 a year) makes installs last a year.
 
 ## 8. After the iPhone restarts
 
-A restart brings your real location back. Open Loci and tap Start again.
+A restart brings your real location back and removes Apple's developer image, which the location
+service is part of. Open Loci on Wi-Fi and tap Start again. Loci loads the image by itself, which
+takes a little longer than a normal start.
 
-If Loci says Apple's location service isn't available, the iPhone needs Apple's developer image
-loaded again:
+Some iOS versions, mostly betas, may refuse the image. If Loci says it couldn't load it:
 
 - On Windows, plug in the iPhone, open Loci Desktop ▸ Setup and click Set up under *Set up location
   access*.
-- On a Mac, plug in the iPhone with Xcode open for a moment.
-
-Some iOS betas refuse the image from Loci Desktop. Plugging into a Mac with Xcode once fixes that.
+- On a Mac, plug in the iPhone with Xcode open for a moment. This also works when Loci Desktop is
+  refused.
 
 ## 9. Getting a new version
 
@@ -254,14 +257,16 @@ on LocalDevVPN and now uses Clash Mi. You can delete LocalDevVPN unless you use 
 | Loci won't open after a week | The 7 days ran out. See [section 7](#7-every-7-days-renew-the-app). |
 | *Untrusted Developer* | Settings ▸ General ▸ VPN & Device Management ▸ your Apple ID ▸ Trust. |
 | Developer Mode isn't in Settings | Click Show the switch in Loci Desktop, or plug into a Mac with Xcode open. |
-| Test Connection is greyed out | Import the pairing file first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
+| Test Connection is greyed out | Pair first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
 | *Clash Mi isn't connected* or *Clash Mi's tunnel is off* | Tap the message to open Clash Mi. If it stays off, select the loopback profile there and turn it on yourself. |
 | *No network, so Clash Mi is off* | Join any Wi-Fi, or turn Mobile Data on and connect Clash Mi before you turn Mobile Data off again. |
 | *Clash Mi is on, but 10.7.0.1 didn't answer* | In Clash Mi, set the loopback profile to No Overwrite and reconnect. It can also happen after a restart: if you have LocalDevVPN, turn it on once, run the test, then switch back to Clash Mi. |
 | *The iPhone's developer service isn't answering* | Check that Developer Mode is on and you're on Wi-Fi, then restart the iPhone. Loci 1.0.6 shows this as *device socket io failed*. |
 | Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. If it opens without connecting, turn it on inside Clash Mi. |
-| Pairing rejected | Make a new pairing file (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old one useless. |
-| The location service isn't available | See [section 8](#8-after-the-iphone-restarts). |
+| Loci isn't under Other Devices | Stay on Wi-Fi and keep Loci's setup screen open behind Settings. Check that Loci is on in Settings ▸ Privacy & Security ▸ Local Network, then tap Cancel and Pair again. |
+| The code doesn't work | Tap Loci under Other Devices again to get a new code. |
+| Pairing rejected | Pair again (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old pairing useless. |
+| *Couldn't load Apple's developer image* | Keep the iPhone unlocked and on Wi-Fi, and try again. If it still fails, see [section 8](#8-after-the-iphone-restarts). |
 | Loci Desktop: *The iPhone refused the developer image* | Unlock the phone, stay on the Home Screen and try again. If it still fails, plug into a Mac with Xcode open once. |
 | *Turn off Mobile Data for a moment* | See [On mobile data](#on-mobile-data). |
 | No banner after Start | Allow notifications in Settings ▸ Loci ▸ Notifications. |
@@ -296,7 +301,7 @@ Rust library (v0.1.68). Loci Desktop is Tauri 2 with the same library.
 |---|---|
 | `Loci/Core` | Coordinates, GPX, route timing, update policy, expiry and the pairing port search, in plain Swift with unit tests |
 | `Loci/App`, `Views`, `Services`, `Models`, `Support` | The app |
-| `Loci/Device` | Whole iPhone: pairing file, Clash Mi, connection |
+| `Loci/Device` | Whole iPhone: pairing, developer image, Clash Mi, connection |
 | `Loci/Shared`, `LociWidgets` | The Lock Screen and Dynamic Island card |
 | `LociTests` | Unit tests |
 | `Config` | The version, signing defaults and your own `Local.xcconfig` (git-ignored) |

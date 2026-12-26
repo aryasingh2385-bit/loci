@@ -4,6 +4,11 @@ Each release is published on [GitHub Releases](https://github.com/aryasingh2385-
 as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one. [Loci Desktop](#loci-desktop) has
 its own versions, at the end.
 
+## 1.0.8 (not released yet)
+- Pair on the iPhone itself, without a computer, on iOS 27 or later. Loci shows up in the Developer Mode settings and gives you a 6-digit code to type in. A [[Pairing file]] still works.
+- Loci loads Apple's developer image by itself, during setup and after an iPhone restart. Before, that needed Loci Desktop or Xcode.
+- Setup shows one step at a time and moves on when a step is done. The last step runs the connection test for you.
+
 ## 1.0.7 (2026-12-26)
 - Loci finds the iPhone's developer service when iOS moves it to another port. Before, that needed a restart.
 - Loci now says when Clash Mi isn't connected, and one tap opens it to connect. Before, it kept showing Connecting or asking you to turn off Mobile Data.

@@ -28,7 +28,7 @@ Each step shows a ✓ when it's done.
    the iPhone. Do this again after every iPhone restart.
 
 The optional part gets the iPhone app going: install the newest Loci .ipa with Sideloadly, set up
-[[Clash Mi]], and click **Save pairing file** to make the RPPairing file Loci needs. Keep that file
+[[Clash Mi]], and click **Save pairing file** to make a pairing file. Loci only needs it before iOS 27, or if pairing on the phone fails. Keep that file
 private: it works like a key to your iPhone. Changing location from Loci Desktop itself needs neither
 Clash Mi nor the pairing file.
 
