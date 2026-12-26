@@ -19,6 +19,14 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.0.7",
+          "date": "2026-12-26",
+          "localizedDescription": "- Loci finds the iPhone's developer service when iOS moves it to another port. Before, that needed a restart.\n- Loci now says when Clash Mi isn't connected, and one tap opens it to connect. Before, it kept showing Connecting or asking you to turn off Mobile Data.\n- With no Wi-Fi and no mobile data, Loci explains that iOS can't start a VPN and what to do.\n- Add Profile asks Clash Mi not to overwrite the loopback profile, because its own settings can remove the address Loci needs.\n- Test Connection says whether Clash Mi's tunnel is off or its settings are wrong, instead of a plain timeout.",
+          "downloadURL": "https://github.com/aryasingh2385-bit/loci/releases/download/v1.0.7/loci-1.0.7.ipa",
+          "size": 2210072,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.6",
           "date": "2026-12-23",
           "localizedDescription": "- Loci now uses Clash Mi instead of LocalDevVPN. Start turns Clash Mi on and Stop turns it off. Clash Mi can't switch back by itself, so Loci shows a banner once your location is on: tap it to go back.\n- Whole iPhone setup has buttons to get Clash Mi, add its loopback profile and connect. The old \"Apply simulation to whole iPhone\" switch is gone, since Whole iPhone is always on.\n- Fixed: tapping Start right after Stop could turn the VPN off again, or show Active while your real location was showing.\n- Fixed: a dropped connection couldn't come back while the iPhone was locked.\n- Fixed: an auto-stop in the background could be cut off before your real location was restored.\n- Fixed: battery saver still re-sent a parked location every 5 seconds. It's now every 8.\n- Fixed: the Lock Screen card could stay on \"Simulated location\" if the place name didn't load the first time.\n- Fixed: the joystick got stuck at the date line. Places started from Saved or typed coordinates now show under Recent.",
