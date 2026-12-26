@@ -22,7 +22,7 @@ iOS runs one VPN at a time, so turn Clash Mi off while SideStore is working.
 
 6. Open **Browse ▸ Loci ▸ Get**. If SideStore asks about app extensions, keep them. That's the
    Lock Screen card.
-7. Open the new Loci, go to the gear ▸ Whole iPhone setup and import your pairing file again. If
+7. Open the new Loci, go to the gear ▸ Whole iPhone setup and pair again. If
    Clash Mi isn't set up yet, do that here too.
 8. Delete the older copy of Loci (the one from Xcode or Sideloadly), so only one is left.
 

@@ -53,17 +53,15 @@ press Run again.
 
 ## 6. Turn on whole-iPhone mode
 
-1. Make the pairing file. With the phone plugged in, open idevice_pair for macOS
-   ([download](https://github.com/jkcoxson/idevice_pair/releases)), choose RPPairing and save the
-   file. AirDrop it to the iPhone and choose Loci, or save it to Files and use *Import File* in
-   Loci.
+1. In Loci, open the gear ▸ Whole iPhone setup and tap Pair. Loci shows what to do in Settings and
+   gives you a 6-digit code. Before iOS 27, use a [[Pairing file]] from the Mac instead.
 2. Set up [[Clash Mi]] on the iPhone. Loci's setup screen has buttons to get it, add its profile and
    connect. Choose No Overwrite if it asks, and keep the mode on Rule.
-3. In Loci, go to the gear ▸ Whole iPhone setup ▸ Test Connection.
+3. Back in Loci, the last step tests the connection by itself.
 4. Pick a place and tap Start. Clash Mi opens and connects; tap the banner to go back. Open Apple Maps to check that your location moved.
 
-After the iPhone restarts, plug it into the Mac with Xcode open once. Xcode mounts the Developer
-Disk Image again, which Apple's location service needs.
+After the iPhone restarts, Loci mounts Apple's Developer Disk Image again on the next Start. If iOS
+refuses it, plug the phone into the Mac with Xcode open once.
 
 ## Getting a new version
 

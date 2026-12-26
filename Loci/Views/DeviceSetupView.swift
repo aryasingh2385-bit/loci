@@ -2,98 +2,59 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Guided setup for device-wide simulation, with live status for each requirement.
+/// Guided setup for the whole iPhone. One step is open at a time, and the next one
+/// opens by itself when it's done.
 struct DeviceSetupView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var pairing: PairingStore
+    @EnvironmentObject private var phonePairing: PhonePairing
     @EnvironmentObject private var deviceWide: DeviceSimulationController
+    @EnvironmentObject private var device: DeviceLocationMonitor
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
-    @State private var importing = false
+    @AppStorage("loci.setup.developerMode") private var developerModeConfirmed = false
+    @AppStorage("loci.setup.profileAdded") private var profileAdded = false
+
+    @State private var developerModeOn: Bool?
     @State private var vpnInstalled = false
     @State private var vpnConnected = false
+    /// A finished or later step the person opened by hand.
+    @State private var opened: SetupProgress.Step?
+    @State private var importing = false
+    @State private var usingFile = false
+    @State private var importError: String?
     @State private var testing = false
     @State private var testResult: DeviceSimulationController.TestResult?
-    @State private var importError: String?
+
+    private var progress: SetupProgress {
+        SetupProgress(developerModeOn: developerModeOn,
+                      developerModeConfirmed: developerModeConfirmed,
+                      paired: pairing.hasFile,
+                      vpnConnected: vpnConnected,
+                      tested: deviceWide.isSetUp)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 12) {
                     intro
-                    if !deviceWide.isIncludedInBuild { notInBuild }
-                    step(1, title: "Developer Mode is on", done: nil,
-                         detail: "Settings ▸ Privacy & Security ▸ Developer Mode, then restart. iOS doesn't let apps check this, so confirm it yourself.") {
-                        Button("Open Settings") { openSettings() }
-                            .buttonStyle(SecondaryButtonStyle())
+                    if deviceWide.isIncludedInBuild {
+                        ForEach(SetupProgress.Step.allCases, id: \.self) { row($0) }
+                    } else {
+                        notInBuild
                     }
-                    step(2, title: "Pairing file imported", done: pairing.hasFile,
-                         detail: pairingDetail) {
-                        VStack(spacing: 10) {
-                            HStack(spacing: 10) {
-                                Button { importing = true } label: { Label("Import File", systemImage: "doc.badge.plus") }
-                                    .buttonStyle(SecondaryButtonStyle())
-                                Button { pasteFromClipboard() } label: { Label("Paste", systemImage: "doc.on.clipboard") }
-                                    .buttonStyle(SecondaryButtonStyle())
-                            }
-                            if let importError {
-                                Text(importError).font(.footnote).foregroundStyle(Theme.danger)
-                            }
-                            if pairing.hasFile {
-                                Button("Remove Pairing File", role: .destructive) { pairing.remove() }
-                                    .font(.footnote)
-                            }
-                        }
-                    }
-                    step(3, title: "Clash Mi connected", done: vpnConnected, detail: vpnDetail) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            if !vpnInstalled {
-                                Button { LoopbackTunnel.openApp() } label: { Label("Get Clash Mi", systemImage: "arrow.down.circle") }
-                                    .buttonStyle(SecondaryButtonStyle())
-                            } else if !vpnConnected {
-                                HStack(spacing: 10) {
-                                    Button { openURL(LoopbackTunnel.addProfileURL) } label: { Label("Add Profile", systemImage: "doc.badge.plus") }
-                                        .buttonStyle(SecondaryButtonStyle())
-                                    Button { LoopbackTunnel.openApp() } label: { Label("Connect", systemImage: "network.badge.shield.half.filled") }
-                                        .buttonStyle(SecondaryButtonStyle())
-                                }
-                            }
-                            HStack {
-                                Text("Tunnel address").font(.footnote).foregroundStyle(.secondary)
-                                TextField(LoopbackTunnel.defaultHost, text: $deviceWide.tunnelHost)
-                                    .font(.system(.footnote, design: .monospaced))
-                                    .keyboardType(.numbersAndPunctuation)
-                                    .autocorrectionDisabled()
-                                    .multilineTextAlignment(.trailing)
-                            }
-                        }
-                    }
-                    step(4, title: "Connection test", done: testResult.map { $0 == .success },
-                         detail: testDetail) {
-                        Button {
-                            Task {
-                                testing = true
-                                testResult = await deviceWide.testConnection()
-                                testing = false
-                            }
-                        } label: {
-                            HStack {
-                                if testing { ProgressView().tint(.black) }
-                                Text(testing ? "Testing…" : "Test Connection")
-                            }
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(testing || !deviceWide.canEnable)
-                        .opacity(deviceWide.canEnable ? 1 : 0.45)
-                    }
-                    stopToggle
+                    if progress.current == nil { options }
                     notes
                 }
                 .padding(20)
+                .animation(Theme.spring, value: progress)
+                .animation(Theme.spring, value: opened)
+                .animation(Theme.spring, value: phonePairing.state)
             }
-            .navigationTitle("Whole-iPhone Setup")
+            .navigationTitle("Whole iPhone setup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
@@ -104,31 +65,46 @@ struct DeviceSetupView: View {
                 case .failure(let error): importError = error.localizedDescription
                 }
             }
-            .onAppear(perform: refreshTunnel)
-            .onChange(of: scenePhase) { _, phase in if phase == .active { refreshTunnel() } }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { refresh() } }
+            .onChange(of: progress.current) { _, _ in
+                opened = nil
+                testIfReady()
+            }
+            .onChange(of: pairing.importedAt) { _, _ in testResult = nil }
             .task {
+                refresh()
+                testIfReady()
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 2_000_000_000)
-                    refreshTunnel()
+                    refresh()
                 }
             }
+            .onDisappear { phonePairing.cancel() }
         }
     }
 
     // MARK: Sections
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Simulate for every app")
-                .font(.title2.weight(.bold))
-            Text("Loci can send its simulated location to Apple's developer location service, the one Xcode uses. Every app that reads location from iOS then sees it. This is a developer feature: it needs Developer Mode and a one-time pairing file made on a computer (Windows works).")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            if let current = progress.current {
+                Text("Step \(current.rawValue) of \(SetupProgress.Step.allCases.count)")
+                    .font(.title2.weight(.bold))
+                Text("You do this once. After that, your chosen place shows up in every app.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Loci is ready").font(.title2.weight(.bold))
+                Text("Close this, pick a place and tap Start.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .padding(.bottom, 8)
     }
 
     private var notInBuild: some View {
-        Label("This copy of Loci was built without the device engine (the idevice library). Install the IPA produced by the cloud build to use this feature.",
+        Label("This copy of Loci was built without the device engine (the idevice library). Install the IPA from the cloud build to use this feature.",
               systemImage: "exclamationmark.triangle.fill")
             .font(.footnote)
             .foregroundStyle(Theme.warning)
@@ -136,7 +112,7 @@ struct DeviceSetupView: View {
             .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var stopToggle: some View {
+    private var options: some View {
         Panel {
             Toggle(isOn: $deviceWide.disconnectVPNOnStop) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -150,78 +126,260 @@ struct DeviceSetupView: View {
     }
 
     private var notes: some View {
-        Panel {
-            SheetSectionHeader(title: "Good to know")
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Stop Simulation, or restarting the iPhone, returns every app to real GPS.", systemImage: "arrow.uturn.backward")
-                Label("Apps can see that a location is simulated by developer tools. Some apps and games refuse it; Loci doesn't hide this.", systemImage: "eye")
-                Label("If the test says the location service isn't available after a restart, the Developer Disk Image needs mounting again: open StikDebug once, or run “pymobiledevice3 mounter auto-mount” on your PC with the phone plugged in.", systemImage: "externaldrive.badge.exclamationmark")
-                Label("The pairing file grants developer access to this iPhone. It stays inside Loci and is excluded from backups. Changing your passcode invalidates it.", systemImage: "lock.shield")
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Stop, or restarting the iPhone, brings your real location back.", systemImage: "arrow.uturn.backward")
+            Label("Apps can tell that a location is simulated, and some refuse it.", systemImage: "eye")
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .padding(.top, 8)
+    }
+
+    // MARK: Rows
+
+    private func row(_ step: SetupProgress.Step) -> some View {
+        let done = progress.isDone(step)
+        let isOpen = (opened ?? progress.current) == step
+        return Panel {
+            Button {
+                opened = isOpen ? nil : step
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .fill(done ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.white.opacity(0.08)))
+                            .frame(width: 30, height: 30)
+                        if done {
+                            Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.black)
+                        } else {
+                            Text("\(step.rawValue)").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(title(of: step))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(isOpen || done ? .primary : .secondary)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityValue(done ? "Done" : "Not done")
+            if isOpen { content(of: step) }
+        }
+    }
+
+    private func title(of step: SetupProgress.Step) -> String {
+        switch step {
+        case .developerMode: return "Turn on Developer Mode"
+        case .pairing: return "Pair with this iPhone"
+        case .vpn: return "Connect Clash Mi"
+        case .test: return "Finish"
+        }
+    }
+
+    @ViewBuilder
+    private func content(of step: SetupProgress.Step) -> some View {
+        switch step {
+        case .developerMode: developerModeStep
+        case .pairing: pairingStep
+        case .vpn: vpnStep
+        case .test: testStep
+        }
+    }
+
+    private func detail(_ text: String) -> some View {
+        Text(text)
             .font(.footnote)
             .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func smallButton(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        Button(title, role: role, action: action)
+            .font(.footnote.weight(.medium))
+            .tint(.secondary)
+            .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Step 1
+
+    @ViewBuilder
+    private var developerModeStep: some View {
+        detail("In Settings, go to Privacy & Security ▸ Developer Mode, near the bottom, and turn it on. The iPhone restarts. Unlock it and tap Turn On.")
+        if !progress.isDone(.developerMode) {
+            Button("Open Settings") { openSettings() }.buttonStyle(PrimaryButtonStyle())
+            smallButton("It's already on") { developerModeConfirmed = true }
         }
     }
 
-    private var pairingDetail: String {
-        if pairing.hasFile, let date = pairing.importedAt {
-            return "Imported \(date.formatted(date: .abbreviated, time: .shortened))."
-        }
-        return "On your PC, run idevice_pair with the iPhone plugged in and choose RPPairing. Send the file here with AirDrop, Files or email (“Open in Loci”), or copy its text and tap Paste."
-    }
+    // MARK: Step 2
 
-    private var vpnDetail: String {
-        if vpnConnected { return "The loopback tunnel to \(deviceWide.resolvedHost) is up." }
-        if vpnInstalled {
-            return "First time: tap Add Profile, choose No Overwrite if asked, save it and select it in Clash Mi. Then tap Connect and come back. After that, Start turns Clash Mi on for you."
-        }
-        return "Install the free Clash Mi app. It routes \(deviceWide.resolvedHost) back into this iPhone."
-    }
-
-    private var testDetail: String {
-        switch testResult {
-        case .none: return "Opens the tunnel and Apple's location service without moving your location."
-        case .success: return "Everything works. Close this and tap Start."
-        case .failure(let message): return message
-        }
-    }
-
-    // MARK: Step layout
-
-    private func step<Content: View>(_ number: Int, title: String, done: Bool?, detail: String,
-                                     @ViewBuilder content: () -> Content) -> some View {
-        Panel {
-            HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(done == true ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Color.white.opacity(0.08)))
-                        .frame(width: 30, height: 30)
-                    if done == true {
-                        Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.black)
-                    } else if done == false {
-                        Text("\(number)").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                    } else {
-                        Text("\(number)").font(.footnote.weight(.bold)).foregroundStyle(.primary)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.subheadline.weight(.semibold))
-                    Text(detail)
-                        .font(.footnote)
-                        .foregroundStyle(done == false && number == 4 ? Theme.danger : .secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private var pairingStep: some View {
+        switch phonePairing.state {
+        case .starting:
+            HStack(spacing: 10) {
+                ProgressView()
+                detail("Getting ready. Allow notifications and the local network if iOS asks.")
+            }
+        case .waiting(let retry):
+            if retry { detail("That didn't work. Tap Loci in Settings again to get a new code.") }
+            pairingGuide
+            Button("Open Settings") { openSettings() }.buttonStyle(PrimaryButtonStyle())
+            smallButton("Cancel") { phonePairing.cancel() }
+        case .code(let code):
+            Text(code)
+                .font(.system(size: 44, weight: .bold, design: .monospaced))
+                .tracking(6)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(code.map(String.init).joined(separator: " "))
+            detail("Go back to Settings and type this code. Stay on that screen until it says Loci is paired.")
+            smallButton("Cancel") { phonePairing.cancel() }
+        case .idle, .failed:
+            if case .failed(let message) = phonePairing.state { detail(message) }
+            if pairing.hasFile {
+                detail(pairedDetail)
+            } else if PhonePairing.isSupported {
+                detail("iOS shows Loci in Settings, and you type in a 6-digit code. You need Wi-Fi, but no computer.")
+            }
+            if PhonePairing.isSupported {
+                if pairing.hasFile {
+                    Button("Pair Again") { startPairing() }.buttonStyle(SecondaryButtonStyle())
+                } else {
+                    Button("Pair") { startPairing() }.buttonStyle(PrimaryButtonStyle())
                 }
             }
-            content()
+            if usingFile || !PhonePairing.isSupported {
+                fileControls
+            } else {
+                smallButton("Use a pairing file instead") { usingFile = true }
+            }
+            if pairing.hasFile {
+                smallButton("Remove Pairing", role: .destructive) { pairing.remove() }
+            }
+        }
+    }
+
+    private var pairingGuide: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("In Settings, go to Privacy & Security ▸ Developer Mode.", systemImage: "1.circle")
+            Label("Under Other Devices, tap Loci and enter your passcode.", systemImage: "2.circle")
+            Label("A notification shows a 6-digit code. Type it in. If you miss it, it's also here in Loci.", systemImage: "3.circle")
+            if !device.isAuthorized {
+                Label("Allow location for Loci first, or iOS may pause it while you're in Settings.", systemImage: "location.slash")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+
+    private var pairedDetail: String {
+        guard let date = pairing.importedAt else { return "Paired." }
+        return "Paired \(date.formatted(date: .abbreviated, time: .shortened)). Changing your passcode or resetting the iPhone undoes it."
+    }
+
+    private var fileControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            detail("Plug the iPhone into a PC and click Save pairing file in Loci Desktop. Send the file here and open it with Loci, or copy its text and tap Paste.")
+            HStack(spacing: 10) {
+                Button { importing = true } label: { Label("Import File", systemImage: "doc.badge.plus") }
+                Button { pasteFromClipboard() } label: { Label("Paste", systemImage: "doc.on.clipboard") }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            if let importError {
+                Text(importError).font(.footnote).foregroundStyle(Theme.danger)
+            }
+        }
+    }
+
+    // MARK: Step 3
+
+    @ViewBuilder
+    private var vpnStep: some View {
+        if vpnConnected {
+            detail("Clash Mi is on.")
+        } else if !vpnInstalled {
+            detail("Loci needs this free app to reach the iPhone's own location service.")
+            Button("Get Clash Mi") { LoopbackTunnel.openApp() }.buttonStyle(PrimaryButtonStyle())
+        } else if !profileAdded {
+            detail("Clash Mi opens with Loci's profile filled in. Save it, choose No Overwrite if it asks, and select it. Then come back here.")
+            Button("Add Profile") {
+                openURL(LoopbackTunnel.addProfileURL)
+                profileAdded = true
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            smallButton("I already added it") { profileAdded = true }
+        } else {
+            detail("Allow the VPN if iOS asks, then come back here. If Clash Mi opens but stays off, select the Loci profile and turn it on there.")
+            Button("Connect") { LoopbackTunnel.openApp() }.buttonStyle(PrimaryButtonStyle())
+            smallButton("Add the profile again") { profileAdded = false }
+        }
+        HStack {
+            Text("Tunnel address").font(.footnote).foregroundStyle(.secondary)
+            TextField(LoopbackTunnel.defaultHost, text: $deviceWide.tunnelHost)
+                .font(.system(.footnote, design: .monospaced))
+                .keyboardType(.numbersAndPunctuation)
+                .autocorrectionDisabled()
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
+    // MARK: Step 4
+
+    @ViewBuilder
+    private var testStep: some View {
+        if testing {
+            HStack(spacing: 10) {
+                ProgressView()
+                detail(deviceWide.imageProgress ?? "Checking the connection. This can take a minute.")
+            }
+        } else {
+            switch testResult {
+            case .failure(let message):
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+            case .success:
+                detail("Everything works.")
+            case nil:
+                detail("Loci checks the connection and loads Apple's developer image if it's missing. Your location doesn't move.")
+            }
+            Button(testResult == nil ? "Test Connection" : "Test Again") { test() }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(!deviceWide.canEnable)
+                .opacity(deviceWide.canEnable ? 1 : 0.45)
         }
     }
 
     // MARK: Actions
 
-    private func refreshTunnel() {
+    private func refresh() {
+        developerModeOn = DeveloperMode.isOn
         vpnInstalled = LoopbackTunnel.isAppInstalled
-        let host = deviceWide.resolvedHost
-        vpnConnected = LoopbackTunnel.isRouted(to: host)
+        vpnConnected = LoopbackTunnel.isRouted(to: deviceWide.resolvedHost)
+    }
+
+    /// The last step runs by itself the first time it's reached.
+    private func testIfReady() {
+        if progress.current == .test, testResult == nil { test() }
+    }
+
+    private func test() {
+        guard !testing else { return }
+        testing = true
+        Task {
+            testResult = await deviceWide.testConnection()
+            testing = false
+        }
+    }
+
+    private func startPairing() {
+        importError = nil
+        device.requestAccess()
+        phonePairing.start(onWiFi: deviceWide.transport.wifiAvailable)
     }
 
     private func pasteFromClipboard() {
@@ -236,7 +394,7 @@ struct DeviceSetupView: View {
         do {
             try work()
             importError = nil
-            testResult = nil
+            usingFile = false
             model.showToast("Pairing file imported", symbol: "checkmark.seal.fill")
         } catch {
             importError = error.localizedDescription

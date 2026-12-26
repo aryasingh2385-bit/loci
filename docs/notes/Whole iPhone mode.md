@@ -4,12 +4,15 @@ Every app on the iPhone (Maps, Weather and the rest) sees the simulated location
 is the only mode: once it's set up, every simulation uses it, and there's no switch.
 
 Loci talks to Apple's own developer location service, the one Xcode uses, through a tunnel on the
-phone itself. For that it needs Developer Mode on ([[SIGNING]]), a [[Pairing file]] imported into
-Loci, and [[Clash Mi]] connected. Loci opens Clash Mi on Start and again on Stop to
+phone itself. For that it needs Developer Mode on ([[SIGNING]]), a pairing ([[Pairing file]]),
+and [[Clash Mi]] connected. Loci opens Clash Mi on Start and again on Stop to
 turn it off.
 
 If iOS has moved its developer service to another port, Loci searches for it, which can take up to
 45 seconds the first time. Before 1.0.7 that needed an iPhone restart.
+
+The location service is part of Apple's developer image, which iOS drops at every restart. Loci loads
+it again on the next Start. That needs the internet, because Apple signs it for your iPhone.
 
 On mobile data only, iOS needs a short break from data before it lets Loci connect. See
 [[Mobile data]].
