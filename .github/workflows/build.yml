@@ -89,6 +89,16 @@ jobs:
           mkdir -p Payload && cp -R "$APP" Payload/
           zip -qry "loci-$VERSION.ipa" Payload
 
+      - name: Keep a test copy on a draft release
+        # For trying a branch on a phone before it's merged. Drafts aren't public.
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "test-$GITHUB_RUN_ID" "loci-$VERSION.ipa" --draft --target "$GITHUB_SHA" \
+            --title "loci-$VERSION test copy" --notes "Test copy built from ${GITHUB_SHA::7}. Not a release."
+
       - uses: actions/upload-artifact@v4
         with:
           name: loci-ipa
