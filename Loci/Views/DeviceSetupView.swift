@@ -173,7 +173,7 @@ struct DeviceSetupView: View {
     private var vpnDetail: String {
         if vpnConnected { return "The loopback tunnel to \(deviceWide.resolvedHost) is up." }
         if vpnInstalled {
-            return "First time: tap Add Profile, save it and select it in Clash Mi. Then tap Connect and come back. After that, Start turns Clash Mi on for you."
+            return "First time: tap Add Profile, choose No Overwrite if asked, save it and select it in Clash Mi. Then tap Connect and come back. After that, Start turns Clash Mi on for you."
         }
         return "Install the free Clash Mi app. It routes \(deviceWide.resolvedHost) back into this iPhone."
     }

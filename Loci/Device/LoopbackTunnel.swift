@@ -16,8 +16,9 @@ enum LoopbackTunnel {
     private static let connectURL = URL(string: "clashmi://connect")!
     private static let disconnectURL = URL(string: "clashmi://disconnect")!
     /// Opens Clash Mi's "add profile" screen with StikDebug's loopback profile
-    /// (tun loopback-address 10.7.0.1) filled in.
-    static let addProfileURL = URL(string: "clashmi://install-config?url=https%3A%2F%2Fraw.githubusercontent.com%2FStikDebug%2FStikDebug%2Fmain%2Floopback.yaml&name=Loci")!
+    /// (tun loopback-address 10.7.0.1) filled in. `overwrite=false` asks Clash Mi not to
+    /// put its own TUN settings over the profile, which can drop the loopback address.
+    static let addProfileURL = URL(string: "clashmi://install-config?url=https%3A%2F%2Fraw.githubusercontent.com%2FStikDebug%2FStikDebug%2Fmain%2Floopback.yaml%3Foverwrite%3Dfalse&name=Loci")!
 
     /// Requires `clashmi` in LSApplicationQueriesSchemes.
     @MainActor static var isAppInstalled: Bool {
