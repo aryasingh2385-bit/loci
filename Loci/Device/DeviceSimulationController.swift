@@ -275,7 +275,7 @@ final class DeviceSimulationController: ObservableObject {
                 return .failure("Clash Mi's tunnel is off. Open Clash Mi, select the loopback profile and turn it on there. Step 3 gets a tick when it's working.")
             }
             if case DeviceEngineError.tunnel(let detail) = error, detail.localizedCaseInsensitiveContains("timeout") {
-                return .failure("Clash Mi is on, but 10.7.0.1 didn't answer. In Clash Mi, set the loopback profile to No Overwrite and reconnect. Also turn Loci on in Settings ▸ Privacy & Security ▸ Local Network. (\(detail))")
+                return .failure("Clash Mi is on, but 10.7.0.1 didn't answer. In Clash Mi, set the loopback profile to No Overwrite and reconnect. After a restart, connecting LocalDevVPN once can also help. (\(detail))")
             }
             return .failure(error.localizedDescription)
         }
