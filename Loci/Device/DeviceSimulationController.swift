@@ -271,6 +271,9 @@ final class DeviceSimulationController: ObservableObject {
             if status == .off { service.disconnect() }
             return .success
         } catch {
+            guard LoopbackTunnel.isRouted(to: resolvedHost) else {
+                return .failure("Clash Mi's tunnel is off. Open Clash Mi, select the loopback profile and turn it on there. Step 3 gets a tick when it's working.")
+            }
             return .failure(error.localizedDescription)
         }
     }
