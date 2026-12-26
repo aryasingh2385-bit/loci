@@ -249,6 +249,7 @@ on LocalDevVPN and now uses Clash Mi. You can delete LocalDevVPN unless you use 
 | Test Connection is greyed out | Import the pairing file first (5.1). If you built Loci on a Mac, also run `./scripts/fetch-idevice.sh` and build again. |
 | The tunnel can't be reached | Open Clash Mi, check that the loopback profile is the selected one, and connect. |
 | Step 3 is ticked, but Test Connection times out | In Clash Mi, set the loopback profile to No Overwrite and reconnect. It can also happen after a restart: if you have LocalDevVPN, turn it on once, run the test, then switch back to Clash Mi. |
+| *The iPhone's developer service isn't answering* | Check that Developer Mode is on and you're on Wi-Fi, then restart the iPhone. |
 | Loci stays on Connecting | iOS runs one VPN at a time, so turn off any other VPN. Then check Clash Mi as above. If it opens without connecting, turn it on inside Clash Mi. |
 | Pairing rejected | Make a new pairing file (5.1). Changing your passcode, resetting the phone or turning off Developer Mode makes the old one useless. |
 | The location service isn't available | See [section 8](#8-after-the-iphone-restarts). |

@@ -5,6 +5,7 @@ as `loci-<version>.ipa`. [[Updating Loci]] explains how to install a new one. [L
 its own versions, at the end.
 
 ## 1.0.7
+- Loci finds the iPhone's developer service when iOS moves it to another port. Before, that needed a restart.
 - Loci now says when Clash Mi isn't connected, and one tap opens it to connect. Before, it kept showing Connecting or asking you to turn off Mobile Data.
 - With no Wi-Fi and no mobile data, Loci explains that iOS can't start a VPN and what to do. [[Mobile data]]
 - Add Profile asks Clash Mi not to overwrite the loopback profile, because its own settings can remove the address Loci needs. [[Clash Mi]]

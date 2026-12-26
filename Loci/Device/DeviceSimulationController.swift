@@ -277,6 +277,9 @@ final class DeviceSimulationController: ObservableObject {
             if case DeviceEngineError.tunnel(let detail) = error, detail.localizedCaseInsensitiveContains("timeout") {
                 return .failure("Clash Mi is on, but 10.7.0.1 didn't answer. In Clash Mi, set the loopback profile to No Overwrite and reconnect. After a restart, connecting LocalDevVPN once can also help. (\(detail))")
             }
+            if case DeviceEngineError.tunnel(let detail) = error, detail.contains("socket io failed") {
+                return .failure("Clash Mi works, but the iPhone's developer service isn't answering. Check that Developer Mode is on and you're on Wi-Fi, then restart the iPhone. (\(detail))")
+            }
             return .failure(error.localizedDescription)
         }
     }
